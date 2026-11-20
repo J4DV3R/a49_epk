@@ -114,7 +114,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--red-soft); outl
 
 .wrap { max-width: 1200px; margin: 0 auto; }
 html { overflow-x: clip; }
-section { position: relative; overflow: clip; padding-block: clamp(64px, 9vw, 112px); }
+/* sin recorte vertical para que los rayos se vean completos; el horizontal lo recorta html */
+section { position: relative; padding-block: clamp(64px, 9vw, 112px); }
+section > .wrap { position: relative; z-index: 1; }
 h1, h2 { font-family: var(--font-display); font-weight: 400; line-height: 0.92; margin: 0; text-wrap: balance; letter-spacing: 0.01em; }
 h2 { font-size: clamp(48px, 8vw, 110px); margin-bottom: 28px; }
 .eyebrow { font-family: var(--font-body); font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--red-soft); margin: 0 0 18px; font-weight: 600; }
@@ -122,15 +124,18 @@ p { margin: 0 0 1.1em; max-width: 60ch; color: var(--muted); }
 p.lead { color: var(--fg); font-size: clamp(19px, 2.2vw, 23px); }
 
 /* rayos giratorios */
-.rays { position: absolute; width: min(46vw, 520px); aspect-ratio: 1; pointer-events: none; opacity: 0.8; transform: rotate(calc(var(--s, 0) * 0.25deg)); }
+/* rayos completos: dentro del ancho de la página, centrados en el hueco entre secciones y detrás del contenido */
+.rays { --rs: min(36vw, 380px); position: absolute; z-index: 0; width: var(--rs); aspect-ratio: 1; pointer-events: none; opacity: 0.8; transform: rotate(calc(var(--s, 0) * 0.25deg)); }
 .rays svg { width: 100%; height: 100%; display: block; }
-.rays.r1 { right: -8%; bottom: -10%; }
-.rays.r2 { left: -10%; bottom: -14%; }
-.rays.r3 { right: -12%; top: -8%; }
+/* r1 baja desde el final de "La banda" junto al título de "Seis formas"; r2 sube junto al título de "Un sonido" */
+.rays.r1 { right: 0; top: calc(100% - 40px); }
+.rays.r2 { right: 0; top: -40px; }
+.rays.r3 { right: 0; top: 50%; margin-top: calc(var(--rs) / -2); }
+@media (max-width: 640px) { .rays.r3 { top: auto; bottom: calc(var(--rs) / -2); margin-top: 0; } }
 
 /* hero */
 .hero { min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding-block: 24px; overflow: hidden; }
-.hero .logo { width: min(100%, 88vh, 900px); width: min(100%, 88svh, 900px); margin: 0 auto; transform: scale(calc(1 + var(--hp, 0) * 0.25)); opacity: calc(1 - var(--hp, 0) * 0.9); }
+.hero .logo { width: min(100%, 78vh, 900px); width: min(100%, 78svh, 900px); margin: 0 auto; transform: scale(calc(1 + var(--hp, 0) * 0.25)); opacity: calc(1 - var(--hp, 0) * 0.9); }
 .hero .logo img { display: block; width: 100%; height: auto; }
 .js .hero .logo img { animation: logoIn 1.6s cubic-bezier(.16,.8,.2,1) both; }
 @keyframes logoIn { from { opacity: 0; transform: scale(1.12); } to { opacity: 1; transform: none; } }
@@ -147,8 +152,12 @@ p.lead { color: var(--fg); font-size: clamp(19px, 2.2vw, 23px); }
 .hero .spark.a { left: 22%; top: 28%; transform: rotate(-24deg); }
 .hero .spark.b { right: 22%; top: 28%; transform: rotate(24deg); animation-delay: 1.2s; }
 @keyframes pulse { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
-.scrollcue { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); font-size: 12px; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); }
-.scrollcue::after { content: ""; display: block; width: 1px; height: 44px; margin: 10px auto 0; background: linear-gradient(var(--red), transparent); animation: drip 2s ease-in-out infinite; }
+/* indicador "Desliza" bajo el logo: aparece tras el logo y se desvanece al bajar */
+.scrollcue { position: absolute; bottom: max(14px, env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; font-size: 12px; letter-spacing: .3em; padding-left: .3em; text-transform: uppercase; color: var(--muted); text-decoration: none; opacity: calc(1 - var(--hp, 0) * 5); }
+.scrollcue:hover { color: var(--fg); }
+.scrollcue::after { content: ""; display: block; width: 1px; height: 34px; margin-top: 10px; background: linear-gradient(var(--red), transparent); animation: drip 2s ease-in-out infinite; }
+.js .scrollcue span { animation: cueIn 1s ease 1.2s both; }
+@keyframes cueIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes drip { 0% { transform: scaleY(0); transform-origin: top; } 60% { transform: scaleY(1); transform-origin: top; } 100% { transform: scaleY(0); transform-origin: bottom; } }
 
 /* contenedores de foto: el <img> se superpone al marcador */
@@ -185,7 +194,8 @@ p.lead { color: var(--fg); font-size: clamp(19px, 2.2vw, 23px); }
 .member { margin: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .member .frame { position: relative; width: calc(100% - 10px); margin-right: 10px; aspect-ratio: 4/5; }
 .member .frame::before { content: ""; position: absolute; inset: 0; border: 1px solid var(--red); transform: translate(10px, 10px); transition: transform .5s cubic-bezier(.2,.7,.2,1), border-color .5s; }
-.member .frame img { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; outline: 1px solid rgba(255,255,255,.16); outline-offset: -8px; filter: grayscale(1) contrast(1.05); transition: filter .6s, transform .6s cubic-bezier(.2,.7,.2,1); }
+/* --bn: ajuste de brillo y contraste del blanco y negro de cada retrato (en su atributo style) */
+.member .frame img { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; outline: 1px solid rgba(255,255,255,.16); outline-offset: -8px; filter: grayscale(1) var(--bn, contrast(1.05)); transition: filter .6s, transform .6s cubic-bezier(.2,.7,.2,1); }
 .member:hover .frame::before, .member:focus-within .frame::before { transform: translate(0, 0); }
 .member:hover .frame img, .member:focus-within .frame img { filter: none; transform: translate(-4px, -4px); }
 .member figcaption { margin-top: 22px; }
@@ -233,7 +243,7 @@ blockquote cite { display: block; margin-top: 12px; font-style: normal; font-siz
 .chip button:hover { background: var(--red); }
 
 /* cierre */
-.closing { margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px))); padding-block: 0; min-height: 70vh; display: grid; align-items: end; }
+.closing { overflow: clip; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px))); padding-block: 0; min-height: 70vh; display: grid; align-items: end; }
 .closing .bg { position: absolute; inset: 0; }
 .closing .bg .ph { width: 100%; height: 100%; }
 .closing .bg .ph img { object-position: 50% 40%; transform: scale(1.08) translateY(calc(var(--cy, 0) * 1px)); }
@@ -268,7 +278,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   .js .clip::after { display: none; }
   .js .hero .logo img { animation: none; }
   .rays, .media, .hero .logo { transform: none !important; }
-  .hero .spark, .scrollcue::after { animation: none; }
+  .hero .spark, .scrollcue::after, .js .scrollcue span { animation: none; }
 }
 </style>
 <style>img { max-width: 100%; } [hidden] { display: none !important; }</style>
@@ -290,6 +300,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 <main>
   <section class="hero" id="inicio">
     <h1 class="logo" id="logo"><img src="img/logo.jpg" alt="A-49" width="1080" height="1080"></h1>
+    <a class="scrollcue" href="#banda"><span>Desliza</span></a>
   </section>
 
   <section id="banda">
@@ -342,12 +353,12 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 
       <p class="lead reveal instruments">Las dos guitarras de Javi y Carlos, el ritmo del bajo de Jesús y la batería de Guille, el teclado de Nico y la voz de Marina: seis instrumentos que comparten un mismo espacio sonoro y construyen juntos el sonido de A-49.</p>
       <div class="six">
-        <figure class="member reveal" style="--d:0s"><div class="frame"><img src="img/retrato-marina.jpg" alt="Marina" loading="lazy"></div><figcaption><b>Marina</b><span>Voz</span></figcaption></figure>
-        <figure class="member reveal" style="--d:.08s"><div class="frame"><img src="img/retrato-javi.jpg" alt="Javi" loading="lazy"></div><figcaption><b>Javi</b><span>Guitarra</span></figcaption></figure>
-        <figure class="member reveal" style="--d:.16s"><div class="frame"><img src="img/retrato-carlos.jpg" alt="Carlos" loading="lazy"></div><figcaption><b>Carlos</b><span>Guitarra</span></figcaption></figure>
-        <figure class="member reveal" style="--d:.24s"><div class="frame"><img src="img/retrato-jesus.jpg" alt="Jesús" loading="lazy"></div><figcaption><b>Jesús</b><span>Bajo</span></figcaption></figure>
-        <figure class="member reveal" style="--d:.32s"><div class="frame"><img src="img/retrato-guille.jpg" alt="Guille" loading="lazy"></div><figcaption><b>Guille</b><span>Batería</span></figcaption></figure>
-        <figure class="member reveal" style="--d:.4s"><div class="frame"><img src="img/retrato-nico.jpg" alt="Nico" loading="lazy"></div><figcaption><b>Nico</b><span>Teclados</span></figcaption></figure>
+        <figure class="member reveal" style="--d:0s"><div class="frame"><img style="--bn: brightness(1.02) contrast(1)" src="img/retrato-marina.jpg" alt="Marina" loading="lazy"></div><figcaption><b>Marina</b><span>Voz</span></figcaption></figure>
+        <figure class="member reveal" style="--d:.08s"><div class="frame"><img style="--bn: brightness(1.14) contrast(1.1)" src="img/retrato-javi.jpg" alt="Javi" loading="lazy"></div><figcaption><b>Javi</b><span>Guitarra</span></figcaption></figure>
+        <figure class="member reveal" style="--d:.16s"><div class="frame"><img style="--bn: brightness(1.24) contrast(.96)" src="img/retrato-carlos.jpg" alt="Carlos" loading="lazy"></div><figcaption><b>Carlos</b><span>Guitarra</span></figcaption></figure>
+        <figure class="member reveal" style="--d:.24s"><div class="frame"><img style="--bn: brightness(1.04) contrast(.9)" src="img/retrato-jesus.jpg" alt="Jesús" loading="lazy"></div><figcaption><b>Jesús</b><span>Bajo</span></figcaption></figure>
+        <figure class="member reveal" style="--d:.32s"><div class="frame"><img style="--bn: brightness(1.02) contrast(.92)" src="img/retrato-guille.jpg" alt="Guille" loading="lazy"></div><figcaption><b>Guille</b><span>Batería</span></figcaption></figure>
+        <figure class="member reveal" style="--d:.4s"><div class="frame"><img style="--bn: brightness(.9) contrast(1.14)" src="img/retrato-nico.jpg" alt="Nico" loading="lazy"></div><figcaption><b>Nico</b><span>Teclados</span></figcaption></figure>
       </div>
 
       <div class="row flip" style="margin-top:130px">
@@ -369,6 +380,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
        la fecha visible, la sala, la ciudad y el enlace de entradas. Los conciertos pasados se ocultan solos,
        y si no queda ninguno se oculta la sección entera. El primero de la lista se usa también en el cierre. -->
   <section id="conciertos">
+    <div class="rays r3" aria-hidden="true"><svg viewBox="0 0 200 200" fill="none" stroke="#fd0604" stroke-width="0.7"><line x1="158.0" y1="100.0" x2="198.0" y2="100.0"/><line x1="157.9" y1="104.0" x2="197.8" y2="106.8"/><line x1="157.4" y1="108.1" x2="197.0" y2="113.6"/><line x1="156.7" y1="112.1" x2="195.9" y2="120.4"/><line x1="155.8" y1="116.0" x2="194.2" y2="127.0"/><line x1="154.5" y1="119.8" x2="192.1" y2="133.5"/><line x1="153.0" y1="123.6" x2="189.5" y2="139.9"/><line x1="151.2" y1="127.2" x2="186.5" y2="146.0"/><line x1="149.2" y1="130.7" x2="183.1" y2="151.9"/><line x1="146.9" y1="134.1" x2="179.3" y2="157.6"/><line x1="144.4" y1="137.3" x2="175.1" y2="163.0"/><line x1="141.7" y1="140.3" x2="170.5" y2="168.1"/><line x1="138.8" y1="143.1" x2="165.6" y2="172.8"/><line x1="135.7" y1="145.7" x2="160.3" y2="177.2"/><line x1="132.4" y1="148.1" x2="154.8" y2="181.2"/><line x1="129.0" y1="150.2" x2="149.0" y2="184.9"/><line x1="125.4" y1="152.1" x2="143.0" y2="188.1"/><line x1="121.7" y1="153.8" x2="136.7" y2="190.9"/><line x1="117.9" y1="155.2" x2="130.3" y2="193.2"/><line x1="114.0" y1="156.3" x2="123.7" y2="195.1"/><line x1="110.1" y1="157.1" x2="117.0" y2="196.5"/><line x1="106.1" y1="157.7" x2="110.2" y2="197.5"/><line x1="102.0" y1="158.0" x2="103.4" y2="197.9"/><line x1="98.0" y1="158.0" x2="96.6" y2="197.9"/><line x1="93.9" y1="157.7" x2="89.8" y2="197.5"/><line x1="89.9" y1="157.1" x2="83.0" y2="196.5"/><line x1="86.0" y1="156.3" x2="76.3" y2="195.1"/><line x1="82.1" y1="155.2" x2="69.7" y2="193.2"/><line x1="78.3" y1="153.8" x2="63.3" y2="190.9"/><line x1="74.6" y1="152.1" x2="57.0" y2="188.1"/><line x1="71.0" y1="150.2" x2="51.0" y2="184.9"/><line x1="67.6" y1="148.1" x2="45.2" y2="181.2"/><line x1="64.3" y1="145.7" x2="39.7" y2="177.2"/><line x1="61.2" y1="143.1" x2="34.4" y2="172.8"/><line x1="58.3" y1="140.3" x2="29.5" y2="168.1"/><line x1="55.6" y1="137.3" x2="24.9" y2="163.0"/><line x1="53.1" y1="134.1" x2="20.7" y2="157.6"/><line x1="50.8" y1="130.7" x2="16.9" y2="151.9"/><line x1="48.8" y1="127.2" x2="13.5" y2="146.0"/><line x1="47.0" y1="123.6" x2="10.5" y2="139.9"/><line x1="45.5" y1="119.8" x2="7.9" y2="133.5"/><line x1="44.2" y1="116.0" x2="5.8" y2="127.0"/><line x1="43.3" y1="112.1" x2="4.1" y2="120.4"/><line x1="42.6" y1="108.1" x2="3.0" y2="113.6"/><line x1="42.1" y1="104.0" x2="2.2" y2="106.8"/><line x1="42.0" y1="100.0" x2="2.0" y2="100.0"/><line x1="42.1" y1="96.0" x2="2.2" y2="93.2"/><line x1="42.6" y1="91.9" x2="3.0" y2="86.4"/><line x1="43.3" y1="87.9" x2="4.1" y2="79.6"/><line x1="44.2" y1="84.0" x2="5.8" y2="73.0"/><line x1="45.5" y1="80.2" x2="7.9" y2="66.5"/><line x1="47.0" y1="76.4" x2="10.5" y2="60.1"/><line x1="48.8" y1="72.8" x2="13.5" y2="54.0"/><line x1="50.8" y1="69.3" x2="16.9" y2="48.1"/><line x1="53.1" y1="65.9" x2="20.7" y2="42.4"/><line x1="55.6" y1="62.7" x2="24.9" y2="37.0"/><line x1="58.3" y1="59.7" x2="29.5" y2="31.9"/><line x1="61.2" y1="56.9" x2="34.4" y2="27.2"/><line x1="64.3" y1="54.3" x2="39.7" y2="22.8"/><line x1="67.6" y1="51.9" x2="45.2" y2="18.8"/><line x1="71.0" y1="49.8" x2="51.0" y2="15.1"/><line x1="74.6" y1="47.9" x2="57.0" y2="11.9"/><line x1="78.3" y1="46.2" x2="63.3" y2="9.1"/><line x1="82.1" y1="44.8" x2="69.7" y2="6.8"/><line x1="86.0" y1="43.7" x2="76.3" y2="4.9"/><line x1="89.9" y1="42.9" x2="83.0" y2="3.5"/><line x1="93.9" y1="42.3" x2="89.8" y2="2.5"/><line x1="98.0" y1="42.0" x2="96.6" y2="2.1"/><line x1="102.0" y1="42.0" x2="103.4" y2="2.1"/><line x1="106.1" y1="42.3" x2="110.2" y2="2.5"/><line x1="110.1" y1="42.9" x2="117.0" y2="3.5"/><line x1="114.0" y1="43.7" x2="123.7" y2="4.9"/><line x1="117.9" y1="44.8" x2="130.3" y2="6.8"/><line x1="121.7" y1="46.2" x2="136.7" y2="9.1"/><line x1="125.4" y1="47.9" x2="143.0" y2="11.9"/><line x1="129.0" y1="49.8" x2="149.0" y2="15.1"/><line x1="132.4" y1="51.9" x2="154.8" y2="18.8"/><line x1="135.7" y1="54.3" x2="160.3" y2="22.8"/><line x1="138.8" y1="56.9" x2="165.6" y2="27.2"/><line x1="141.7" y1="59.7" x2="170.5" y2="31.9"/><line x1="144.4" y1="62.7" x2="175.1" y2="37.0"/><line x1="146.9" y1="65.9" x2="179.3" y2="42.4"/><line x1="149.2" y1="69.3" x2="183.1" y2="48.1"/><line x1="151.2" y1="72.8" x2="186.5" y2="54.0"/><line x1="153.0" y1="76.4" x2="189.5" y2="60.1"/><line x1="154.5" y1="80.2" x2="192.1" y2="66.5"/><line x1="155.8" y1="84.0" x2="194.2" y2="73.0"/><line x1="156.7" y1="87.9" x2="195.9" y2="79.6"/><line x1="157.4" y1="91.9" x2="197.0" y2="86.4"/><line x1="157.9" y1="96.0" x2="197.8" y2="93.2"/></svg></div>
     <div class="wrap">
       <h2 class="reveal">Próximos conciertos</h2>
       <ul class="gigs">
@@ -382,7 +394,6 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   </section>
 
   <section id="contacto">
-    <div class="rays r3" aria-hidden="true"><svg viewBox="0 0 200 200" fill="none" stroke="#fd0604" stroke-width="0.7"><line x1="158.0" y1="100.0" x2="198.0" y2="100.0"/><line x1="157.9" y1="104.0" x2="197.8" y2="106.8"/><line x1="157.4" y1="108.1" x2="197.0" y2="113.6"/><line x1="156.7" y1="112.1" x2="195.9" y2="120.4"/><line x1="155.8" y1="116.0" x2="194.2" y2="127.0"/><line x1="154.5" y1="119.8" x2="192.1" y2="133.5"/><line x1="153.0" y1="123.6" x2="189.5" y2="139.9"/><line x1="151.2" y1="127.2" x2="186.5" y2="146.0"/><line x1="149.2" y1="130.7" x2="183.1" y2="151.9"/><line x1="146.9" y1="134.1" x2="179.3" y2="157.6"/><line x1="144.4" y1="137.3" x2="175.1" y2="163.0"/><line x1="141.7" y1="140.3" x2="170.5" y2="168.1"/><line x1="138.8" y1="143.1" x2="165.6" y2="172.8"/><line x1="135.7" y1="145.7" x2="160.3" y2="177.2"/><line x1="132.4" y1="148.1" x2="154.8" y2="181.2"/><line x1="129.0" y1="150.2" x2="149.0" y2="184.9"/><line x1="125.4" y1="152.1" x2="143.0" y2="188.1"/><line x1="121.7" y1="153.8" x2="136.7" y2="190.9"/><line x1="117.9" y1="155.2" x2="130.3" y2="193.2"/><line x1="114.0" y1="156.3" x2="123.7" y2="195.1"/><line x1="110.1" y1="157.1" x2="117.0" y2="196.5"/><line x1="106.1" y1="157.7" x2="110.2" y2="197.5"/><line x1="102.0" y1="158.0" x2="103.4" y2="197.9"/><line x1="98.0" y1="158.0" x2="96.6" y2="197.9"/><line x1="93.9" y1="157.7" x2="89.8" y2="197.5"/><line x1="89.9" y1="157.1" x2="83.0" y2="196.5"/><line x1="86.0" y1="156.3" x2="76.3" y2="195.1"/><line x1="82.1" y1="155.2" x2="69.7" y2="193.2"/><line x1="78.3" y1="153.8" x2="63.3" y2="190.9"/><line x1="74.6" y1="152.1" x2="57.0" y2="188.1"/><line x1="71.0" y1="150.2" x2="51.0" y2="184.9"/><line x1="67.6" y1="148.1" x2="45.2" y2="181.2"/><line x1="64.3" y1="145.7" x2="39.7" y2="177.2"/><line x1="61.2" y1="143.1" x2="34.4" y2="172.8"/><line x1="58.3" y1="140.3" x2="29.5" y2="168.1"/><line x1="55.6" y1="137.3" x2="24.9" y2="163.0"/><line x1="53.1" y1="134.1" x2="20.7" y2="157.6"/><line x1="50.8" y1="130.7" x2="16.9" y2="151.9"/><line x1="48.8" y1="127.2" x2="13.5" y2="146.0"/><line x1="47.0" y1="123.6" x2="10.5" y2="139.9"/><line x1="45.5" y1="119.8" x2="7.9" y2="133.5"/><line x1="44.2" y1="116.0" x2="5.8" y2="127.0"/><line x1="43.3" y1="112.1" x2="4.1" y2="120.4"/><line x1="42.6" y1="108.1" x2="3.0" y2="113.6"/><line x1="42.1" y1="104.0" x2="2.2" y2="106.8"/><line x1="42.0" y1="100.0" x2="2.0" y2="100.0"/><line x1="42.1" y1="96.0" x2="2.2" y2="93.2"/><line x1="42.6" y1="91.9" x2="3.0" y2="86.4"/><line x1="43.3" y1="87.9" x2="4.1" y2="79.6"/><line x1="44.2" y1="84.0" x2="5.8" y2="73.0"/><line x1="45.5" y1="80.2" x2="7.9" y2="66.5"/><line x1="47.0" y1="76.4" x2="10.5" y2="60.1"/><line x1="48.8" y1="72.8" x2="13.5" y2="54.0"/><line x1="50.8" y1="69.3" x2="16.9" y2="48.1"/><line x1="53.1" y1="65.9" x2="20.7" y2="42.4"/><line x1="55.6" y1="62.7" x2="24.9" y2="37.0"/><line x1="58.3" y1="59.7" x2="29.5" y2="31.9"/><line x1="61.2" y1="56.9" x2="34.4" y2="27.2"/><line x1="64.3" y1="54.3" x2="39.7" y2="22.8"/><line x1="67.6" y1="51.9" x2="45.2" y2="18.8"/><line x1="71.0" y1="49.8" x2="51.0" y2="15.1"/><line x1="74.6" y1="47.9" x2="57.0" y2="11.9"/><line x1="78.3" y1="46.2" x2="63.3" y2="9.1"/><line x1="82.1" y1="44.8" x2="69.7" y2="6.8"/><line x1="86.0" y1="43.7" x2="76.3" y2="4.9"/><line x1="89.9" y1="42.9" x2="83.0" y2="3.5"/><line x1="93.9" y1="42.3" x2="89.8" y2="2.5"/><line x1="98.0" y1="42.0" x2="96.6" y2="2.1"/><line x1="102.0" y1="42.0" x2="103.4" y2="2.1"/><line x1="106.1" y1="42.3" x2="110.2" y2="2.5"/><line x1="110.1" y1="42.9" x2="117.0" y2="3.5"/><line x1="114.0" y1="43.7" x2="123.7" y2="4.9"/><line x1="117.9" y1="44.8" x2="130.3" y2="6.8"/><line x1="121.7" y1="46.2" x2="136.7" y2="9.1"/><line x1="125.4" y1="47.9" x2="143.0" y2="11.9"/><line x1="129.0" y1="49.8" x2="149.0" y2="15.1"/><line x1="132.4" y1="51.9" x2="154.8" y2="18.8"/><line x1="135.7" y1="54.3" x2="160.3" y2="22.8"/><line x1="138.8" y1="56.9" x2="165.6" y2="27.2"/><line x1="141.7" y1="59.7" x2="170.5" y2="31.9"/><line x1="144.4" y1="62.7" x2="175.1" y2="37.0"/><line x1="146.9" y1="65.9" x2="179.3" y2="42.4"/><line x1="149.2" y1="69.3" x2="183.1" y2="48.1"/><line x1="151.2" y1="72.8" x2="186.5" y2="54.0"/><line x1="153.0" y1="76.4" x2="189.5" y2="60.1"/><line x1="154.5" y1="80.2" x2="192.1" y2="66.5"/><line x1="155.8" y1="84.0" x2="194.2" y2="73.0"/><line x1="156.7" y1="87.9" x2="195.9" y2="79.6"/><line x1="157.4" y1="91.9" x2="197.0" y2="86.4"/><line x1="157.9" y1="96.0" x2="197.8" y2="93.2"/></svg></div>
     <div class="wrap row">
       <div>
         <h2 class="reveal">Contacto y<br>contratación</h2>
