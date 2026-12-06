@@ -10,49 +10,31 @@ img/                  Logo, fotos de la sesión y del directo
 favicon.png           Icono de la pestaña
 apple-touch-icon.png  Icono al guardar la web en el móvil
 og-image.jpg          Imagen al compartir el enlace (WhatsApp, redes…)
-.nojekyll             Indica a GitHub Pages que sirva los archivos tal cual
+robots.txt            Permiso para buscadores y dirección del sitemap
+sitemap.xml           Lista de páginas para Google Search Console
 ```
 
-## Publicar en GitHub Pages
+## Publicación (Vercel)
 
-1. Crea un repositorio nuevo en GitHub (por ejemplo `a49-web`) y márcalo como **Public**.
-2. En el repositorio, pulsa **Add file → Upload files** y arrastra **todo el contenido de esta carpeta** (no la carpeta en sí: `index.html` tiene que quedar en la raíz del repositorio). Pulsa **Commit changes**.
-   - El archivo `.nojekyll` está oculto en algunos sistemas. Si no se sube, no pasa nada: la web funciona igual.
-3. Ve a **Settings → Pages**.
-4. En **Build and deployment → Source** elige **Deploy from a branch**.
-5. En **Branch** elige `main` y la carpeta `/ (root)`. Pulsa **Save**.
-6. En uno o dos minutos la web estará en `https://TU-USUARIO.github.io/a49-web/`. El enlace aparece arriba en esa misma página de Settings → Pages.
+La web está publicada en Vercel, conectada al repositorio de GitHub `J4DV3R/a49_epk`: **https://a49epk.vercel.app**
 
-Para actualizar la web, vuelve a subir los archivos cambiados con **Upload files**; GitHub Pages la republica sola.
-
-## Desde la terminal (opcional)
-
-```bash
-git init
-git add .
-git commit -m "Web de A-49"
-git branch -M main
-git remote add origin https://github.com/TU-USUARIO/a49-web.git
-git push -u origin main
-```
-
-Después, activa Pages como en los pasos 3 a 5.
+Cada `git push` a `main` la vuelve a publicar sola en uno o dos minutos. No hace falta activar GitHub Pages: tener la misma web en dos direcciones solo confunde a Google.
 
 ## Añadir un concierto
 
-En `index.html`, busca la sección `Próximos conciertos` y copia un bloque `<li class="gig" …>`. Cambia:
+En `index.html`, busca la sección `Conciertos` y copia un bloque `<li class="gig" …>` en cualquiera de sus dos listas. Cambia:
 
 - `data-date` (formato `AAAA-MM-DD`) y la fecha visible dentro de `<time>`.
 - `data-venue` y `data-city`, y la sala y la ciudad que se ven.
+- El cartel: guárdalo en `img/` (por ejemplo `img/cartel-sala.jpg`, vertical, unos 1000 px de ancho) y cambia el `href` y el `src` del enlace `class="poster"`, y su texto alternativo. Al pulsarlo se abre en grande. Si no hay cartel, borra ese enlace.
 - `data-tickets` y el `href` del botón **Entradas** (si aún no hay entradas, borra el botón y deja `data-tickets=""`).
 
-Ordénalos de más cercano a más lejano. Los conciertos pasados se ocultan solos al día siguiente, y el primero de la lista aparece también en el cierre ("Nos vemos en directo"). Si no queda ninguno, la sección desaparece.
+No hace falta ordenarlos: la página pone los futuros en **Próximos conciertos** (en filas, del más cercano al más lejano; el bloque solo aparece si hay alguno) y, al día siguiente de cada concierto, lo pasa a **Anteriores** (en cuadrícula de carteles) sin el botón de entradas. El próximo concierto aparece también en el cierre ("Nos vemos en directo"). Un bloque sin conciertos se oculta.
 
 Para Google, añade también el concierto en la lista `"event"` del bloque `application/ld+json` del `<head>`.
 
 ## Dominio propio (opcional)
 
-Si conectas un dominio, cambia en el `<head>` de `index.html` las direcciones `https://j4dv3r.github.io/a49_epk/` (canonical, `og:url`, `og:image` y el bloque `application/ld+json`) por la nueva.
-
-
-En **Settings → Pages → Custom domain** escribe tu dominio (por ejemplo `a49banda.com`) y configura en tu proveedor de dominio un registro CNAME que apunte a `TU-USUARIO.github.io`.
+1. Compra el dominio (por ejemplo `a49banda.com`) y añádelo en Vercel: **Project → Settings → Domains**. Vercel te dice qué registros DNS poner en tu proveedor y activa HTTPS solo.
+2. Cambia en el `<head>` de `index.html` las direcciones `https://a49epk.vercel.app/` (canonical, `og:url`, `og:image` y el bloque `application/ld+json`) por la nueva, y también en `sitemap.xml` y `robots.txt`.
+3. En Google Search Console, añade el dominio nuevo y vuelve a enviar el sitemap.
