@@ -26,7 +26,7 @@ En `index.html`, busca la sección `Conciertos` y copia un bloque `<li class="gi
 
 - `data-date` (formato `AAAA-MM-DD`) y la fecha visible dentro de `<time>`.
 - `data-venue` y `data-city`, y la sala y la ciudad que se ven.
-- El cartel: guárdalo en `img/` (por ejemplo `img/cartel-sala.jpg`, vertical, unos 1000 px de ancho) y cambia el `href` y el `src` del enlace `class="poster"`, y su texto alternativo. Al pulsarlo se abre en grande. Si no hay cartel, borra ese enlace.
+- El cartel: guárdalo en `img/` (por ejemplo `img/cartel-sala.webp` o `.jpg`, vertical, unos 1000 px de ancho) y cambia el `href` (cartel grande) y el `src` (miniatura; puede ser el mismo archivo o una copia de unos 500 px) del enlace `class="poster"`, y su texto alternativo. Al pulsarlo se abre en grande. Si no hay cartel, borra ese enlace.
 - `data-tickets` y el `href` del botón **Entradas** (si aún no hay entradas, borra el botón y deja `data-tickets=""`).
 
 No hace falta ordenarlos: la página pone los futuros en **Próximos conciertos** (en filas, del más cercano al más lejano; el bloque solo aparece si hay alguno) y, al día siguiente de cada concierto, lo pasa a **Anteriores** (en cuadrícula de carteles) sin el botón de entradas. El próximo concierto aparece también en el cierre ("Nos vemos en directo"). Un bloque sin conciertos se oculta.
@@ -34,7 +34,7 @@ No hace falta ordenarlos: la página pone los futuros en **Próximos conciertos*
 Para Google, añade también el concierto en la lista `"event"` del bloque `application/ld+json` del `<head>`: copia uno de los que hay y cambia, con los datos del cartel:
 
 - `name` y `description`: quién toca y dónde (por ejemplo "Concierto de A-49 y Otra Banda en Sala X, Sevilla.").
-- `image`: la dirección completa del cartel (`https://a49epk.vercel.app/img/cartel-….jpg`).
+- `image`: la dirección completa del cartel (`https://a49epk.vercel.app/img/cartel-….webp`).
 - `startDate` y `doorTime`: fecha y hora de puertas, con la zona horaria de España: `+01:00` en invierno y `+02:00` en verano (de finales de marzo a finales de octubre). Por ejemplo `2027-01-15T21:00+01:00`.
 - `endDate`: el mismo día, sin hora (`2027-01-15`).
 - `location` y `organizer`: la sala.
