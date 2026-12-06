@@ -52,20 +52,38 @@
     {
       "@type": "MusicEvent",
       "name": "A-49 y Mar de Plata en Fun Club",
-      "startDate": "2026-12-04",
+      "description": "Concierto de Mar de Plata y A-49 en Fun Club, Sevilla.",
+      "image": "https://a49epk.vercel.app/img/cartel-funclub.jpg",
+      "startDate": "2026-12-04T20:30+01:00",
+      "doorTime": "2026-12-04T20:30+01:00",
+      "endDate": "2026-12-04",
       "eventStatus": "https://schema.org/EventScheduled",
       "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
       "location": { "@type": "Place", "name": "Fun Club", "address": { "@type": "PostalAddress", "addressLocality": "Sevilla", "addressCountry": "ES" } },
-      "performer": [{ "@id": "https://a49epk.vercel.app/#banda" }, { "@type": "MusicGroup", "name": "Mar de Plata" }]
+      "organizer": { "@type": "Organization", "name": "Fun Club" },
+      "performer": [{ "@id": "https://a49epk.vercel.app/#banda" }, { "@type": "MusicGroup", "name": "Mar de Plata" }],
+      "offers": [
+        { "@type": "Offer", "name": "Entrada online", "price": "7", "priceCurrency": "EUR", "url": "https://entradium.com/events/concierto-a-49-mar-de-plata" },
+        { "@type": "Offer", "name": "Entrada en taquilla", "price": "10", "priceCurrency": "EUR" }
+      ]
     },
     {
       "@type": "MusicEvent",
       "name": "A-49 en Sala Malandar",
-      "startDate": "2026-05-01",
+      "description": "Concierto de A-49, Sierpes, Anthill y Eighteen Weeks en Malandar Music Club, Sevilla.",
+      "image": "https://a49epk.vercel.app/img/cartel-malandar.jpg",
+      "startDate": "2026-05-01T19:30+02:00",
+      "doorTime": "2026-05-01T19:30+02:00",
+      "endDate": "2026-05-01",
       "eventStatus": "https://schema.org/EventScheduled",
       "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
       "location": { "@type": "Place", "name": "Sala Malandar", "address": { "@type": "PostalAddress", "addressLocality": "Sevilla", "addressCountry": "ES" } },
-      "performer": { "@id": "https://a49epk.vercel.app/#banda" }
+      "organizer": { "@type": "Organization", "name": "Malandar Music Club" },
+      "performer": [{ "@id": "https://a49epk.vercel.app/#banda" }, { "@type": "MusicGroup", "name": "Sierpes" }, { "@type": "MusicGroup", "name": "Anthill" }, { "@type": "MusicGroup", "name": "Eighteen Weeks" }],
+      "offers": [
+        { "@type": "Offer", "name": "Entrada online", "price": "6", "priceCurrency": "EUR" },
+        { "@type": "Offer", "name": "Entrada en taquilla", "price": "8", "priceCurrency": "EUR" }
+      ]
     }
   ]
 }
