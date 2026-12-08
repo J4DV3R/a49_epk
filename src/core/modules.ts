@@ -1,18 +1,22 @@
 import type { z } from 'astro/zod';
-import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
-import type { Localized } from './content/localized';
-import type { Action, Role } from './domain/types';
-import type { Locale } from './i18n/locales';
-import type { Repository } from './repo/Repository';
+import type { Localized } from '@core/content/localized';
+import type { Action, Role } from '@core/domain/types';
+import type { Locale } from '@core/i18n/locales';
+import type { Repository } from '@core/repo/Repository';
+import type { JsonLdNode } from '@core/seo/types';
 
 /**
  * Registro de módulos (patrón Registry / Plugin, diseño 4.3).
  * El núcleo solo genera rutas, menú, portada, sitemap y JSON-LD de los módulos visibles:
  * así "no se enseña lo que no existe" sin condiciones repartidas por el código.
+ * Los módulos se descubren por carpeta (`src/modules/index.ts`); nadie edita un archivo común.
  */
 
 /** `public`: módulo de la web; `admin`: herramienta interna que solo existe en el panel. */
 export type Audience = 'public' | 'admin';
+
+/** Clave de módulo: se usa en URL (`/api/admin/[module]`), en `settings` y como nombre de carpeta. */
+export const MODULE_KEY_PATTERN = /^[a-z][a-z0-9-]*$/;
 
 /** Contexto con el que se evalúa un módulo (lo amplían los WP que lo necesiten). */
 export interface ModuleContext {
@@ -30,18 +34,27 @@ export interface SitemapEntry {
   lastmod?: Date;
 }
 
-/** Nodo JSON-LD (schema.org) que aporta un módulo. */
-export type JsonLdNode = { '@type': string } & Record<string, unknown>;
-
 export interface FeedDefinition {
   type: 'rss' | 'ics';
   path: Localized<string>;
 }
 
+/** Props que recibe el componente de portada de un módulo. */
+export interface HomeSectionProps {
+  locale: Locale;
+}
+
+/**
+ * Componente de Astro de la sección (`import HomeSection from './components/HomeSection.astro'`).
+ * Tipo propio y estructural, para no depender de tipos internos de Astro: lo cumple cualquier
+ * componente cuyas `Props` acepten `HomeSectionProps`.
+ */
+export type HomeSectionComponent = (props: HomeSectionProps) => unknown;
+
 /** Bloque del módulo en la portada (Composite). */
 export interface HomeSection {
   order: number;
-  component: AstroComponentFactory;
+  component: HomeSectionComponent;
 }
 
 export interface ModuleAdmin {
@@ -51,14 +64,15 @@ export interface ModuleAdmin {
 export type ModuleEventHandler = (payload: unknown) => void | Promise<void>;
 
 export interface ModuleDefinition<T> {
+  /** Igual que el nombre de su carpeta en `src/modules/`. Ver `MODULE_KEY_PATTERN`. */
   key: string;
   audience: Audience;
-  /** Posición por defecto en menú y portada; el panel podrá reordenar (RF-44). */
+  /** Posición por defecto en menú y portada; la de `settings` tiene prioridad (RF-44). */
   order: number;
   /** Tipos + validación + formulario. */
   schema: z.ZodType<T>;
   repository: Repository<T>;
-  /** Habilitado y con contenido publicado. */
+  /** Con contenido publicado (y las capacidades que necesite). La activación la aplica el registro. */
   isVisible(ctx: ModuleContext): Promise<boolean>;
   routes?: readonly ModuleRoute[];
   homeSection?: HomeSection;
@@ -72,20 +86,103 @@ export interface ModuleDefinition<T> {
 
 export type AnyModule = ModuleDefinition<unknown>;
 
-const byOrder = (a: AnyModule, b: AnyModule) => a.order - b.order || a.key.localeCompare(b.key);
+/** Ayuda de tipos para el `index.ts` de cada módulo: `export default defineModule({ … })`. */
+export function defineModule<T>(definition: ModuleDefinition<T>): ModuleDefinition<T> {
+  return definition;
+}
+
+/** Activación y orden de un módulo (RF-44). */
+export interface ModuleSettings {
+  enabled: boolean;
+  order: number;
+}
+
+/**
+ * De dónde salen la activación y el orden. Las preferencias que falten (o no sean válidas)
+ * toman el valor del código: activo y con el `order` de la definición.
+ */
+export interface ModuleSettingsSource {
+  load(): Promise<Readonly<Record<string, Partial<ModuleSettings>>>>;
+}
+
+/** Fuente por defecto: todo activo y en el orden del código. WP3/WP7 la sustituyen por `settings`. */
+export const codeSettings: ModuleSettingsSource = { load: async () => ({}) };
+
+export function resolveSettings(
+  module: AnyModule,
+  saved: Partial<ModuleSettings> = {},
+): ModuleSettings {
+  return {
+    enabled: typeof saved.enabled === 'boolean' ? saved.enabled : true,
+    order:
+      typeof saved.order === 'number' && Number.isFinite(saved.order) ? saved.order : module.order,
+  };
+}
+
+/** Exportaciones del `index.ts` de un módulo, tal como las devuelve `import.meta.glob`. */
+export type ModuleExports = { default?: unknown };
+
+function isModuleDefinition(value: unknown): value is AnyModule {
+  if (typeof value !== 'object' || value === null) return false;
+  const m = value as Partial<Record<keyof AnyModule, unknown>>;
+  return typeof m.key === 'string' && typeof m.isVisible === 'function';
+}
+
+/**
+ * Definiciones a partir de `import.meta.glob('./*\/index.ts', { eager: true })`.
+ * Cada `index.ts` exporta por defecto su definición y su carpeta se llama como su clave.
+ */
+export function discoverModules(found: Readonly<Record<string, ModuleExports>>): AnyModule[] {
+  return Object.entries(found).map(([path, exports]) => {
+    const folder = path.split('/').at(-2);
+    const definition = exports.default;
+    if (!isModuleDefinition(definition)) {
+      throw new Error(`${path} debe exportar por defecto su ModuleDefinition (defineModule)`);
+    }
+    if (definition.key !== folder) {
+      throw new Error(`La clave "${definition.key}" no coincide con su carpeta "${folder}"`);
+    }
+    return definition;
+  });
+}
+
+function assertValid(definition: AnyModule): void {
+  const { key, order } = definition;
+  if (typeof key !== 'string' || !MODULE_KEY_PATTERN.test(key)) {
+    throw new Error(
+      `Clave de módulo no válida: ${JSON.stringify(key)} (minúsculas, números y guiones; empieza por letra)`,
+    );
+  }
+  if (!Number.isFinite(order)) {
+    throw new Error(`El orden del módulo "${key}" debe ser un número finito`);
+  }
+}
+
+const byKey = (a: AnyModule, b: AnyModule) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+
+export interface ModuleRegistryOptions {
+  settings?: ModuleSettingsSource;
+}
 
 export class ModuleRegistry {
   readonly #modules = new Map<string, AnyModule>();
+  readonly #settings: ModuleSettingsSource;
 
-  constructor(definitions: Iterable<AnyModule> = []) {
+  constructor(
+    definitions: Iterable<AnyModule> = [],
+    { settings = codeSettings }: ModuleRegistryOptions = {},
+  ) {
+    this.#settings = settings;
     for (const definition of definitions) this.register(definition);
   }
 
   register<T>(definition: ModuleDefinition<T>): this {
+    // El patrón solo admite minúsculas, así que "Concerts" no puede convivir con "concerts".
+    assertValid(definition);
     if (this.#modules.has(definition.key)) {
       throw new Error(`Módulo duplicado: "${definition.key}"`);
     }
-    this.#modules.set(definition.key, definition as AnyModule);
+    this.#modules.set(definition.key, definition);
     return this;
   }
 
@@ -93,16 +190,26 @@ export class ModuleRegistry {
     return this.#modules.get(key);
   }
 
-  /** Módulos ordenados; con `audience`, solo los de ese público. */
+  /** Todos los módulos (también los desactivados) en el orden del código; con `audience`, solo los de ese público. */
   list(audience?: Audience): AnyModule[] {
     return [...this.#modules.values()]
       .filter((m) => audience === undefined || m.audience === audience)
-      .sort(byOrder);
+      .sort((a, b) => a.order - b.order || byKey(a, b));
   }
 
-  /** Módulos públicos que deben aparecer en la web, en orden. */
+  /** Módulos activos según `settings`, en su orden efectivo. */
+  async arranged(audience?: Audience): Promise<AnyModule[]> {
+    const saved = await this.#settings.load();
+    return this.list(audience)
+      .map((module) => ({ module, settings: resolveSettings(module, saved[module.key]) }))
+      .filter(({ settings }) => settings.enabled)
+      .sort((a, b) => a.settings.order - b.settings.order || byKey(a.module, b.module))
+      .map(({ module }) => module);
+  }
+
+  /** Módulos públicos que deben aparecer en la web: activos y con `isVisible`, en orden. */
   async visible(ctx: ModuleContext): Promise<AnyModule[]> {
-    const candidates = this.list('public');
+    const candidates = await this.arranged('public');
     const flags = await Promise.all(candidates.map((m) => m.isVisible(ctx)));
     return candidates.filter((_, i) => flags[i]);
   }

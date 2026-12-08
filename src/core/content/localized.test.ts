@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'astro/zod';
-import { hasLocale, inLocale, localized } from './localized';
+import { hasLocale, inLocale, isBlank, localized, type Localized } from './localized';
 
 describe('localized()', () => {
   const title = localized(z.string().min(1));
@@ -45,5 +45,34 @@ describe('inLocale() y hasLocale()', () => {
     expect(hasLocale({ es: 'Banda', en: '  ' }, 'en')).toBe(false);
     expect(hasLocale({ es: 'Banda' }, 'en')).toBe(false);
     expect(hasLocale({ es: 0 }, 'es')).toBe(true);
+  });
+});
+
+describe('isBlank(): un único criterio para validar y para consultar', () => {
+  it.each([undefined, null, '', '   ', '\n\t', []])('%j está vacío', (value) => {
+    expect(isBlank(value)).toBe(true);
+  });
+
+  it.each(['a', ' a ', ['rock'], 0, false, {}])('%j no está vacío', (value) => {
+    expect(isBlank(value)).toBe(false);
+  });
+
+  it('localized() rechaza exactamente lo que hasLocale() da por no traducido', () => {
+    const text = localized(z.string());
+    const list = localized(z.array(z.string()));
+    const cases: { schema: z.ZodType; value: Localized<unknown> }[] = [
+      { schema: text, value: { es: 'Banda', en: '  ' } },
+      { schema: text, value: { es: 'Banda', en: 'Band' } },
+      { schema: list, value: { es: ['rock'], en: [] } },
+      { schema: list, value: { es: ['rock'], en: ['rock'] } },
+    ];
+    for (const { schema, value } of cases) {
+      expect(schema.safeParse(value).success, JSON.stringify(value)).toBe(hasLocale(value, 'en'));
+    }
+  });
+
+  it('rechaza también un español vacío', () => {
+    expect(localized(z.string()).safeParse({ es: ' ' }).success).toBe(false);
+    expect(localized(z.array(z.string())).safeParse({ es: [] }).success).toBe(false);
   });
 });

@@ -1,0 +1,10 @@
+---
+// Comprueba en `astro check` que un componente con estas Props cumple HomeSectionComponent.
+import type { HomeSectionProps } from '@core/modules';
+
+type Props = HomeSectionProps;
+
+const { locale } = Astro.props;
+---
+
+<section data-locale={locale}></section>

@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'astro/zod';
-import { ModuleRegistry, type Audience, type ModuleDefinition } from './modules';
-import type { Repository } from './repo/Repository';
+import type { Repository } from '@core/repo/Repository';
+import {
+  discoverModules,
+  ModuleRegistry,
+  resolveSettings,
+  type Audience,
+  type ModuleDefinition,
+  type ModuleExports,
+  type ModuleSettingsSource,
+} from './modules';
 
 type Item = { id: string; title: string };
 
@@ -94,5 +102,81 @@ describe('ModuleRegistry', () => {
     expect(keys(await registry.visible({ locale: 'en' }))).toEqual([]);
     expect(keys(await registry.visible({ locale: 'es' }))).toEqual(['news']);
     expect(seen).toEqual(['en', 'es']);
+  });
+});
+
+describe('ModuleRegistry · claves y orden válidos', () => {
+  it.each(['concerts', 'news', 'epk', 'press-kit', 'a1'])('acepta la clave %j', (key) => {
+    expect(() => new ModuleRegistry([moduleDef(key, 1)])).not.toThrow();
+  });
+
+  it.each(['', ' ', 'con espacio', 'a/b', 'Concerts', 'CONCERTS', '1news', '-news', 'news_'])(
+    'rechaza la clave %j',
+    (key) => {
+      expect(() => new ModuleRegistry([moduleDef(key, 1)])).toThrow(/no válida/);
+    },
+  );
+
+  it('rechaza un orden que no es un número finito', () => {
+    for (const order of [Number.NaN, Infinity, -Infinity]) {
+      expect(() => new ModuleRegistry([moduleDef('news', order)])).toThrow(/finito/);
+    }
+  });
+});
+
+describe('ModuleRegistry · activación y orden desde settings', () => {
+  type Saved = Awaited<ReturnType<ModuleSettingsSource['load']>>;
+  const source = (saved: Saved): ModuleSettingsSource => ({ load: async () => saved });
+  const defs = () => [moduleDef('concerts', 1), moduleDef('news', 2), moduleDef('press', 3)];
+
+  it('sin preferencias guardadas: todo activo y en el orden del código', async () => {
+    const registry = new ModuleRegistry(defs());
+    expect(keys(await registry.arranged())).toEqual(['concerts', 'news', 'press']);
+    expect(keys(await registry.visible(ctx))).toEqual(['concerts', 'news', 'press']);
+  });
+
+  it('el orden guardado tiene prioridad sobre el del código', async () => {
+    const registry = new ModuleRegistry(defs(), {
+      settings: source({ press: { order: 0 }, concerts: { order: 5 } }),
+    });
+    expect(keys(await registry.visible(ctx))).toEqual(['press', 'news', 'concerts']);
+    expect(keys(registry.list())).toEqual(['concerts', 'news', 'press']);
+  });
+
+  it('un módulo desactivado no aparece aunque tenga contenido', async () => {
+    const registry = new ModuleRegistry(defs(), { settings: source({ news: { enabled: false } }) });
+    expect(keys(await registry.arranged())).toEqual(['concerts', 'press']);
+    expect(keys(await registry.visible(ctx))).toEqual(['concerts', 'press']);
+  });
+
+  it('ignora preferencias no válidas', () => {
+    const news = moduleDef('news', 2);
+    const invalid = { enabled: 'no', order: '1' } as unknown as Saved[string];
+    expect(resolveSettings(news, { order: Number.NaN })).toEqual({ enabled: true, order: 2 });
+    expect(resolveSettings(news, invalid)).toEqual({ enabled: true, order: 2 });
+    expect(resolveSettings(news)).toEqual({ enabled: true, order: 2 });
+  });
+});
+
+describe('discoverModules()', () => {
+  it('registra un módulo con solo crear su carpeta', async () => {
+    const found = import.meta.glob<ModuleExports>('./__fixtures__/modules/*/index.ts', {
+      eager: true,
+    });
+    const registry = new ModuleRegistry(discoverModules(found));
+    expect(keys(registry.list())).toEqual(['demo']);
+    expect(keys(await registry.visible(ctx))).toEqual(['demo']);
+  });
+
+  it('exige que el index.ts exporte por defecto la definición', () => {
+    expect(() => discoverModules({ './news/index.ts': {} })).toThrow(/exportar por defecto/);
+    expect(() => discoverModules({ './news/index.ts': { default: 'news' } })).toThrow(
+      /exportar por defecto/,
+    );
+  });
+
+  it('exige que la carpeta se llame como la clave', () => {
+    const found = { './noticias/index.ts': { default: moduleDef('news', 1) } };
+    expect(() => discoverModules(found)).toThrow(/no coincide con su carpeta/);
   });
 });

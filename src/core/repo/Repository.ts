@@ -1,4 +1,4 @@
-import type { Id } from '../domain/types';
+import type { Id } from '@core/domain/types';
 
 /**
  * Contrato de acceso a datos de un módulo. `BaseRepository` (WP3) lo implementa una vez
