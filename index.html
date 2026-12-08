@@ -28,15 +28,15 @@
   "@type": "MusicGroup",
   "@id": "https://a49epk.vercel.app/#banda",
   "name": "A-49",
-  "alternateName": ["A49", "A 49"],
+  "alternateName": ["A49", "what.the.a49"],
   "url": "https://a49epk.vercel.app/",
   "logo": "https://a49epk.vercel.app/img/logo.jpg",
   "image": "https://a49epk.vercel.app/og-image.jpg",
   "description": "A-49 es una banda de Sevilla formada por seis músicos. Rock alternativo, funk y punk.",
+  "disambiguatingDescription": "Banda española de rock alternativo, funk y punk de Sevilla, formada por seis músicos (Marina, Javi, Carlos, Jesús, Guille y Nico). En redes: @what.the.a49.",
   "genre": ["Rock alternativo", "Funk", "Punk"],
   "foundingLocation": { "@type": "Place", "name": "Sevilla", "address": { "@type": "PostalAddress", "addressLocality": "Sevilla", "addressRegion": "Andalucía", "addressCountry": "ES" } },
   "location": { "@type": "Place", "name": "Sevilla" },
-  "email": "a49rockband@gmail.com",
   "sameAs": ["https://www.instagram.com/what.the.a49/", "https://www.tiktok.com/@what.the.a49", "https://linktr.ee/what.the.a49"],
   "member": [
     { "@type": "Person", "name": "Marina" },
@@ -47,7 +47,7 @@
     { "@type": "Person", "name": "Nico" }
   ],
   "subjectOf": {
-    "@type": "Article",
+    "@type": "CreativeWork",
     "headline": "A-49, la unión ante el caos",
     "url": "https://bolosur.substack.com/p/a-49-la-union-ante-el-caos",
     "publisher": { "@type": "Organization", "name": "Bolosur" }
@@ -65,11 +65,7 @@
       "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
       "location": { "@type": "Place", "name": "Fun Club", "address": { "@type": "PostalAddress", "addressLocality": "Sevilla", "addressCountry": "ES" } },
       "organizer": { "@type": "Organization", "name": "Fun Club" },
-      "performer": [{ "@id": "https://a49epk.vercel.app/#banda" }, { "@type": "MusicGroup", "name": "Mar de Plata" }],
-      "offers": [
-        { "@type": "Offer", "name": "Entrada online", "price": "7", "priceCurrency": "EUR", "url": "https://entradium.com/events/concierto-a-49-mar-de-plata" },
-        { "@type": "Offer", "name": "Entrada en taquilla", "price": "10", "priceCurrency": "EUR" }
-      ]
+      "performer": [{ "@id": "https://a49epk.vercel.app/#banda" }, { "@type": "MusicGroup", "name": "Mar de Plata" }]
     },
     {
       "@type": "MusicEvent",
@@ -83,19 +79,18 @@
       "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
       "location": { "@type": "Place", "name": "Sala Malandar", "address": { "@type": "PostalAddress", "addressLocality": "Sevilla", "addressCountry": "ES" } },
       "organizer": { "@type": "Organization", "name": "Malandar Music Club" },
-      "performer": [{ "@id": "https://a49epk.vercel.app/#banda" }, { "@type": "MusicGroup", "name": "Sierpes" }, { "@type": "MusicGroup", "name": "Anthill" }, { "@type": "MusicGroup", "name": "Eighteen Weeks" }],
-      "offers": [
-        { "@type": "Offer", "name": "Entrada online", "price": "6", "priceCurrency": "EUR" },
-        { "@type": "Offer", "name": "Entrada en taquilla", "price": "8", "priceCurrency": "EUR" }
-      ]
+      "performer": [{ "@id": "https://a49epk.vercel.app/#banda" }, { "@type": "MusicGroup", "name": "Sierpes" }, { "@type": "MusicGroup", "name": "Anthill" }, { "@type": "MusicGroup", "name": "Eighteen Weeks" }]
     }
   ]
 }
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Quicksand:wght@400;500;600&display=swap">
+<link rel="preload" href="fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/quicksand-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>if (window.innerHeight <= 2000) document.documentElement.classList.add('js');</script>
 <style>
+/* fuentes alojadas en la propia web (Bebas Neue y Quicksand, licencia SIL OFL; solo el juego latino, que cubre el español) */
+@font-face { font-family: "Bebas Neue"; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/bebas-neue-latin.woff2) format("woff2"); }
+@font-face { font-family: "Quicksand"; font-style: normal; font-weight: 300 700; font-display: swap; src: url(fonts/quicksand-latin.woff2) format("woff2"); }
 /* Layout: página continua sobre negro, sin cortes entre secciones; foto y texto alternan en dos columnas.
    Fotos con marco: línea roja desplazada detrás de la imagen. Rayos SVG que giran con el scroll. */
 :root {
@@ -166,7 +161,7 @@ p.lead { color: var(--fg); font-size: clamp(19px, 2.2vw, 23px); }
 @media (max-width: 640px) { .rays.r3 { top: auto; bottom: calc(var(--rs) / -2); margin-top: 0; } }
 
 /* hero */
-.hero { min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding-block: 24px; overflow: hidden; }
+.hero { min-height: min(100vh, 950px); min-height: min(100svh, 950px); display: grid; place-items: center; padding-block: 24px; overflow: hidden; }
 .hero .logo { width: min(100%, 78vh, 900px); width: min(100%, 78svh, 900px); margin: 0 auto; transform: scale(calc(1 + var(--hp, 0) * 0.25)); opacity: calc(1 - var(--hp, 0) * 0.9); }
 .hero .logo img { display: block; width: 100%; height: auto; }
 .js .hero .logo img { animation: logoIn 1.6s cubic-bezier(.16,.8,.2,1) both; }
@@ -247,6 +242,7 @@ p.lead { color: var(--fg); font-size: clamp(19px, 2.2vw, 23px); }
 @media (min-width: 1100px) { .gigs { max-width: 780px; } }
 /* cartel: miniatura que se abre en grande */
 .gig .poster { display: block; width: clamp(68px, 7vw, 92px); aspect-ratio: 1000 / 1414; overflow: hidden; outline: 1px solid rgba(255,255,255,.14); outline-offset: -1px; }
+.gig .poster:focus-visible { outline: 2px solid var(--red-soft); outline-offset: 4px; }
 .gig .poster img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
 .gig .poster:hover img, .gig .poster:focus-visible img { transform: scale(1.06); }
 @media (max-width: 640px) {
@@ -284,11 +280,13 @@ blockquote cite { display: block; margin-top: 12px; font-style: normal; font-siz
 .contact-list { display: grid; gap: 14px; margin-top: 30px; }
 .chip { position: relative; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 16px 20px; border: 1px solid var(--line); }
 .chip span.k { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--red-soft); min-width: 86px; }
-.chip a::after { content: ""; position: absolute; inset: 0; }
+.chip a::after, .chip button::after { content: ""; position: absolute; inset: 0; }
+.chip button { font: 500 18px/1.6 var(--font-body); color: var(--fg); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 4px; }
+.chip button:hover { color: var(--red-soft); }
 .chip a { font-family: var(--font-body); font-size: 18px; font-weight: 500; color: var(--fg); overflow-wrap: anywhere; }
 
 /* cierre */
-.closing { overflow: clip; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px))); padding-block: 0; min-height: 70vh; display: grid; align-items: end; }
+.closing { overflow: clip; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px))); padding-block: 0; min-height: min(70vh, 700px); display: grid; align-items: end; }
 .closing .bg { position: absolute; inset: 0; }
 .closing .bg .ph { width: 100%; height: 100%; }
 .closing .bg .ph img { object-position: 50% 40%; transform: scale(1.08) translateY(calc(var(--cy, 0) * 1px)); }
@@ -323,6 +321,14 @@ blockquote cite { display: block; margin-top: 12px; font-style: normal; font-siz
   .rays, .media, .hero .logo { transform: none !important; }
   .scrollcue::after, .js .scrollcue span { animation: none; }
 }
+/* pantallas irrealmente altas (el renderizador de Google estira la ventana a toda la página): todo visible y sin animar */
+@media (min-height: 2001px) {
+  .js .reveal { opacity: 1; transform: none; transition: none; }
+  .js .clip::after { display: none; }
+  .js .hero .logo img { animation: none; }
+  .js .scrollcue span { animation: none; }
+}
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 </style>
 <style>img { max-width: 100%; } [hidden] { display: none !important; }</style>
 </head>
@@ -343,7 +349,7 @@ blockquote cite { display: block; margin-top: 12px; font-style: normal; font-siz
 
 <main>
   <section class="hero" id="inicio">
-    <h1 class="logo" id="logo"><img src="img/logo-1080.webp" srcset="img/logo-600.webp 600w, img/logo-1080.webp 1080w" sizes="(max-width: 900px) 100vw, 900px" alt="A-49, banda de rock de Sevilla" width="1080" height="1080" fetchpriority="high"></h1>
+    <h1 class="logo" id="logo"><img src="img/logo-1080.webp" srcset="img/logo-600.webp 600w, img/logo-1080.webp 1080w" sizes="(max-width: 900px) 100vw, 900px" alt="" width="1080" height="1080" fetchpriority="high"><span class="sr-only">A-49 · Banda de rock de Sevilla</span></h1>
     <a class="scrollcue" href="#banda"><span>Desliza</span></a>
   </section>
 
@@ -459,7 +465,7 @@ blockquote cite { display: block; margin-top: 12px; font-style: normal; font-siz
           <div class="chip"><span class="k">Instagram</span><a href="https://www.instagram.com/what.the.a49/" target="_blank" rel="noopener">@what.the.a49</a></div>
           <div class="chip"><span class="k">TikTok</span><a href="https://www.tiktok.com/@what.the.a49" target="_blank" rel="noopener">@what.the.a49</a></div>
           <div class="chip"><span class="k">Linktree</span><a href="https://linktr.ee/what.the.a49" target="_blank" rel="noopener">linktr.ee/what.the.a49</a></div>
-          <div class="chip"><span class="k">Correo electrónico</span><a id="mail" href="mailto:a49rockband@gmail.com">a49rockband@gmail.com</a></div>
+          <div class="chip"><span class="k">Correo electrónico</span><button type="button" id="mail">Ver correo</button></div>
         </div>
       </div>
       <div class="media reveal"><div class="ph shape-circle" style="filter:grayscale(1)"><img src="img/grupo-bosque-bn-600.webp" srcset="img/grupo-bosque-bn-600.webp 600w, img/grupo-bosque-bn-1100.webp 1100w" sizes="(max-width: 820px) 92vw, (max-width: 1240px) 46vw, 560px" alt="A-49 en el bosque, en blanco y negro" loading="lazy" decoding="async"></div></div>
@@ -482,7 +488,6 @@ blockquote cite { display: block; margin-top: 12px; font-style: normal; font-siz
 </main>
 
 <dialog class="poster-view" id="poster-view" aria-label="Cartel">
-  <img alt="">
   <button type="button" class="pv-close" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </dialog>
 
@@ -490,7 +495,18 @@ blockquote cite { display: block; margin-top: 12px; font-style: normal; font-siz
 (function () {
   var root = document.documentElement;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  root.classList.add('js');
+
+  /* correo: no va escrito en el HTML (la otra banda A-49 usa @a49rockband); se muestra al pulsar "Ver correo" */
+  var mailBtn = document.getElementById('mail');
+  if (mailBtn) mailBtn.addEventListener('click', function () {
+    var addr = ['a49rockband', 'gmail.com'].join('@');
+    var link = document.createElement('a');
+    link.id = 'mail';
+    link.href = 'mailto:' + addr;
+    link.textContent = addr;
+    mailBtn.replaceWith(link);
+    link.focus();
+  });
 
   /* conciertos: reparte los .gig entre "Próximos" (del más cercano al más lejano) y
      "Anteriores" (del más reciente al más antiguo, sin entradas). Un concierto pasa a anteriores al día siguiente.
@@ -540,7 +556,8 @@ blockquote cite { display: block; margin-top: 12px; font-style: normal; font-siz
   /* carteles: se abren en grande en un visor; sin soporte de <dialog>, el enlace abre la imagen */
   var pv = document.getElementById('poster-view');
   if (pv && typeof pv.showModal === 'function') {
-    var pvImg = pv.querySelector('img');
+    var pvImg = document.createElement('img');
+    pv.insertBefore(pvImg, pv.firstChild);
     document.querySelectorAll('.gig .poster').forEach(function (a) {
       a.addEventListener('click', function (ev) {
         ev.preventDefault();
@@ -615,7 +632,7 @@ blockquote cite { display: block; margin-top: 12px; font-style: normal; font-siz
     if ((window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 4) idx = secs.length - 1;
     if (idx !== current) {
       current = idx;
-      links.forEach(function (l, j) { l.classList.toggle('on', j === idx); if (j === idx) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current'); });
+      links.forEach(function (l, j) { l.classList.toggle('on', j === idx); if (j === idx) l.setAttribute('aria-current', 'location'); else l.removeAttribute('aria-current'); });
     }
   }
   window.addEventListener('scroll', function () { requestAnimationFrame(markNav); }, { passive: true });

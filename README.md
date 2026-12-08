@@ -7,6 +7,7 @@ Web estática de A-49 (HTML, CSS y JavaScript, sin dependencias ni compilación)
 ```
 index.html            Página completa (estilos y scripts incluidos)
 img/                  Logo, fotos de la sesión y del directo
+fonts/                Fuentes Bebas Neue y Quicksand (alojadas aquí, sin Google Fonts)
 favicon.png           Icono de la pestaña
 apple-touch-icon.png  Icono al guardar la web en el móvil
 og-image.jpg          Imagen al compartir el enlace (WhatsApp, redes…)
@@ -39,9 +40,18 @@ Para Google, añade también el concierto en la lista `"event"` del bloque `appl
 - `endDate`: el mismo día, sin hora (`2027-01-15`).
 - `location` y `organizer`: la sala.
 - `performer`: deja la primera línea (A-49) y añade las otras bandas del cartel.
-- `offers`: precios de entrada online y en taquilla; en la online, el enlace de venta en `url`.
+- `offers`: precios de entrada online y en taquilla; en la online, el enlace de venta en `url`. Cuando el concierto haya pasado, borra su `offers`.
 
 Google solo destaca en los resultados los conciertos futuros, así que merece la pena rellenarlo bien antes de cada uno.
+
+## Cambiar una foto o una fuente
+
+- Fotos (`img/`): el navegador las vuelve a comprobar en cada visita, así que puedes sustituir un archivo con el mismo nombre.
+- Fuentes (`fonts/`): se guardan un año en el navegador. Si alguna vez cambias una, ponle otro nombre al archivo y actualízalo en el `@font-face` de `index.html`.
+
+## Correo
+
+El correo no va escrito en el HTML ni en el bloque `application/ld+json` (la otra banda A-49 usa @a49rockband en redes y Google podría mezclarlas): el botón **Ver correo** lo muestra al pulsarlo. Si un día hay un correo que no contenga "a49rockband", se puede volver a poner como enlace normal y en el `"email"` del bloque de Google.
 
 ## Dominio propio (opcional)
 
