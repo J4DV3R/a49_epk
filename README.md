@@ -16,16 +16,20 @@ public/               Archivos que se sirven tal cual
   robots.txt          Permiso para buscadores y dirección del sitemap
   sitemap.xml         Provisional: se generará en el build
 tests/e2e/            Pruebas de extremo a extremo (Playwright)
-astro.config.ts       Configuración de Astro (adaptador de Vercel e idiomas)
+astro.config.ts       Configuración de Astro (Vercel, Preact, prefetch, idiomas y variables de entorno)
+drizzle.config.ts     Esquema y migraciones de la base de datos
+lighthouserc.json     Umbrales de Lighthouse CI (RNF-01)
+playwright.config.ts  Pruebas e2e a 1440, 1024, 768 y 375 px, y 1024×6000
 vercel.json           Cabeceras de seguridad, caché de fuentes y región
 .env.example          Variables de entorno previstas, sin valores
 ```
 
-La web de una sola página anterior está en la rama `main` (`git show main:index.html`).
+Mientras dure la migración (hasta el Hito 1), la web de una sola página anterior sigue en la rama
+`main` (`git show main:index.html`).
 
 ## Arrancar en local
 
-Requiere Node.js 22.23.4 o superior (recomendado 24).
+Requiere Node.js `^22.23.4`, `^24.16.0` o `>=26.3.0` (lo piden Astro y el plugin de ESLint para Astro).
 
 ```sh
 npm install
@@ -36,19 +40,22 @@ Para las partes con backend, copia `.env.example` a `.env` y rellena los valores
 
 ## Scripts
 
-| Script             | Qué hace                                                           |
-| ------------------ | ------------------------------------------------------------------ |
-| `npm run dev`      | Servidor de desarrollo con recarga                                 |
-| `npm run build`    | Genera la web en `dist/` y la salida de Vercel en `.vercel/`       |
-| `npm run preview`  | Sirve el resultado del build                                       |
-| `npm run check`    | Comprobación de tipos (`astro check`)                              |
-| `npm run lint`     | ESLint y formato con Prettier                                      |
-| `npm run format`   | Aplica el formato de Prettier                                      |
-| `npm test`         | Pruebas unitarias (Vitest)                                         |
-| `npm run test:e2e` | Pruebas e2e (Playwright; antes: `npx playwright install chromium`) |
+| Script                | Qué hace                                                                                    |
+| --------------------- | ------------------------------------------------------------------------------------------- |
+| `npm run dev`         | Servidor de desarrollo con recarga                                                          |
+| `npm run build`       | Genera la web en `dist/` y la salida de Vercel en `.vercel/`                                |
+| `npm run preview`     | Sirve el resultado del build                                                                |
+| `npm run check`       | Comprobación de tipos (`astro check`)                                                       |
+| `npm run lint`        | ESLint y formato con Prettier                                                               |
+| `npm run format`      | Aplica el formato de Prettier                                                               |
+| `npm test`            | Pruebas unitarias (Vitest)                                                                  |
+| `npm run test:e2e`    | Pruebas e2e y de accesibilidad (Playwright + axe; antes: `npx playwright install chromium`) |
+| `npm run lhci`        | Lighthouse CI sobre el build (antes: `npm run build`)                                       |
+| `npm run db:generate` | Genera las migraciones a partir del esquema de Drizzle                                      |
+| `npm run db:migrate`  | Aplica las migraciones (necesita `DATABASE_URL`)                                            |
 
-La integración continua (`.github/workflows/ci.yml`) ejecuta lint, check, test y build en cada push
-y pull request a `develop` y `main`.
+La integración continua (`.github/workflows/ci.yml`) ejecuta lint, check, test, build, e2e con axe y
+Lighthouse CI en cada push, en cualquier rama, y en cada pull request.
 
 ## Publicación (Vercel)
 
@@ -63,9 +70,16 @@ tener la misma web en dos direcciones solo confunde a Google.
 Hasta que esté el panel de administración, los conciertos se añaden en el código. Con el panel se
 crearán desde un formulario y la web se publicará sola; esta sección se actualizará entonces.
 
-Para Google, cada concierto debe llevar con los datos del cartel: quién toca y dónde, la imagen del
-cartel, fecha y hora de puertas con la zona horaria de España (`+01:00` en invierno y `+02:00` en
-verano), la sala y los precios con el enlace de venta. Google solo destaca los conciertos futuros.
+Para Google, cada concierto debe llevar los datos del cartel: quién toca y dónde, la imagen del
+cartel, la fecha, la hora de puertas y la sala.
+
+- La hora de puertas va aparte (`doorTime`). La hora de inicio solo se pone si la banda la da; si no,
+  la fecha de inicio va sin hora.
+- Las horas llevan la zona horaria de España: `+01:00` en invierno y `+02:00` en verano.
+- Los precios y el enlace de venta (`offers`) solo van en los conciertos futuros. Cuando el concierto
+  ha pasado, se quitan.
+
+Google solo destaca los conciertos futuros.
 
 ## Cambiar una foto o una fuente
 
@@ -80,5 +94,5 @@ El correo no va escrito en el HTML ni en los datos estructurados para Google (la
 ## Dominio propio (opcional)
 
 1. Compra el dominio (por ejemplo `a49banda.com`) y añádelo en Vercel: **Project → Settings → Domains**. Vercel te dice qué registros DNS poner en tu proveedor y activa HTTPS solo.
-2. Cambia `site` en `astro.config.ts` por la nueva dirección; de ahí saldrán las URL completas (canonical, Open Graph, datos para Google y sitemap). Mientras `robots.txt` y `sitemap.xml` sigan en `public/`, cámbialas también en ellos.
+2. Cambia `url` en `src/core/config/site.ts` por la nueva dirección. Es la única fuente de la URL canónica: de ahí la toman la configuración de Astro y todas las URL completas (canonical, Open Graph, datos para Google y sitemap). Mientras `robots.txt` y `sitemap.xml` sigan en `public/`, cámbiala también en ellos.
 3. En Google Search Console, añade el dominio nuevo y vuelve a enviar el sitemap.
