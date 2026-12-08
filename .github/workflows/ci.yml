@@ -2,9 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [develop, main]
   pull_request:
-    branches: [develop, main]
 
 permissions:
   contents: read
@@ -30,3 +28,13 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - run: npm run lhci
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse
+          path: .lighthouseci/
+          include-hidden-files: true
+          if-no-files-found: ignore
