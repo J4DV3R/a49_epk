@@ -1,60 +1,84 @@
 # A-49 · Web de la banda
 
-Web estática de A-49 (HTML, CSS y JavaScript, sin dependencias ni compilación).
+Web de A-49 hecha con [Astro](https://astro.build) y TypeScript. Las páginas públicas se generan
+estáticas; la API y el panel de administración se ejecutarán como funciones de Vercel (región `fra1`).
 
 ## Estructura
 
 ```
-index.html            Página completa (estilos y scripts incluidos)
-img/                  Logo, fotos de la sesión y del directo
-fonts/                Fuentes Bebas Neue y Quicksand (alojadas aquí, sin Google Fonts)
-favicon.png           Icono de la pestaña
-apple-touch-icon.png  Icono al guardar la web en el móvil
-og-image.jpg          Imagen al compartir el enlace (WhatsApp, redes…)
-robots.txt            Permiso para buscadores y dirección del sitemap
-sitemap.xml           Lista de páginas para Google Search Console
+src/                  Código: núcleo, módulos, componentes, layouts y páginas (ver src/README.md)
+public/               Archivos que se sirven tal cual
+  img/                Logo, fotos de la sesión y del directo
+  fonts/              Bebas Neue y Quicksand (alojadas aquí, sin Google Fonts)
+  favicon.png         Icono de la pestaña
+  apple-touch-icon.png  Icono al guardar la web en el móvil
+  og-image.jpg        Imagen al compartir el enlace (WhatsApp, redes…)
+  robots.txt          Permiso para buscadores y dirección del sitemap
+  sitemap.xml         Provisional: se generará en el build
+tests/e2e/            Pruebas de extremo a extremo (Playwright)
+astro.config.ts       Configuración de Astro (adaptador de Vercel e idiomas)
+vercel.json           Cabeceras de seguridad, caché de fuentes y región
+.env.example          Variables de entorno previstas, sin valores
 ```
+
+La web de una sola página anterior está en la rama `main` (`git show main:index.html`).
+
+## Arrancar en local
+
+Requiere Node.js 22.23.4 o superior (recomendado 24).
+
+```sh
+npm install
+npm run dev          # http://localhost:4321
+```
+
+Para las partes con backend, copia `.env.example` a `.env` y rellena los valores.
+
+## Scripts
+
+| Script             | Qué hace                                                           |
+| ------------------ | ------------------------------------------------------------------ |
+| `npm run dev`      | Servidor de desarrollo con recarga                                 |
+| `npm run build`    | Genera la web en `dist/` y la salida de Vercel en `.vercel/`       |
+| `npm run preview`  | Sirve el resultado del build                                       |
+| `npm run check`    | Comprobación de tipos (`astro check`)                              |
+| `npm run lint`     | ESLint y formato con Prettier                                      |
+| `npm run format`   | Aplica el formato de Prettier                                      |
+| `npm test`         | Pruebas unitarias (Vitest)                                         |
+| `npm run test:e2e` | Pruebas e2e (Playwright; antes: `npx playwright install chromium`) |
+
+La integración continua (`.github/workflows/ci.yml`) ejecuta lint, check, test y build en cada push
+y pull request a `develop` y `main`.
 
 ## Publicación (Vercel)
 
 La web está publicada en Vercel, conectada al repositorio de GitHub `J4DV3R/a49_epk`: **https://a49epk.vercel.app**
 
-Cada `git push` a `main` la vuelve a publicar sola en uno o dos minutos. No hace falta activar GitHub Pages: tener la misma web en dos direcciones solo confunde a Google.
+Cada `git push` a `main` la vuelve a publicar sola en uno o dos minutos; las demás ramas generan una
+vista previa con su propia dirección, sin tocar la web publicada. No hace falta activar GitHub Pages:
+tener la misma web en dos direcciones solo confunde a Google.
 
-## Añadir un concierto
+## Añadir un concierto (provisional)
 
-En `index.html`, busca la sección `Conciertos` y copia un bloque `<li class="gig" …>` en cualquiera de sus dos listas. Cambia:
+Hasta que esté el panel de administración, los conciertos se añaden en el código. Con el panel se
+crearán desde un formulario y la web se publicará sola; esta sección se actualizará entonces.
 
-- `data-date` (formato `AAAA-MM-DD`) y la fecha visible dentro de `<time>`.
-- `data-venue` y `data-city`, y la sala y la ciudad que se ven.
-- El cartel: guárdalo en `img/` (por ejemplo `img/cartel-sala.webp` o `.jpg`, vertical, unos 1000 px de ancho) y cambia el `href` (cartel grande) y el `src` (miniatura; puede ser el mismo archivo o una copia de unos 500 px) del enlace `class="poster"`, y su texto alternativo. Al pulsarlo se abre en grande. Si no hay cartel, borra ese enlace.
-- `data-tickets` y el `href` del botón **Entradas** (si aún no hay entradas, borra el botón y deja `data-tickets=""`).
-
-No hace falta ordenarlos: la página pone los futuros en **Próximos conciertos** (en filas, del más cercano al más lejano; el bloque solo aparece si hay alguno) y, al día siguiente de cada concierto, lo pasa a **Anteriores** (en cuadrícula de carteles) sin el botón de entradas. El próximo concierto aparece también en el cierre ("Nos vemos en directo"). Un bloque sin conciertos se oculta.
-
-Para Google, añade también el concierto en la lista `"event"` del bloque `application/ld+json` del `<head>`: copia uno de los que hay y cambia, con los datos del cartel:
-
-- `name` y `description`: quién toca y dónde (por ejemplo "Concierto de A-49 y Otra Banda en Sala X, Sevilla.").
-- `image`: la dirección completa del cartel (`https://a49epk.vercel.app/img/cartel-….webp`).
-- `startDate` y `doorTime`: fecha y hora de puertas, con la zona horaria de España: `+01:00` en invierno y `+02:00` en verano (de finales de marzo a finales de octubre). Por ejemplo `2027-01-15T21:00+01:00`.
-- `endDate`: el mismo día, sin hora (`2027-01-15`).
-- `location` y `organizer`: la sala.
-- `performer`: deja la primera línea (A-49) y añade las otras bandas del cartel.
-- `offers`: precios de entrada online y en taquilla; en la online, el enlace de venta en `url`. Cuando el concierto haya pasado, borra su `offers`.
-
-Google solo destaca en los resultados los conciertos futuros, así que merece la pena rellenarlo bien antes de cada uno.
+Para Google, cada concierto debe llevar con los datos del cartel: quién toca y dónde, la imagen del
+cartel, fecha y hora de puertas con la zona horaria de España (`+01:00` en invierno y `+02:00` en
+verano), la sala y los precios con el enlace de venta. Google solo destaca los conciertos futuros.
 
 ## Cambiar una foto o una fuente
 
-- Fotos (`img/`): el navegador las vuelve a comprobar en cada visita, así que puedes sustituir un archivo con el mismo nombre.
-- Fuentes (`fonts/`): se guardan un año en el navegador. Si alguna vez cambias una, ponle otro nombre al archivo y actualízalo en el `@font-face` de `index.html`.
+- Fotos (`public/img/`): el navegador las vuelve a comprobar en cada visita, así que puedes sustituir un archivo con el mismo nombre.
+- Fuentes (`public/fonts/`): se guardan un año en el navegador. Si alguna vez cambias una, ponle otro nombre al archivo y actualízalo en `src/styles/fonts.css`.
 
 ## Correo
 
-El correo no va escrito en el HTML ni en el bloque `application/ld+json` (la otra banda A-49 usa @a49rockband en redes y Google podría mezclarlas): el botón **Ver correo** lo muestra al pulsarlo. Si un día hay un correo que no contenga "a49rockband", se puede volver a poner como enlace normal y en el `"email"` del bloque de Google.
+El correo no va escrito en el HTML ni en los datos estructurados para Google (la otra banda A-49 usa
+@a49rockband en redes y Google podría mezclarlas): el botón **Ver correo** lo muestra al pulsarlo.
 
 ## Dominio propio (opcional)
 
 1. Compra el dominio (por ejemplo `a49banda.com`) y añádelo en Vercel: **Project → Settings → Domains**. Vercel te dice qué registros DNS poner en tu proveedor y activa HTTPS solo.
-2. Cambia en el `<head>` de `index.html` las direcciones `https://a49epk.vercel.app/` (canonical, `og:url`, `og:image` y el bloque `application/ld+json`) por la nueva, y también en `sitemap.xml` y `robots.txt`.
+2. Cambia `site` en `astro.config.ts` por la nueva dirección; de ahí saldrán las URL completas (canonical, Open Graph, datos para Google y sitemap). Mientras `robots.txt` y `sitemap.xml` sigan en `public/`, cámbialas también en ellos.
 3. En Google Search Console, añade el dominio nuevo y vuelve a enviar el sitemap.
