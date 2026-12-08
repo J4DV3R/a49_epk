@@ -1,0 +1,17 @@
+/* Fuentes alojadas en la propia web (Bebas Neue y Quicksand, licencia SIL OFL; solo el juego latino).
+   Si se cambia un archivo, se renombra: /fonts/ se guarda un año en el navegador (vercel.json). */
+@font-face {
+  font-family: 'Bebas Neue';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/bebas-neue-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Quicksand';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/fonts/quicksand-latin.woff2') format('woff2');
+}

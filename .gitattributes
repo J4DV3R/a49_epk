@@ -1,2 +1,2 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Normaliza a LF en el repositorio y en la copia de trabajo (Prettier exige LF en todos los sistemas)
+* text=auto eol=lf

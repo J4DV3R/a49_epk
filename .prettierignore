@@ -1,0 +1,7 @@
+dist/
+.astro/
+.vercel/
+.lighthouseci/
+public/
+docs/
+package-lock.json

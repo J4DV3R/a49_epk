@@ -1,0 +1,40 @@
+---
+// Layout base provisional (WP0). A lo sustituye en WP1 (tokens, skip link, foco visible).
+import '../styles/fonts.css';
+import Seo from '@core/seo/Seo.astro';
+import type { SeoInput } from '@core/seo/types';
+
+interface Props {
+  seo: SeoInput;
+}
+
+const { seo } = Astro.props;
+---
+
+<!doctype html>
+<html lang={seo.locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <Seo {...seo} />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    background: #000;
+    color: #fff;
+    font-family: 'Quicksand', 'Segoe UI', system-ui, sans-serif;
+  }
+</style>
