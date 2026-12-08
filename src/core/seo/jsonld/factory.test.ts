@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { site } from '@core/config/site';
-import mainJsonLd from './__fixtures__/main-d8abd88.jsonld.json';
+import { expectedFromMain } from './__fixtures__/main';
 import { bandId } from './builders';
 import { JSONLD_TYPES, JsonLdFactory, jsonLdDocument, serializeJsonLd } from './factory';
 import type { MusicEventInput } from './types';
@@ -42,13 +42,6 @@ const bolosur = {
   url: 'https://bolosur.substack.com/p/a-49-la-union-ante-el-caos',
   publisher: 'Bolosur',
 };
-
-/** El JSON-LD de main con el único cambio del ADR 0002 §5: `startDate` sin la hora de puertas. */
-function expectedFromMain() {
-  const expected = structuredClone(mainJsonLd) as typeof mainJsonLd;
-  for (const event of expected.event) event.startDate = event.startDate.slice(0, 10);
-  return expected;
-}
 
 describe('JsonLdFactory', () => {
   it('fabrica los seis tipos del diseño', () => {
