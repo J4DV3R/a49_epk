@@ -1,0 +1,59 @@
+# Textos nuevos pendientes de aprobación
+
+Textos que no están en el dossier ni en la web actual (`docs/fuentes.md`) y que el MVP necesita: formularios, consentimientos, correos, panel, legales y 404. Los redacta Claude y los aprueba el usuario (ADR-0002 §1.3).
+
+## Reglas
+- Cada WP escribe **solo en su sección**, para evitar conflictos entre ramas en paralelo.
+- Una fila por clave i18n. El texto propuesto puede estar ya en el `i18n.json` mientras se desarrolla.
+- **Estado**:
+  - `pendiente`: propuesto, sin revisar;
+  - `aprobado USR AAAA-MM-DD`: lo aprobó el usuario; solo lo escribe el orquestador;
+  - `rechazado`: se retira la clave o se propone otro texto en una fila nueva.
+- Si el usuario cambia el texto, se sustituye en la fila y en el `i18n.json`, y el estado pasa a `aprobado` con su fecha.
+- El test de aprobación de `src/core/i18n/` (WP2) falla al integrar en `main` (`RELEASE=1`) si alguna clave en uso no está aprobada aquí y no tiene fuente en `docs/fuentes.md`.
+- Los textos en inglés no se proponen: los escribe la banda.
+
+Formato de cada sección:
+
+| Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
+|---|---|---|---|---|
+
+## WP1 · UI y cliente
+
+| Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
+|---|---|---|---|---|
+
+## WP4 · Cuentas y seguridad
+
+| Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
+|---|---|---|---|---|
+
+## WP5 · Portada de una página
+
+| Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
+|---|---|---|---|---|
+
+## WP7 · Panel
+
+| Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
+|---|---|---|---|---|
+
+## WP8 · Formularios, newsletter y correos
+
+| Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
+|---|---|---|---|---|
+
+## WP9 · EPK, galerías y noticias
+
+| Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
+|---|---|---|---|---|
+
+## WP11 · Legal
+
+| Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
+|---|---|---|---|---|
+
+## WP13 · Reparto en páginas
+
+| Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
+|---|---|---|---|---|
