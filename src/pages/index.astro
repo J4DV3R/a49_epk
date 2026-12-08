@@ -1,0 +1,38 @@
+---
+// Portada provisional (WP0): solo comprueba la base. La portada real se porta en WP5.
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="A-49 · Banda de rock de Sevilla"
+  description="A-49 es una banda de Sevilla formada por seis músicos. Rock alternativo, funk y punk."
+>
+  <main>
+    <h1>
+      <img
+        src="/img/logo-1080.webp"
+        alt="A-49 · Banda de rock de Sevilla"
+        width="1080"
+        height="1080"
+      />
+    </h1>
+  </main>
+</BaseLayout>
+
+<style>
+  main {
+    display: grid;
+    place-items: center;
+    min-height: 100svh;
+  }
+
+  h1 {
+    margin: 0;
+  }
+
+  img {
+    display: block;
+    width: min(90vw, 900px);
+    height: auto;
+  }
+</style>
