@@ -1,26 +1,31 @@
 # src
 
-Estructura del diseño (4.2). Las carpetas se crean cuando llega su paquete de trabajo (WP).
+Estructura del diseño (4.2) con los cambios de los ADR. Las carpetas se crean cuando llega su
+paquete de trabajo (WP). Alias: `@core/*`, `@modules/*` y `@ui/*`.
 
 ```
 core/
-  config/site.ts      Datos de la banda: nombre, alternateName, redes (WP2)
+  config/site.ts      Datos de la banda y URL canónica (única fuente; sin el correo)
   modules.ts          Registro de módulos y contrato ModuleDefinition
-  domain/             Lógica pura y tipos base: fechas, estado de conciertos, visibilidad (WP2)
-  i18n/               Idiomas (locales.ts), textos, t() y rutas (WP2)
-  seo/                SeoBuilder, JSON-LD, imagen OG (WP2)
+  capabilities.ts     Capacidades del despliegue (hoy mail = false)
+  env.ts              Esquema de las variables de entorno (astro:env)
+  domain/             Tipos base; lógica pura: fechas, estado de conciertos, visibilidad (WP2)
+  i18n/               Idiomas (locales.ts), t() y textos del núcleo; rutas (WP2)
+  seo/                SeoInput y <Seo>; SeoBuilder, JSON-LD, imagen OG (WP2)
+  content/            localized() para campos { es, en } y ContentSource; semillas (WP2)
   events/bus.ts       EventBus (WP3)
-  http/               Pipeline: rateLimit, altcha, validate, auth, rbac, csrf, audit (WP3)
+  http/               Pipeline: rateLimit, altcha, validate, auth, rbac, csrf, audit (WP3, WP4)
   auth/               Contraseñas, TOTP, sesiones, invitaciones, recuperación (WP4)
   adapters/           mail/, storage/, captcha/, embeds/ (WP3)
-  db/                 Cliente, esquema y migraciones (WP3)
-  repo/               Repository y BaseRepository (WP3)
-  content/            localized() para campos { es, en }
+  db/                 Cliente, esquema y migraciones de Drizzle (WP3)
+  repo/               Repository; BaseRepository y DbSource (WP3)
   privacy/            Purgas según los plazos de conservación (WP8)
-modules/              Un módulo por carpeta, registrado en modules/index.ts
+  __fixtures__/       Módulo de prueba para los tests del registro (no se publica)
+modules/              Un módulo por carpeta; se registra solo (ver modules/README.md)
 ui/  client/  styles/ Componentes, scripts de cliente y estilos (WP1)
 layouts/              BaseLayout
-pages/                [...lang]/ (WP2), api/ (WP3+), admin/ (WP7)
+pages/                [...lang]/ (WP5), api/ (WP3+), admin/ (WP4, WP7)
 ```
 
-Las rutas de `pages/api` y `pages/admin` llevan `export const prerender = false`; el resto es estático.
+Las rutas de `pages/api` y `pages/admin` llevan `export const prerender = false`; el resto es
+estático. Preact solo se usa en las islas del panel.

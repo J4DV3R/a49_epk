@@ -1,0 +1,15 @@
+---
+// Head SEO mínimo (WP0): title, description y canonical. WP2 lo completa con SeoBuilder
+// (Open Graph, hreflang, JSON-LD) sin cambiar el contrato SeoInput.
+import { site } from '@core/config/site';
+import type { SeoInput } from './types';
+
+type Props = SeoInput;
+
+const { title, description, path } = Astro.props;
+const canonical = new URL(path, site.url).href;
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />

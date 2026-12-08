@@ -1,16 +1,23 @@
 import { defineConfig } from 'astro/config';
+import preact from '@astrojs/preact';
 import vercel from '@astrojs/vercel';
+import { site } from './src/core/config/site';
+import { envSchema } from './src/core/env';
 import { DEFAULT_LOCALE, LOCALES } from './src/core/i18n/locales';
 
 // Páginas públicas estáticas; las rutas de /api y /admin llevan `export const prerender = false`
 // y se despliegan como funciones de Vercel (región fra1, fijada en vercel.json).
 export default defineConfig({
-  site: 'https://a49epk.vercel.app',
+  site: site.url,
   output: 'static',
   adapter: vercel(),
+  // Preact solo para las islas del panel (/admin); la web pública no lleva framework de cliente.
+  integrations: [preact()],
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   i18n: {
     locales: [...LOCALES],
     defaultLocale: DEFAULT_LOCALE,
     routing: { prefixDefaultLocale: false },
   },
+  env: { schema: envSchema },
 });
