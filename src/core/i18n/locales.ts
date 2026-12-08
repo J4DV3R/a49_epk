@@ -11,3 +11,9 @@ export const DEFAULT_LOCALE = 'es' satisfies Locale;
 export function isLocale(value: unknown): value is Locale {
   return typeof value === 'string' && (LOCALES as readonly string[]).includes(value);
 }
+
+/**
+ * Etiqueta regional de cada idioma (BCP 47): formatos de fecha con `Intl` y `og:locale`
+ * (`es_ES`). El inglés usa la variante británica por ser una banda europea.
+ */
+export const LOCALE_TAGS = { es: 'es-ES', en: 'en-GB' } as const satisfies Record<Locale, string>;
