@@ -1,0 +1,56 @@
+[
+  {
+    "id": "marina",
+    "slug": "marina",
+    "name": "Marina",
+    "role": { "es": "Voz" },
+    "order": 1,
+    "portrait_id": "retrato-marina",
+    "status": "published"
+  },
+  {
+    "id": "javi",
+    "slug": "javi",
+    "name": "Javi",
+    "role": { "es": "Guitarra" },
+    "order": 2,
+    "portrait_id": "retrato-javi",
+    "status": "published"
+  },
+  {
+    "id": "carlos",
+    "slug": "carlos",
+    "name": "Carlos",
+    "role": { "es": "Guitarra" },
+    "order": 3,
+    "portrait_id": "retrato-carlos",
+    "status": "published"
+  },
+  {
+    "id": "jesus",
+    "slug": "jesus",
+    "name": "Jesús",
+    "role": { "es": "Bajo" },
+    "order": 4,
+    "portrait_id": "retrato-jesus",
+    "status": "published"
+  },
+  {
+    "id": "guille",
+    "slug": "guille",
+    "name": "Guille",
+    "role": { "es": "Batería" },
+    "order": 5,
+    "portrait_id": "retrato-guille",
+    "status": "published"
+  },
+  {
+    "id": "nico",
+    "slug": "nico",
+    "name": "Nico",
+    "role": { "es": "Teclados" },
+    "order": 6,
+    "portrait_id": "retrato-nico",
+    "status": "published"
+  }
+]

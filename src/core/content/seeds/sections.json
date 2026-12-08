@@ -1,0 +1,124 @@
+[
+  {
+    "id": "banda",
+    "order": 1,
+    "title": { "es": "La banda" },
+    "paragraphs": [
+      {
+        "text": {
+          "es": "A-49 es una banda de Sevilla formada por seis músicos que fueron encontrando su espacio común entre ensayos, amistad y ganas de experimentar. El proyecto comenzó cuando Javi y Guille buscaban músicos con quienes montar una banda y fue creciendo hasta consolidar una formación de seis integrantes."
+        },
+        "lead": true
+      },
+      {
+        "text": {
+          "es": "Su sonido combina referencias de rock alternativo, funk y punk, con una actitud abierta a mezclar influencias y a buscar una identidad propia."
+        },
+        "lead": true
+      }
+    ],
+    "image_id": "banda-directo",
+    "status": "published"
+  },
+  {
+    "id": "seis",
+    "order": 2,
+    "title": { "es": "Seis formas de\nentender la música" },
+    "paragraphs": [
+      {
+        "text": {
+          "es": "A-49 reúne seis sensibilidades distintas: Marina, Javi, Guille, Jesús, Carlos y Nico aportan ideas y puntos de vista que confluyen en lo que es la banda."
+        }
+      },
+      {
+        "text": {
+          "es": "El enfoque de la banda se centra en el aprendizaje, la búsqueda de sonidos nuevos y dejar espacio para que distintas ideas musicales convivan. Enriqueciendo lo que hacemos y dando un soplo de aire fresco a la escena musical."
+        }
+      }
+    ],
+    "image_id": "directo-escenario",
+    "status": "published"
+  },
+  {
+    "id": "sonido",
+    "order": 3,
+    "title": { "es": "Un sonido\nen construcción" },
+    "paragraphs": [
+      {
+        "text": {
+          "es": "En A-49, la música parte de influencias muy distintas: el rock progresivo y el metal conviven con el jazz fusion y el funk."
+        },
+        "lead": true
+      },
+      {
+        "text": {
+          "es": "Cada integrante llega con su propio universo musical. Encontrar un sonido común no consiste en seguir una única referencia, sino en explorar qué ocurre cuando esas influencias se encuentran y armonizan en lo que tiene por ahora la banda."
+        }
+      },
+      {
+        "text": {
+          "es": "El resultado es un proyecto abierto al contraste y a la experimentación. No se trata de encajar en una sola etiqueta, sino de descubrir qué surge cuando seis maneras distintas de escuchar música empiezan a tocar juntas."
+        }
+      }
+    ],
+    "image_id": "grupo-bosque-sentados",
+    "status": "published"
+  },
+  {
+    "id": "escenario",
+    "order": 4,
+    "title": { "es": "Del ensayo\nal escenario" },
+    "paragraphs": [
+      {
+        "text": {
+          "es": "El ensayo es el espacio donde esas ideas se ponen a prueba y las canciones van tomando forma. Puede ocurrir que la intención de alguien con una idea acabe transformándose en una canción con un propósito totalmente distinto."
+        },
+        "lead": true
+      },
+      {
+        "text": {
+          "es": "El directo es el siguiente paso: compartir ese trabajo con el público y seguir aprendiendo como banda. Nuestra propuesta está en evolución, igual que nuestro sonido."
+        }
+      },
+      {
+        "key": "instrumentos",
+        "text": {
+          "es": "Las dos guitarras de Javi y Carlos, el ritmo del bajo de Jesús y la batería de Guille, el teclado de Nico y la voz de Marina: seis instrumentos que comparten un mismo espacio sonoro y construyen juntos el sonido de A-49."
+        },
+        "lead": true
+      }
+    ],
+    "image_id": "directo-banda",
+    "status": "published"
+  },
+  {
+    "id": "conciertos",
+    "order": 5,
+    "title": { "es": "Conciertos" },
+    "paragraphs": [],
+    "status": "published"
+  },
+  {
+    "id": "contacto",
+    "order": 6,
+    "title": { "es": "Contacto y\ncontratación" },
+    "paragraphs": [
+      {
+        "text": {
+          "es": "Si quieres conocer nuestra música, organizar una actuación o ponerte en contacto con la banda, puedes encontrarnos aquí."
+        },
+        "lead": true
+      }
+    ],
+    "image_id": "grupo-bosque-bn",
+    "status": "published"
+  },
+  {
+    "id": "cierre",
+    "order": 7,
+    "title": { "es": "Nos vemos en directo" },
+    "paragraphs": [],
+    "image_id": "grupo-bosque-gracias",
+    "status": "published"
+  }
+]

@@ -1,4 +1,5 @@
 import type { SiteConfig } from '@core/config/site';
+import type { EventStatus } from '@core/domain/concertStatus';
 import type { DateValue } from '@core/domain/dates';
 import type { Locale } from '@core/i18n/locales';
 import type { JsonLdNode } from '../types';
@@ -52,14 +53,7 @@ export interface OfferInput {
   url?: string | undefined;
 }
 
-export const EVENT_STATUSES = [
-  'EventScheduled',
-  'EventCancelled',
-  'EventPostponed',
-  'EventRescheduled',
-  'EventMovedOnline',
-] as const;
-export type EventStatus = (typeof EVENT_STATUSES)[number];
+export type { EventStatus } from '@core/domain/concertStatus';
 
 export interface MusicEventInput {
   name: string;
