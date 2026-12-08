@@ -581,8 +581,8 @@ R-01 (WP12), R-02, R-03 (Hito 1 de una página + WP13), R-04, R-04b, R-05, R-06,
 - **R-26** Si Vercel no permite saltar el build de los commits `media:`, cada subida despliega (ver la alternativa en ADR-0002 §1.2). El plan Hobby limita los despliegues diarios.
 - **R-27** Las funciones del correo (RF-12, RF-13 formulario, RF-23, RF-32, RF-33) y los avisos de RNF-06 no se podrán comprobar en producción hasta que haya dominio. El Hito 2 los acepta con e2e en entorno de prueba.
 - **R-28** La oleada 3 carga más a B (WP13 + WP9 seguidos). Si se retrasa, WP9 puede pasar a la oleada 4 junto a WP10.
-- **R-29** "Menú incluido" en el Hito 1 se interpreta como las rayas actuales más el menú a pantalla completa con anclas (ADR-0002 §1.4). Lo confirma el usuario.
-- **R-30** Las dudas de `docs/fuentes.md` §8 (orden de miembros, nombre de la sala, hora de inicio, organizador, créditos de fotos…) bloquean datos concretos de WP6 y WP13. No se decide nada sin el usuario.
+- **R-29** Resuelto (ADR-0002 §5): rayas actuales más menú a pantalla completa con anclas en el Hito 1.
+- **R-30** Resuelto (ADR-0002 §5): vale lo publicado en `main`; lo que no consta no se muestra. No bloquea WP6 ni WP13.
 
 ---
 
