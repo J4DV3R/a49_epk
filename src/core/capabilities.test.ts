@@ -1,7 +1,14 @@
-import { describe, expect, it } from 'vitest';
-import { capabilities, computeCapabilities } from './capabilities';
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  capabilities,
+  computeCapabilities,
+  getCapabilities,
+  setCapabilitiesOverride,
+} from './capabilities';
 
 describe('capabilities', () => {
+  afterEach(() => setCapabilitiesOverride(undefined));
+
   it('sin configuración de correo, mail es false', () => {
     expect(computeCapabilities({})).toEqual({ mail: false });
     expect(computeCapabilities({ RESEND_API_KEY: 'k', MAIL_FROM: 'a' })).toEqual({ mail: false });
@@ -16,7 +23,10 @@ describe('capabilities', () => {
     });
   });
 
-  it('expone las capacidades del entorno como booleanos', () => {
+  it('expone las capacidades del entorno como booleanos y admite override en pruebas', () => {
     expect(typeof capabilities.mail).toBe('boolean');
+    expect(getCapabilities()).toEqual(capabilities);
+    setCapabilitiesOverride({ mail: true });
+    expect(getCapabilities()).toEqual({ mail: true });
   });
 });

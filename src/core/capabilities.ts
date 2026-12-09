@@ -29,3 +29,19 @@ export const capabilities: Capabilities = computeCapabilities({
   MAIL_FROM,
   MAIL_TO,
 });
+
+let override: Capabilities | undefined;
+
+/** Capacidades efectivas en runtime (permite conmutarlas en pruebas sin tocar el entorno). */
+export function getCapabilities(): Capabilities {
+  return override ?? capabilities;
+}
+
+/** Sustituye las capacidades en pruebas (`undefined` las restablece). */
+export function setCapabilitiesOverride(next: Capabilities | undefined): void {
+  override = next;
+}
+
+export function hasCapabilitiesOverride(): boolean {
+  return override !== undefined;
+}
