@@ -50,6 +50,9 @@ const {
 } = Astro.props;
 const { locale } = seo;
 const MAIN_ID = 'contenido';
+// Navegación de páginas del pie: sin JS, el botón del menú lleva a ella (ADR-0004 §3)
+const PAGES_ID = 'paginas';
+const pagesInFooter = footer && pages.length > 1;
 ---
 
 <!doctype html>
@@ -69,13 +72,28 @@ const MAIN_ID = 'contenido';
   <body>
     <SkipLink target={MAIN_ID} locale={locale} />
     <ScrollProgress />
-    {menu.length > 0 && <Menu entries={menu} languages={languages} locale={locale} />}
+    {menu.length > 0 && (
+      <Menu
+        entries={menu}
+        languages={languages}
+        locale={locale}
+        fallbackHref={pagesInFooter ? `#${PAGES_ID}` : undefined}
+      />
+    )}
     {sections.length > 0 && <SideNav entries={sections} locale={locale} />}
     <BackToTop locale={locale} />
     <main id={MAIN_ID}>
       <slot />
     </main>
-    {footer && <Footer pages={pages} languages={languages} legal={legal} locale={locale} />}
+    {footer && (
+      <Footer
+        pages={pages}
+        languages={languages}
+        legal={legal}
+        locale={locale}
+        pagesId={PAGES_ID}
+      />
+    )}
     <Lightbox locale={locale} />
     <script>
       import { initReveal } from '../client/reveal';

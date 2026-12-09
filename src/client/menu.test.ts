@@ -48,6 +48,25 @@ describe('initMenu()', () => {
     expect(expanded()).toBe('false');
   });
 
+  it('quita el enlace al pie que hace de menú sin JS', () => {
+    let removed = false;
+    const fallback = { remove: () => (removed = true) };
+    const { dialog } = fakeDialog();
+    initMenu(
+      fakeNode() as unknown as HTMLElement,
+      dialog as unknown as HTMLDialogElement,
+      fallback as unknown as HTMLElement,
+    );
+    expect(removed).toBe(true);
+  });
+
+  it('sin diálogo modal deja el enlace al pie', () => {
+    let removed = false;
+    const fallback = { remove: () => (removed = true) };
+    initMenu(fakeNode() as unknown as HTMLElement, null, fallback as unknown as HTMLElement);
+    expect(removed).toBe(false);
+  });
+
   it('aria-expanded sigue al diálogo al abrir y en cada forma de cerrar', () => {
     const { toggle, dialog, close, links, expanded } = setup();
     const open = () => {

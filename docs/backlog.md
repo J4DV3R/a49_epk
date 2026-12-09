@@ -346,7 +346,7 @@ Convenciones (las fija WP0):
   - "El primer paso" pasó de la ficha de Malandar al final de `/banda` (ADR-0002 §5, cambio del 2026-12-09);
   - sin mapa en la ficha: ninguna sala tiene dirección (ADR-0002 §5); se añadirá cuando la haya;
   - sin fichas `/banda/<miembro>/`: ningún miembro tiene bio (R-04b);
-  - el pie lista las páginas y es la navegación sin JS (ADR-0004 §3).
+  - el pie lista las páginas y es la navegación sin JS (ADR-0004 §3); sin JS, el botón ☰ es un enlace a esa navegación del pie (petición del usuario, 2026-12-09).
 - **Requisito previo**: el usuario aprueba el mapa de ADR-0002 §3, incluida la opción para "El primer paso".
 - **Objetivo**: pasar de la portada de una página a las páginas por módulo sin cambiar ningún texto.
 - **Tareas**:
