@@ -16,7 +16,6 @@ import Actions from '@ui/Actions.astro';
 import Button from '@ui/Button.astro';
 import CopyButton from '@ui/CopyButton.astro';
 import Section from '@ui/Section.astro';
-import { uiText } from '@ui/text';
 import SiteLayout from '../../../layouts/SiteLayout.astro';
 import { epkContent } from '../content';
 import { EPK_ROUTE, kitZipPath } from '../routes';
@@ -26,7 +25,8 @@ type Props = ModulePageProps;
 
 const { locale, path } = Astro.props;
 const { bios, kit, docs } = await epkContent(locale);
-const name = uiText('ui.nav.epk', locale);
+/** Título completo de la página; el menú y el pie dicen solo "EPK" (`ui.nav.epk`). */
+const name = t('epk.title', locale);
 const description = inLocale(site.description, locale);
 if (!description) throw new Error(`Falta la descripción de la web en "${locale}"`);
 const zip = kit.length > 1 ? kitZipPath(locale) : undefined;

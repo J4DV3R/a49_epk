@@ -83,7 +83,9 @@ test.describe('WP9 · EPK (CU-09)', () => {
     request,
   }) => {
     await page.goto('/epk/');
-    await expect(page.getByRole('heading', { level: 1, name: 'EPK' })).toBeAttached();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Electronic Press Kit' }),
+    ).toBeAttached();
     await expect(page.locator('#epk, #kit')).toHaveCount(0);
     await expect(page.locator('button[data-copy]')).toHaveCount(0);
 
