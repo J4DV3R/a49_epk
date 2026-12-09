@@ -127,17 +127,20 @@ describe('sitemapEntries', () => {
     const both: PageRoute = {
       name: 'press-kit',
       path: { es: 'dossier', en: 'press-kit' },
+      content: [],
     };
+    const undeclared: PageRoute = { name: 'epk', path: { es: 'epk', en: 'epk' } };
     const onlySpanish: PageRoute = {
       name: 'contacto',
       path: { es: 'contacto', en: 'contact' },
       content: [{ es: 'Contacto' }],
     };
-    expect(paths(await sitemapEntries(empty, 'es', [both, onlySpanish]))).toEqual([
+    expect(paths(await sitemapEntries(empty, 'es', [both, onlySpanish, undeclared]))).toEqual([
       '/dossier/',
       '/contacto/',
+      '/epk/',
     ]);
-    expect(paths(await sitemapEntries(empty, 'en', [both, onlySpanish]))).toEqual([
+    expect(paths(await sitemapEntries(empty, 'en', [both, onlySpanish, undeclared]))).toEqual([
       '/en/press-kit/',
     ]);
   });

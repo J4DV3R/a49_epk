@@ -14,10 +14,18 @@ import { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from './locales';
  *
  * Una página existe en un idioma solo si tiene ruta en ese idioma y todo su contenido está escrito
  * en él. Nunca se usa el otro idioma como respaldo: sin inglés, no hay página en inglés.
+ *
+ * Se deniega por defecto: una ruta sin `content` solo existe en español. Para que exista en
+ * inglés tiene que declarar de qué contenido depende (`content: [titulo, texto]`), o declarar
+ * expresamente `content: []` si no depende de ninguno; en ese caso, sus textos de interfaz deben
+ * existir en inglés (`hasTexts()`), o `t()` falla en el build.
  */
 
 export interface PageRoute extends ModuleRoute {
-  /** Contenido localizado del que depende la página; si falta en un idioma, no se genera en él. */
+  /**
+   * Contenido localizado del que depende la página; si falta en un idioma, no se genera en él.
+   * Sin `content`, la página solo existe en español; `[]` declara que no depende de ninguno.
+   */
   content?: readonly (Localized<unknown> | undefined)[];
 }
 
@@ -92,7 +100,9 @@ export function fillPattern(
 }
 
 function hasContent(route: PageRoute, locale: Locale): boolean {
-  return (route.content ?? []).every((field) => field !== undefined && hasLocale(field, locale));
+  // Denegar por defecto: sin `content` declarado, solo en el idioma por defecto.
+  if (route.content === undefined) return locale === DEFAULT_LOCALE;
+  return route.content.every((field) => field !== undefined && hasLocale(field, locale));
 }
 
 /** URL de la página en un idioma, o `undefined` si la página no existe en ese idioma. */

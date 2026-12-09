@@ -17,11 +17,17 @@ import {
   type PageRoute,
 } from './routes';
 
-const concerts: PageRoute = { name: 'concerts', path: { es: 'conciertos', en: 'gigs' } };
+// `content: []`: declaran expresamente que no dependen de contenido (si no, solo en español).
+const concerts: PageRoute = {
+  name: 'concerts',
+  path: { es: 'conciertos', en: 'gigs' },
+  content: [],
+};
 const concertsEsOnly: PageRoute = { name: 'concerts', path: { es: 'conciertos' } };
 const detail: PageRoute = {
   name: 'concerts.detail',
   path: { es: 'conciertos/[slug]', en: 'gigs/[slug]' },
+  content: [],
 };
 
 describe('prefijos de idioma', () => {
@@ -81,6 +87,14 @@ describe('forma de las rutas', () => {
 });
 
 describe('páginas por idioma: sin inglés no hay página en inglés', () => {
+  it('deniega por defecto: sin `content` declarado, solo existe en español', () => {
+    const undeclared: PageRoute = { name: 'concerts', path: { es: 'conciertos', en: 'gigs' } };
+    expect(routeLocales(undeclared)).toEqual(['es']);
+    expect(routePath(undeclared, 'en')).toBeUndefined();
+    expect(routeAlternates(undeclared)).toEqual({ es: '/conciertos/' });
+    expect(routeLocales({ ...undeclared, content: [] })).toEqual(['es', 'en']);
+  });
+
   it('una ruta con slug en los dos idiomas existe en los dos', () => {
     expect(routePath(concerts, 'es')).toBe('/conciertos/');
     expect(routePath(concerts, 'en')).toBe('/en/gigs/');
@@ -144,7 +158,7 @@ describe('portada', () => {
 });
 
 describe('cambio de idioma (CU-08)', () => {
-  const homeBoth: PageRoute = { name: 'home', path: { es: '', en: '' } };
+  const homeBoth: PageRoute = { name: 'home', path: { es: '', en: '' }, content: [] };
 
   it('lleva a la misma página si está traducida', () => {
     expect(switchLocalePath(concerts, 'en', undefined, homeBoth)).toBe('/en/gigs/');
