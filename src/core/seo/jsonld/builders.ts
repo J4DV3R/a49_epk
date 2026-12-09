@@ -2,6 +2,7 @@ import type { SiteConfig } from '@core/config/site';
 import { inLocale, type Localized } from '@core/content/localized';
 import { concertStatus, isUpcoming } from '@core/domain/concertStatus';
 import { toSchemaDate } from '@core/domain/dates';
+import type { EventStatus } from '@core/domain/enums';
 import type { Locale } from '@core/i18n/locales';
 import type { JsonLdNode } from '../types';
 import { absoluteUrl, pageUrl, resourceUrl } from '../url';
@@ -28,6 +29,15 @@ import type {
  */
 
 const SCHEMA = 'https://schema.org/';
+
+/** `event_status` del modelo (`domain/enums.ts`) → `EventStatusType` de schema.org. */
+export const SCHEMA_EVENT_STATUS = {
+  scheduled: 'EventScheduled',
+  cancelled: 'EventCancelled',
+  postponed: 'EventPostponed',
+  rescheduled: 'EventRescheduled',
+  moved_online: 'EventMovedOnline',
+} as const satisfies Record<EventStatus, string>;
 
 /** `@id` de la banda: la enlazan los conciertos, las noticias y la web. */
 export function bandId(site: SiteConfig): string {
@@ -126,7 +136,7 @@ export const musicEvent: JsonLdBuilder<MusicEventInput> = (input, { site, now })
     startDate: toSchemaDate(input.startDate),
     doorTime: input.doorTime === undefined ? undefined : toSchemaDate(input.doorTime),
     endDate: input.endDate === undefined ? undefined : toSchemaDate(input.endDate),
-    eventStatus: `${SCHEMA}${input.eventStatus ?? 'EventScheduled'}`,
+    eventStatus: `${SCHEMA}${SCHEMA_EVENT_STATUS[input.eventStatus ?? 'scheduled']}`,
     eventAttendanceMode: `${SCHEMA}OfflineEventAttendanceMode`,
     location: place(input.location),
     organizer: input.organizer ? { '@type': 'Organization', name: input.organizer } : undefined,

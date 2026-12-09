@@ -66,7 +66,7 @@ export class ContentService {
   /** Miembros en el orden de los retratos. */
   async members(): Promise<Member[]> {
     const items = await this.list('members', COLLECTIONS.members);
-    return items.sort((a, b) => a.order - b.order);
+    return items.sort((a, b) => a.sort_order - b.sort_order);
   }
 
   /** Conciertos publicados (para repartirlos por fecha, `splitConcerts()` de `domain/`). */
@@ -74,13 +74,15 @@ export class ContentService {
     return this.list('concerts', COLLECTIONS.concerts);
   }
 
-  press(): Promise<Press[]> {
-    return this.list('press', COLLECTIONS.press);
+  /** Prensa en su orden manual. */
+  async press(): Promise<Press[]> {
+    const items = await this.list('press', COLLECTIONS.press);
+    return items.sort((a, b) => a.sort_order - b.sort_order);
   }
 
   /** Textos de sección en el orden de la web. */
   async sections(): Promise<Section[]> {
     const items = await this.list('sections', COLLECTIONS.sections);
-    return items.sort((a, b) => a.order - b.order);
+    return items.sort((a, b) => a.sort_order - b.sort_order);
   }
 }

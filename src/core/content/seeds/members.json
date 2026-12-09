@@ -4,8 +4,8 @@
     "slug": "marina",
     "name": "Marina",
     "role": { "es": "Voz" },
-    "order": 1,
-    "portrait_id": "retrato-marina",
+    "photo_id": "retrato-marina",
+    "sort_order": 1,
     "status": "published"
   },
   {
@@ -13,8 +13,8 @@
     "slug": "javi",
     "name": "Javi",
     "role": { "es": "Guitarra" },
-    "order": 2,
-    "portrait_id": "retrato-javi",
+    "photo_id": "retrato-javi",
+    "sort_order": 2,
     "status": "published"
   },
   {
@@ -22,8 +22,8 @@
     "slug": "carlos",
     "name": "Carlos",
     "role": { "es": "Guitarra" },
-    "order": 3,
-    "portrait_id": "retrato-carlos",
+    "photo_id": "retrato-carlos",
+    "sort_order": 3,
     "status": "published"
   },
   {
@@ -31,8 +31,8 @@
     "slug": "jesus",
     "name": "Jesús",
     "role": { "es": "Bajo" },
-    "order": 4,
-    "portrait_id": "retrato-jesus",
+    "photo_id": "retrato-jesus",
+    "sort_order": 4,
     "status": "published"
   },
   {
@@ -40,8 +40,8 @@
     "slug": "guille",
     "name": "Guille",
     "role": { "es": "Batería" },
-    "order": 5,
-    "portrait_id": "retrato-guille",
+    "photo_id": "retrato-guille",
+    "sort_order": 5,
     "status": "published"
   },
   {
@@ -49,8 +49,8 @@
     "slug": "nico",
     "name": "Nico",
     "role": { "es": "Teclados" },
-    "order": 6,
-    "portrait_id": "retrato-nico",
+    "photo_id": "retrato-nico",
+    "sort_order": 6,
     "status": "published"
   }
 ]

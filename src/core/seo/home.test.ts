@@ -32,9 +32,9 @@ describe('JSON-LD de la portada (Hito 1)', () => {
       ...(SEED_FILES.concerts as Record<string, unknown>[])[0],
       id: 'futuro-2027-01-15',
       slug: 'futuro-2027-01-15',
-      starts_at: '2027-01-15',
+      date: '2027-01-15',
+      starts_at: null,
       doors_at: '2027-01-15T21:00+01:00',
-      ends_at: undefined,
       tickets_url: 'https://example.org/entradas',
     };
     const content = new ContentService(
@@ -45,6 +45,30 @@ describe('JSON-LD de la portada (Hito 1)', () => {
     expect(events.map((e) => e.startDate)).toEqual(['2027-01-15', '2026-12-04', '2026-05-01']);
     expect(events[0]?.offers).toEqual([{ '@type': 'Offer', url: 'https://example.org/entradas' }]);
     expect(events[1]).not.toHaveProperty('offers');
+  });
+
+  it('ADR-0003: startDate = starts_at ?? date y endDate = ends_at ?? date', async () => {
+    const [funClub] = SEED_FILES.concerts as Record<string, unknown>[];
+    const timed = {
+      ...funClub,
+      id: 'con-hora-2027-02-20',
+      slug: 'con-hora-2027-02-20',
+      date: '2027-02-20',
+      starts_at: '2027-02-20T21:30+01:00',
+      doors_at: '2027-02-20T20:30+01:00',
+      ends_at: '2027-02-20T23:45+01:00',
+      event_status: 'postponed',
+    };
+    const content = new ContentService(new SeedSource({ ...SEED_FILES, concerts: [timed] }));
+    const [node] = await homeJsonLd({ locale: 'es', now, content });
+    expect(node?.event).toEqual([
+      expect.objectContaining({
+        startDate: '2027-02-20T21:30+01:00',
+        doorTime: '2027-02-20T20:30+01:00',
+        endDate: '2027-02-20T23:45+01:00',
+        eventStatus: 'https://schema.org/EventPostponed',
+      }),
+    ]);
   });
 
   it('en inglés no hay JSON-LD sin los textos de la banda en inglés', async () => {

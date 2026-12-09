@@ -1,13 +1,22 @@
-import type { ImageVariant, Media } from './schemas';
+import type { Media, MediaVariant } from './schemas';
 
-/** Variante más grande de una imagen (la del JSON-LD y la del visor). */
-export function largestVariant(media: Media): ImageVariant {
-  const last = media.variants.at(-1);
-  if (!last) throw new Error(`La imagen "${media.id}" no tiene variantes`);
-  return last;
+/**
+ * Archivo principal de una imagen: la variante más grande (la del JSON-LD y la del visor). Con los
+ * nombres de ADR-0003 son el `path`, `width` y `height` de la propia fila.
+ */
+export function largestVariant(media: Media): MediaVariant {
+  const { id, path, width, height } = media;
+  if (width === undefined || height === undefined) {
+    throw new Error(`La imagen "${id}" no tiene medidas`);
+  }
+  return { path, width, height };
 }
 
-/** Atributo `srcset` de una imagen: `"/img/a-800.webp 800w, /img/a-1400.webp 1400w"`. */
+/**
+ * Atributo `srcset`: `"/img/a-800.webp 800w, /img/a-1400.webp 1400w"`. Sin `variants`, solo el
+ * archivo principal (las variantes las generará `<Picture>` en el build, ADR-0002 §1.2).
+ */
 export function srcset(media: Media): string {
-  return media.variants.map((v) => `${v.src} ${v.width}w`).join(', ');
+  const variants = media.variants ?? [largestVariant(media)];
+  return variants.map((v) => `${v.path} ${v.width}w`).join(', ');
 }

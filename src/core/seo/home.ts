@@ -34,11 +34,12 @@ function concertEvent(
   const poster = concert.poster_id ? media.get(concert.poster_id) : undefined;
   return {
     name,
-    description: inLocale(concert.description, locale),
-    image: poster && largestVariant(poster).src,
-    startDate: concert.starts_at,
+    description: concert.description && inLocale(concert.description, locale),
+    image: poster && largestVariant(poster).path,
+    // ADR-0003: nunca la hora de puertas como inicio; sin hora de inicio, el día solo.
+    startDate: concert.starts_at ?? concert.date,
     doorTime: concert.doors_at,
-    endDate: concert.ends_at,
+    endDate: concert.ends_at ?? concert.date,
     eventStatus: concert.event_status,
     location: {
       name: venue.name,
@@ -64,7 +65,7 @@ export async function homeJsonLd({
     content.venues(),
     content.media(),
   ]);
-  const { upcoming, past } = splitConcerts(concerts, (c) => c.starts_at, now);
+  const { upcoming, past } = splitConcerts(concerts, (c) => c.starts_at ?? c.date, now);
   const events = [...upcoming, ...past]
     .map((c) => concertEvent(c, locale, venues, media))
     .filter((e) => e !== undefined);

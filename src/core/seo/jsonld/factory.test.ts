@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { EVENT_STATUSES } from '@core/domain/enums';
 import { site } from '@core/config/site';
 import { expectedFromMain } from './__fixtures__/main';
 import { bandId } from './builders';
@@ -16,7 +17,7 @@ const funClub: MusicEventInput = {
   startDate: '2026-12-04',
   doorTime: '2026-12-04T20:30+01:00',
   endDate: '2026-12-04',
-  eventStatus: 'EventScheduled',
+  eventStatus: 'scheduled',
   location: { name: 'Fun Club', locality: 'Sevilla', country: 'ES' },
   organizer: 'Fun Club',
   performers: ['Mar de Plata', 'A-49'],
@@ -152,11 +153,29 @@ describe('MusicEvent', () => {
     expect(node.performer).toEqual([{ '@id': BAND }, { '@type': 'MusicGroup', name: 'Sierpes' }]);
   });
 
+  it('traduce cada event_status del modelo a su URL de schema.org', () => {
+    const expected = {
+      scheduled: 'EventScheduled',
+      cancelled: 'EventCancelled',
+      postponed: 'EventPostponed',
+      rescheduled: 'EventRescheduled',
+      moved_online: 'EventMovedOnline',
+    } as const;
+    for (const status of EVENT_STATUSES) {
+      const node = factory.create('MusicEvent', { ...malandar, eventStatus: status });
+      expect(node.eventStatus).toBe(`https://schema.org/${expected[status]}`);
+    }
+    expect(malandar).not.toHaveProperty('eventStatus');
+    expect(factory.create('MusicEvent', malandar).eventStatus).toBe(
+      'https://schema.org/EventScheduled',
+    );
+  });
+
   it('con ficha y dirección, publica la URL y la dirección completas', () => {
     const node = factory.create('MusicEvent', {
       ...malandar,
       path: '/conciertos/malandar-2026-05-01/',
-      eventStatus: 'EventPostponed',
+      eventStatus: 'postponed',
       location: { ...malandar.location, streetAddress: 'Calle X, 1', postalCode: '41001' },
     });
     expect(node.url).toBe('https://a49epk.vercel.app/conciertos/malandar-2026-05-01/');

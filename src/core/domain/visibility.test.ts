@@ -1,13 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Localized } from '@core/content/localized';
+import type { PublicationStatus } from './enums';
 import { satisfying, specification } from './specification';
-import {
-  hasContentIn,
-  isItemVisible,
-  isModuleVisible,
-  isPublished,
-  type PublicationStatus,
-} from './visibility';
+import { hasContentIn, isItemVisible, isModuleVisible, isPublished } from './visibility';
 
 interface Member {
   name: string;

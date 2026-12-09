@@ -1,5 +1,6 @@
 import { hasLocale, type Localized } from '@core/content/localized';
 import type { Locale } from '@core/i18n/locales';
+import type { PublicationStatus } from './enums';
 import { specification, type Specification } from './specification';
 
 /**
@@ -13,9 +14,6 @@ import { specification, type Specification } from './specification';
  * No importa nada de los adaptadores ni de `capabilities`: cada módulo pasa en su `isVisible()`
  * las capacidades que necesita ya evaluadas (por ejemplo, `capabilities.mail`).
  */
-
-export const PUBLICATION_STATUSES = ['draft', 'published'] as const;
-export type PublicationStatus = (typeof PUBLICATION_STATUSES)[number];
 
 /** Registro con estado de publicación. Sin `status`, es un dato auxiliar (una sala) y no se filtra. */
 export interface Publishable {

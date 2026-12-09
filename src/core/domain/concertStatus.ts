@@ -13,16 +13,6 @@ import { specification, type Specification } from './specification';
  */
 export type ConcertStatus = 'upcoming' | 'today' | 'past';
 
-/** Estado del evento según schema.org (`event_status`): programado, cancelado, aplazado… */
-export const EVENT_STATUSES = [
-  'EventScheduled',
-  'EventCancelled',
-  'EventPostponed',
-  'EventRescheduled',
-  'EventMovedOnline',
-] as const;
-export type EventStatus = (typeof EVENT_STATUSES)[number];
-
 export function concertStatus(date: DateValue, now: Date, timeZone = TIME_ZONE): ConcertStatus {
   const order = compareDates(calendarDate(date, timeZone), dateInZone(now, timeZone));
   return order > 0 ? 'upcoming' : order === 0 ? 'today' : 'past';

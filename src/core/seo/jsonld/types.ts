@@ -1,5 +1,5 @@
 import type { SiteConfig } from '@core/config/site';
-import type { EventStatus } from '@core/domain/concertStatus';
+import type { EventStatus } from '@core/domain/enums';
 import type { DateValue } from '@core/domain/dates';
 import type { Locale } from '@core/i18n/locales';
 import type { JsonLdNode } from '../types';
@@ -53,7 +53,7 @@ export interface OfferInput {
   url?: string | undefined;
 }
 
-export type { EventStatus } from '@core/domain/concertStatus';
+export type { EventStatus } from '@core/domain/enums';
 
 export interface MusicEventInput {
   name: string;
