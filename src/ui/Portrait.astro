@@ -78,15 +78,25 @@ const { image, alt, name, role, tone, sizes, delay = 0 } = Astro.props;
       transform 0.6s var(--ease);
   }
 
-  .member:hover .frame::before,
   .member:focus-within .frame::before {
     transform: translate(0, 0);
   }
 
-  .member:hover .frame img,
   .member:focus-within .frame img {
     filter: none;
     transform: translate(-4px, -4px);
+  }
+
+  /* Solo con ratón: en pantallas táctiles el :hover se queda pegado tras tocar */
+  @media (hover: hover) and (pointer: fine) {
+    .member:hover .frame::before {
+      transform: translate(0, 0);
+    }
+
+    .member:hover .frame img {
+      filter: none;
+      transform: translate(-4px, -4px);
+    }
   }
 
   .member figcaption {

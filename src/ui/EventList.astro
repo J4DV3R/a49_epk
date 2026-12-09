@@ -126,9 +126,20 @@ const past = variant === 'past';
       background 0.3s;
   }
 
-  .gig:hover {
-    border-color: var(--red);
-    background: var(--tint);
+  /* Efectos al pasar el ratón solo con ratón: en pantallas táctiles el :hover se queda pegado */
+  @media (hover: hover) and (pointer: fine) {
+    .gig:hover {
+      border-color: var(--red);
+      background: var(--tint);
+    }
+
+    .gig .poster:hover img {
+      transform: scale(1.06);
+    }
+
+    .gig-group-past .gig:hover {
+      background: var(--tint-dark);
+    }
   }
 
   .gig time {
@@ -203,7 +214,6 @@ const past = variant === 'past';
     transition: transform 0.5s var(--ease);
   }
 
-  .gig .poster:hover img,
   .gig .poster:focus-visible img {
     transform: scale(1.06);
   }
@@ -243,10 +253,6 @@ const past = variant === 'past';
     gap: 0;
     padding: 0;
     background: var(--bg);
-  }
-
-  .gig-group-past .gig:hover {
-    background: var(--tint-dark);
   }
 
   .gig-group-past .gig .poster {
