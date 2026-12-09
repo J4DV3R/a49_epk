@@ -1,3 +1,4 @@
+import sharp from 'sharp';
 // Semillas de contenido (WP2): válidas, coherentes entre sí y con fuente en docs/fuentes.md.
 // El verificador de contenido revisa cada dato; este test impide que llegue uno sin fuente.
 import { existsSync, readFileSync } from 'node:fs';
@@ -303,6 +304,14 @@ describe('semillas', () => {
         const file = publicFile(path);
         expect(existsSync(file), `${m.id}: ${path}`).toBe(true);
         expect(webpSize(file), path).toEqual({ width, height });
+      }
+      // Variantes AVIF: existen, son AVIF y tienen el mismo ancho (el alto puede redondear ±1).
+      for (const { avif, width, height } of m.variants ?? []) {
+        if (!avif) continue;
+        const meta = await sharp(readFileSync(publicFile(avif))).metadata();
+        expect(meta.format, avif).toBe('heif');
+        expect(meta.width, avif).toBe(width);
+        expect(Math.abs((meta.height ?? 0) - height), avif).toBeLessThanOrEqual(1);
       }
     }
   });

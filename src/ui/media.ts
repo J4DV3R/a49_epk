@@ -5,6 +5,7 @@ export interface MediaVariantAsset {
   path: string;
   width: number;
   height: number;
+  avif?: string;
 }
 
 /** Metadatos de una imagen para convertirla a `StaticImage` en la vista. */
@@ -32,9 +33,14 @@ export function toStaticImage(asset: MediaAsset, preferredWidth?: number): Stati
     preferredWidth !== undefined
       ? asset.variants.find((variant) => variant.width === preferredWidth)
       : undefined;
+  // AVIF solo si todas las variantes lo tienen: el navegador elige entre un juego completo.
+  const avif = asset.variants.every((variant) => variant.avif)
+    ? asset.variants.map((variant) => ({ src: variant.avif ?? '', width: variant.width }))
+    : undefined;
   return {
     src: preferred?.path ?? asset.path,
     srcset: asset.variants.map((variant) => ({ src: variant.path, width: variant.width })),
+    ...(avif ? { avifSrcset: avif } : {}),
     width: asset.width,
     height: asset.height,
   };

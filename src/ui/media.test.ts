@@ -29,6 +29,24 @@ describe('toStaticImage()', () => {
     expect(toStaticImage(sample).src).toBe('/img/cartel-funclub-1000.webp');
   });
 
+  it('añade el juego AVIF solo si todas las variantes lo tienen', () => {
+    const withAvif: MediaAsset = {
+      ...sample,
+      variants: sample.variants?.map((v) => ({ ...v, avif: v.path.replace('.webp', '.avif') })),
+    };
+    expect(toStaticImage(withAvif).avifSrcset).toEqual([
+      { src: '/img/cartel-funclub-500.avif', width: 500 },
+      { src: '/img/cartel-funclub-1000.avif', width: 1000 },
+    ]);
+    const [small, large] = [
+      { path: '/img/a-500.webp', width: 500, height: 707, avif: '/img/a-500.avif' },
+      { path: '/img/a-1000.webp', width: 1000, height: 1414 },
+    ];
+    const partial: MediaAsset = { path: '/img/a-1000.webp', variants: [small, large] };
+    expect(toStaticImage(partial).avifSrcset).toBeUndefined();
+    expect(toStaticImage(sample).avifSrcset).toBeUndefined();
+  });
+
   it('funciona sin variantes', () => {
     expect(toStaticImage({ path: '/img/foto.webp', width: 800, height: 600 })).toEqual({
       src: '/img/foto.webp',

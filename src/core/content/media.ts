@@ -19,6 +19,8 @@ export const mediaVariantSchema = z.strictObject({
   path: sitePathSchema,
   width: positiveIntSchema,
   height: positiveIntSchema,
+  /** La misma variante en AVIF (mismas medidas), para fotos con mucho grano que pesan en WebP. */
+  avif: sitePathSchema.regex(/\.avif$/, 'Ruta .avif').optional(),
 });
 
 const REPO_MEDIA_PATH_PATTERN =

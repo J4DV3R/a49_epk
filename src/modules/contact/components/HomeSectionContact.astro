@@ -73,6 +73,8 @@ const mailEnabled = getCapabilities().mail;
       reveal="rise"
       media
       sizes="(max-width: 820px) 92vw, (max-width: 1240px) 46vw, 560px"
+      loading={level === 1 ? 'eager' : undefined}
+      fetchpriority={level === 1 ? 'high' : undefined}
     />
   </Row>
 </Section>
