@@ -1,4 +1,5 @@
 import { VERCEL_DEPLOY_HOOK_URL } from 'astro:env/server';
+import { handleNewsPublished } from '../../modules/newsletter/events';
 import { getMailAdapter } from '../adapters/mail';
 import { DbAuditSink } from '../auth/audit';
 import { subscribeSecurityNotifications } from '../auth/notifications';
@@ -43,6 +44,7 @@ export function getEventBus(): EventBus<DomainEvents> {
       mail: getMailAdapter,
       auditSink: new DbAuditSink(getDb),
     });
+    bus.on('news.published', (payload) => handleNewsPublished(payload));
   }
   return bus;
 }

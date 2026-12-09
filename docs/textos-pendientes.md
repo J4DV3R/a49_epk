@@ -220,6 +220,69 @@ Formato de cada sección:
 
 | Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
 |---|---|---|---|---|
+| `contact.form.title` | `src/modules/contact/i18n.json` | Escríbenos | Título del formulario público de contacto | aprobado USR 2026-12-09 |
+| `contact.form.name` | `src/modules/contact/i18n.json` | Nombre | Campo nombre del formulario de contacto | aprobado USR 2026-12-09 |
+| `contact.form.email` | `src/modules/contact/i18n.json` | Correo electrónico | Campo correo del formulario de contacto | aprobado USR 2026-12-09 |
+| `contact.form.subject` | `src/modules/contact/i18n.json` | Asunto (opcional) | Campo asunto del formulario de contacto | aprobado USR 2026-12-09 |
+| `contact.form.message` | `src/modules/contact/i18n.json` | Mensaje | Área de mensaje del formulario de contacto | aprobado USR 2026-12-09 |
+| `contact.form.privacy_accepted` | `src/modules/contact/i18n.json` | Acepto la política de privacidad para que respondáis a este mensaje. | Casilla de consentimiento de contacto | aprobado USR 2026-12-09 |
+| `contact.form.privacy_accepted.hint` | `src/modules/contact/i18n.json` | Tu mensaje se envía por correo a la banda y no se guarda en ninguna base de datos. | Aclaración bajo la casilla de contacto | aprobado USR 2026-12-09 |
+| `contact.form.submit` | `src/modules/contact/i18n.json` | Enviar mensaje | Botón enviar de contacto | aprobado USR 2026-12-09 |
+| `contact.form.sending` | `src/modules/contact/i18n.json` | Enviando... | Estado de envío de contacto | aprobado USR 2026-12-09 |
+| `contact.form.sentOk` | `src/modules/contact/i18n.json` | Mensaje enviado. Te responderemos lo antes posible. | Confirmación al enviar contacto | aprobado USR 2026-12-09 |
+| `contact.form.errorInvalid` | `src/modules/contact/i18n.json` | Revisa los campos marcados antes de enviar. | Error 400 de validación en contacto | aprobado USR 2026-12-09 |
+| `contact.form.errorCaptcha` | `src/modules/contact/i18n.json` | No pudimos validar la comprobación antispam. Inténtalo de nuevo. | Error de ALTCHA en contacto | aprobado USR 2026-12-09 |
+| `contact.form.errorGeneric` | `src/modules/contact/i18n.json` | No se ha podido enviar el mensaje ahora mismo. | Error 5xx/red en contacto | aprobado USR 2026-12-09 |
+| `contact.form.fallback` | `src/modules/contact/i18n.json` | También puedes pulsar "Ver correo" más arriba o escribirnos desde Linktree. | Alternativa accesible ante fallo en contacto | aprobado USR 2026-12-09 |
+| `contact.form.honeypot` | `src/modules/contact/i18n.json` | No rellenar este campo | Etiqueta del campo trampa oculto en contacto | aprobado USR 2026-12-09 |
+| `booking.form.title` | `src/modules/booking/i18n.json` | Contratación | Título del formulario de contratación | aprobado USR 2026-12-09 |
+| `booking.form.name` | `src/modules/booking/i18n.json` | Persona de contacto | Campo contacto en contratación | aprobado USR 2026-12-09 |
+| `booking.form.email` | `src/modules/booking/i18n.json` | Correo electrónico | Campo correo en contratación | aprobado USR 2026-12-09 |
+| `booking.form.organization` | `src/modules/booking/i18n.json` | Sala, festival o promotora (opcional) | Campo entidad en contratación | aprobado USR 2026-12-09 |
+| `booking.form.event_date` | `src/modules/booking/i18n.json` | Fecha prevista (DD-MM-AAAA) | Campo fecha en contratación | aprobado USR 2026-12-09 |
+| `booking.form.venue_or_city` | `src/modules/booking/i18n.json` | Sala y ciudad | Campo ubicación en contratación | aprobado USR 2026-12-09 |
+| `booking.form.details` | `src/modules/booking/i18n.json` | Detalles de la fecha o propuesta | Área de detalles en contratación | aprobado USR 2026-12-09 |
+| `booking.form.privacy_accepted` | `src/modules/booking/i18n.json` | Acepto la política de privacidad para tramitar esta solicitud de contratación. | Casilla de consentimiento en contratación | aprobado USR 2026-12-09 |
+| `booking.form.privacy_accepted.hint` | `src/modules/booking/i18n.json` | Tu solicitud llega directamente al correo de la banda y no se almacena en ninguna base de datos. | Aclaración bajo la casilla de contratación | aprobado USR 2026-12-09 |
+| `booking.form.submit` | `src/modules/booking/i18n.json` | Enviar solicitud | Botón enviar de contratación | aprobado USR 2026-12-09 |
+| `booking.form.sending` | `src/modules/booking/i18n.json` | Enviando... | Estado de envío de contratación | aprobado USR 2026-12-09 |
+| `booking.form.sentOk` | `src/modules/booking/i18n.json` | Solicitud enviada. Revisa tu correo para el acuse de recibo. | Confirmación al enviar contratación | aprobado USR 2026-12-09 |
+| `booking.form.errorInvalid` | `src/modules/booking/i18n.json` | Revisa los campos marcados (usa formato DD-MM-AAAA para la fecha). | Error 400 de validación en contratación | aprobado USR 2026-12-09 |
+| `booking.form.errorCaptcha` | `src/modules/booking/i18n.json` | No pudimos validar la comprobación antispam. Inténtalo de nuevo. | Error de ALTCHA en contratación | aprobado USR 2026-12-09 |
+| `booking.form.errorGeneric` | `src/modules/booking/i18n.json` | No se ha podido enviar la solicitud ahora mismo. | Error 5xx/red en contratación | aprobado USR 2026-12-09 |
+| `booking.form.fallback` | `src/modules/booking/i18n.json` | Si el fallo persiste, escribe mediante "Ver correo" o Linktree. | Alternativa accesible ante fallo en contratación | aprobado USR 2026-12-09 |
+| `booking.form.honeypot` | `src/modules/booking/i18n.json` | No rellenar este campo | Etiqueta del campo trampa oculto en contratación | aprobado USR 2026-12-09 |
+| `booking.mail.ackSubject` | `src/modules/booking/i18n.json` | A-49 · Hemos recibido tu solicitud de contratación | Asunto del acuse de recibo de contratación | aprobado USR 2026-12-09 |
+| `booking.mail.ackBody` | `src/modules/booking/i18n.json` | Hola {name}, Hemos recibido tu solicitud de contratación para el {date} ({venue}). Te responderemos lo antes posible. Un saludo, A-49 | Cuerpo del acuse de recibo de contratación | aprobado USR 2026-12-09 |
+| `newsletter.form.title` | `src/modules/newsletter/i18n.json` | Newsletter | Título del bloque de suscripción | aprobado USR 2026-12-09 |
+| `newsletter.form.intro` | `src/modules/newsletter/i18n.json` | Recibe solo avisos de conciertos y novedades de la banda. | Introducción del formulario de newsletter | aprobado USR 2026-12-09 |
+| `newsletter.form.email` | `src/modules/newsletter/i18n.json` | Correo electrónico | Campo correo en newsletter | aprobado USR 2026-12-09 |
+| `newsletter.form.privacy_accepted` | `src/modules/newsletter/i18n.json` | Acepto recibir correos de la banda conforme a la política de privacidad (consentimiento {version}). | Casilla de consentimiento versionado en newsletter | aprobado USR 2026-12-09 |
+| `newsletter.form.privacy_accepted.hint` | `src/modules/newsletter/i18n.json` | Doble opt-in: te enviaremos un enlace de confirmación válido 7 días. Puedes darte de baja en un clic. | Ayuda de doble opt-in y baja | aprobado USR 2026-12-09 |
+| `newsletter.form.submit` | `src/modules/newsletter/i18n.json` | Suscribirme | Botón de alta en newsletter | aprobado USR 2026-12-09 |
+| `newsletter.form.sending` | `src/modules/newsletter/i18n.json` | Enviando... | Estado durante el alta en newsletter | aprobado USR 2026-12-09 |
+| `newsletter.form.sentOk` | `src/modules/newsletter/i18n.json` | Si el correo es válido, recibirás un enlace para confirmar tu suscripción. | Respuesta uniforme ante alta o duplicado en newsletter | aprobado USR 2026-12-09 |
+| `newsletter.form.errorInvalid` | `src/modules/newsletter/i18n.json` | Introduce un correo válido y acepta el consentimiento. | Error 400 en newsletter | aprobado USR 2026-12-09 |
+| `newsletter.form.errorCaptcha` | `src/modules/newsletter/i18n.json` | No pudimos validar la comprobación antispam. Inténtalo de nuevo. | Error de ALTCHA en newsletter | aprobado USR 2026-12-09 |
+| `newsletter.form.errorGeneric` | `src/modules/newsletter/i18n.json` | No se pudo completar la suscripción en este momento. | Error 5xx en newsletter | aprobado USR 2026-12-09 |
+| `newsletter.form.fallback` | `src/modules/newsletter/i18n.json` | También puedes seguir los próximos conciertos en Linktree. | Alternativa ante fallo en newsletter | aprobado USR 2026-12-09 |
+| `newsletter.form.honeypot` | `src/modules/newsletter/i18n.json` | No rellenar este campo | Etiqueta del campo trampa oculto en newsletter | aprobado USR 2026-12-09 |
+| `newsletter.confirm.title` | `src/modules/newsletter/i18n.json` | Confirmar suscripción | Título de `/newsletter/confirmar` | aprobado USR 2026-12-09 |
+| `newsletter.confirm.intro` | `src/modules/newsletter/i18n.json` | Pulsa el botón inferior para confirmar tu suscripción a la newsletter de A-49. | Instrucción en `/newsletter/confirmar` (R-16) | aprobado USR 2026-12-09 |
+| `newsletter.confirm.submit` | `src/modules/newsletter/i18n.json` | Confirmar suscripción | Botón POST en `/newsletter/confirmar` | aprobado USR 2026-12-09 |
+| `newsletter.confirm.done` | `src/modules/newsletter/i18n.json` | Suscripción confirmada. Gracias por acompañarnos. | Estado tras confirmar por POST | aprobado USR 2026-12-09 |
+| `newsletter.confirm.invalid` | `src/modules/newsletter/i18n.json` | Este enlace de confirmación no es válido o ha caducado. | Error con token inválido o caducado | aprobado USR 2026-12-09 |
+| `newsletter.confirm.missing` | `src/modules/newsletter/i18n.json` | Falta el token de confirmación en el enlace. | Error si falta token en URL | aprobado USR 2026-12-09 |
+| `newsletter.unsubscribe.title` | `src/modules/newsletter/i18n.json` | Darse de baja | Título de `/newsletter/baja` | aprobado USR 2026-12-09 |
+| `newsletter.unsubscribe.intro` | `src/modules/newsletter/i18n.json` | Pulsa el botón para dejar de recibir correos de la newsletter de A-49. | Instrucción en `/newsletter/baja` (R-16) | aprobado USR 2026-12-09 |
+| `newsletter.unsubscribe.submit` | `src/modules/newsletter/i18n.json` | Confirmar baja | Botón POST en `/newsletter/baja` | aprobado USR 2026-12-09 |
+| `newsletter.unsubscribe.done` | `src/modules/newsletter/i18n.json` | Baja completada. Tu dirección ya no recibirá más avisos. | Estado tras baja confirmada | aprobado USR 2026-12-09 |
+| `newsletter.unsubscribe.missing` | `src/modules/newsletter/i18n.json` | Falta el token de baja en el enlace. | Error si falta token de baja en URL | aprobado USR 2026-12-09 |
+| `newsletter.mail.confirmSubject` | `src/modules/newsletter/i18n.json` | A-49 · Confirma tu suscripción a la newsletter | Asunto del correo de doble opt-in | aprobado USR 2026-12-09 |
+| `newsletter.mail.confirmBody` | `src/modules/newsletter/i18n.json` | Hola, Para confirmar tu suscripción (versión de consentimiento {version}), abre este enlace en los próximos 7 días: {url} Si no solicitaste esta suscripción, ignora este correo. | Cuerpo del correo de confirmación de alta | aprobado USR 2026-12-09 |
+| `newsletter.mail.unsubscribeFooter` | `src/modules/newsletter/i18n.json` | Si quieres darte de baja en cualquier momento: {url} | Pie de enlace de baja en avisos | aprobado USR 2026-12-09 |
+| `newsletter.mail.newsSubject` | `src/modules/newsletter/i18n.json` | A-49 · Nueva noticia: {title} | Asunto del aviso automático de noticia | aprobado USR 2026-12-09 |
+| `newsletter.mail.newsBody` | `src/modules/newsletter/i18n.json` | {title} {summary} Leer completa: {url} | Cuerpo del aviso automático de noticia | aprobado USR 2026-12-09 |
 
 ## WP9 · EPK, galerías y noticias
 

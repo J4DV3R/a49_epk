@@ -1,0 +1,24 @@
+{
+  "es": {
+    "booking.form.title": "Contratación",
+    "booking.form.name": "Persona de contacto",
+    "booking.form.email": "Correo electrónico",
+    "booking.form.organization": "Sala, festival o promotora (opcional)",
+    "booking.form.event_date": "Fecha prevista (DD-MM-AAAA)",
+    "booking.form.venue_or_city": "Sala y ciudad",
+    "booking.form.details": "Detalles de la fecha o propuesta",
+    "booking.form.privacy_accepted": "Acepto la política de privacidad para tramitar esta solicitud de contratación.",
+    "booking.form.privacy_accepted.hint": "Tu solicitud llega directamente al correo de la banda y no se almacena en ninguna base de datos.",
+    "booking.form.submit": "Enviar solicitud",
+    "booking.form.sending": "Enviando...",
+    "booking.form.sentOk": "Solicitud enviada. Revisa tu correo para el acuse de recibo.",
+    "booking.form.errorInvalid": "Revisa los campos marcados (usa formato DD-MM-AAAA para la fecha).",
+    "booking.form.errorCaptcha": "No pudimos validar la comprobación antispam. Inténtalo de nuevo.",
+    "booking.form.errorGeneric": "No se ha podido enviar la solicitud ahora mismo.",
+    "booking.form.fallback": "Si el fallo persiste, escribe mediante \"Ver correo\" o Linktree.",
+    "booking.form.honeypot": "No rellenar este campo",
+    "booking.mail.ackSubject": "A-49 · Hemos recibido tu solicitud de contratación",
+    "booking.mail.ackBody": "Hola {name},\n\nHemos recibido tu solicitud de contratación para el {date} ({venue}). Te responderemos lo antes posible.\n\nUn saludo,\nA-49"
+  },
+  "en": {}
+}

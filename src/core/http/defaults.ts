@@ -1,7 +1,13 @@
 import { IP_HASH_SECRET } from 'astro:env/server';
+import { getCaptcha } from '../adapters/captcha';
+import { getCapabilities } from '../capabilities';
 import { getDb, isDatabaseConfigured } from '../db';
 import { DbRateLimitStore } from './DbRateLimitStore';
+import { ServiceUnavailableError } from './errors';
 import { createEphemeralIpHasher, createIpHasher, type IpHasher } from './ipHash';
+import type { PipelineContext, Step } from './pipeline';
+import { json } from './responses';
+import { altcha } from './steps/altcha';
 import { MemoryRateLimitStore, rateLimit, type RateLimitStore } from './steps/rateLimit';
 
 /**
@@ -48,4 +54,26 @@ export function limitByIp(bucket: string, limit: number, windowSeconds: number) 
     store: defaultRateLimitStore,
     hasher: defaultIpHasher,
   });
+}
+
+/** Exige que el correo esté configurado (`capabilities.mail`), si no responde 503. */
+export function requireMailCapability(): Step {
+  return async (_ctx, next) => {
+    if (!getCapabilities().mail) throw new ServiceUnavailableError();
+    return next();
+  };
+}
+
+/**
+ * Antispam común de formularios públicos: si el honeypot trae texto responde 202 en silencio
+ * sin enviar correo ni guardar nada; si viene vacío exige un reto ALTCHA válido y de un uso.
+ */
+export function honeypotAndAltcha(
+  hasHoneypot: (ctx: PipelineContext) => boolean,
+  captchaStep: Step = altcha(getCaptcha),
+): Step {
+  return (ctx, next) => {
+    if (hasHoneypot(ctx)) return Promise.resolve(json({ ok: true }, { status: 202 }));
+    return captchaStep(ctx, next);
+  };
 }

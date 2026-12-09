@@ -1,0 +1,77 @@
+---
+import '@core/auth/admin.css';
+import { getCapabilities } from '@core/capabilities';
+import { t } from '@core/i18n';
+import { DEFAULT_LOCALE } from '@core/i18n/locales';
+import Actions from '@ui/Actions.astro';
+import Button from '@ui/Button.astro';
+import Section from '@ui/Section.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export const prerender = false;
+
+if (!getCapabilities().mail) {
+  return new Response('Not Found', {
+    status: 404,
+    headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+  });
+}
+
+Astro.response.headers.set('Cache-Control', 'no-store');
+const locale = DEFAULT_LOCALE;
+const token = Astro.url.searchParams.get('token')?.trim() ?? '';
+const title = t('newsletter.unsubscribe.title', locale);
+---
+
+<BaseLayout
+  seo={{
+    title: `${title} · A-49`,
+    description: title,
+    locale,
+    path: '/newsletter/baja',
+    noindex: true,
+  }}
+  footer={false}
+>
+  <Section class="admin-auth">
+    <h1>{title}</h1>
+    {token ? (
+      <div class="admin-form">
+        <p>{t('newsletter.unsubscribe.intro', locale)}</p>
+        <p
+          id="unsub-status"
+          class="admin-hint"
+          hidden
+          role="status"
+          data-ok={t('newsletter.unsubscribe.done', locale)}
+        />
+        <Actions>
+          <Button type="button" id="unsub-btn" data-token={token}>
+            {t('newsletter.unsubscribe.submit', locale)}
+          </Button>
+        </Actions>
+      </div>
+    ) : (
+      <p class="admin-error" role="alert">
+        {t('newsletter.unsubscribe.missing', locale)}
+      </p>
+    )}
+  </Section>
+  <script>
+    const btn = document.getElementById('unsub-btn') as HTMLButtonElement | null;
+    const status = document.getElementById('unsub-status');
+    btn?.addEventListener('click', async () => {
+      if (!btn || !status) return;
+      btn.disabled = true;
+      const res = await fetch('/api/newsletter/unsubscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ token: btn.dataset.token }),
+      });
+      status.hidden = false;
+      status.textContent = res.ok ? status.dataset.ok || '' : 'Error';
+      if (!res.ok) btn.disabled = false;
+    });
+  </script>
+</BaseLayout>

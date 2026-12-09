@@ -1,0 +1,80 @@
+---
+/**
+ * Formulario de alta en la newsletter (doble opt-in, WP8).
+ * Invisible cuando `capabilities.mail` es `false`: no emite HTML ni JavaScript.
+ */
+import { getCapabilities } from '@core/capabilities';
+import { hasText, t } from '@core/i18n';
+import type { Locale } from '@core/i18n/locales';
+import Actions from '@ui/Actions.astro';
+import Button from '@ui/Button.astro';
+import Field from '@ui/form/Field.astro';
+import type { FieldTexts } from '@ui/form/Field.astro';
+import { fieldsFromSchema } from '@ui/form/fields';
+import '@ui/form/public-form.css';
+import { resolveLocale } from '@ui/text';
+import { subscribeFormSchema } from '../schema';
+import { NEWSLETTER_CONSENT_VERSION } from '../tokens';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale: override } = Astro.props;
+const locale = resolveLocale(Astro.currentLocale, override);
+const mailEnabled = getCapabilities().mail;
+const fields = fieldsFromSchema(subscribeFormSchema);
+const fieldTexts: FieldTexts = {
+  label: (spec) =>
+    spec.name === 'privacy_accepted'
+      ? t('newsletter.form.privacy_accepted', locale, { version: NEWSLETTER_CONSENT_VERSION })
+      : t(`newsletter.form.${spec.name}`, locale),
+  hint: (spec) =>
+    hasText(`newsletter.form.${spec.name}.hint`, locale)
+      ? t(`newsletter.form.${spec.name}.hint`, locale)
+      : undefined,
+};
+---
+
+{mailEnabled && (
+  <div class="a49-newsletter-form-wrap">
+    <h3>{t('newsletter.form.title', locale)}</h3>
+    <p>{t('newsletter.form.intro', locale)}</p>
+    <form
+      class="a49-public-form"
+      data-public-form
+      data-endpoint="/api/newsletter"
+      data-sending-label={t('newsletter.form.sending', locale)}
+      data-ok-text={t('newsletter.form.sentOk', locale)}
+      data-err-invalid={t('newsletter.form.errorInvalid', locale)}
+      data-err-captcha={t('newsletter.form.errorCaptcha', locale)}
+      data-err-generic={t('newsletter.form.errorGeneric', locale)}
+      novalidate
+    >
+      <input type="hidden" name="locale" value={locale} />
+      {fields.map((spec) => (
+        <Field spec={spec} texts={fieldTexts} idPrefix="newsletter" locale={locale} />
+      ))}
+      <div class="a49-honeypot" aria-hidden="true">
+        <label for="newsletter-website">{t('newsletter.form.honeypot', locale)}</label>
+        <input
+          id="newsletter-website"
+          name="website"
+          type="text"
+          tabindex="-1"
+          autocomplete="off"
+        />
+      </div>
+      <p class="a49-form-status" data-form-status hidden role="status" />
+      <p class="a49-form-fallback" data-form-fallback hidden>
+        {t('newsletter.form.fallback', locale)}
+      </p>
+      <Actions>
+        <Button type="submit">{t('newsletter.form.submit', locale)}</Button>
+      </Actions>
+    </form>
+    <script>
+      import '../../../client/public-form';
+    </script>
+  </div>
+)}
