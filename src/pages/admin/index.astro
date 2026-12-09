@@ -1,0 +1,75 @@
+---
+import '@core/auth/admin.css';
+import { t } from '@core/i18n';
+import { DEFAULT_LOCALE } from '@core/i18n/locales';
+import Actions from '@ui/Actions.astro';
+import Button from '@ui/Button.astro';
+import Eyebrow from '@ui/Eyebrow.astro';
+import Section from '@ui/Section.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export const prerender = false;
+
+const principal = Astro.locals.principal;
+if (!principal) return Astro.redirect('/admin/login');
+if (principal.state === 'pending_2fa') return Astro.redirect('/admin/2fa');
+
+const locale = DEFAULT_LOCALE;
+const title = t('auth.admin.title', locale);
+---
+
+<BaseLayout
+  seo={{
+    title: `${title} · ${t('auth.brandLabel', locale)}`,
+    description: title,
+    locale,
+    path: '/admin',
+    noindex: true,
+  }}
+  footer={false}
+>
+  <Section class="admin-auth">
+    <Eyebrow>{t('auth.brandLabel', locale)}</Eyebrow>
+    <h1>{title}</h1>
+    <p class="admin-lead">
+      {t('auth.admin.signedIn', locale, {
+        name: principal.name,
+        email: principal.email,
+        role: principal.role,
+      })}
+    </p>
+    <p class="admin-error" id="admin-error" hidden role="alert"></p>
+    <Actions>
+      <Button
+        id="admin-logout"
+        type="button"
+        data-csrf={principal.csrfToken}
+        data-err-generic={t('auth.error.generic', locale)}
+      >
+        {t('auth.admin.logout', locale)}
+      </Button>
+    </Actions>
+  </Section>
+
+  <script>
+    import {
+      postJson,
+      readErrorMessages,
+      resolveErrorMessage,
+      showError,
+    } from '@core/auth/adminClient';
+
+    const button = document.getElementById('admin-logout') as HTMLButtonElement | null;
+    const errorBox = document.getElementById('admin-error');
+    if (button) {
+      button.addEventListener('click', async () => {
+        const res = await postJson('/api/auth/logout', {}, button.dataset.csrf);
+        if (res.ok) {
+          window.location.href = '/admin/login';
+          return;
+        }
+        showError(errorBox, resolveErrorMessage(res.code, readErrorMessages(button)));
+      });
+    }
+  </script>
+</BaseLayout>
