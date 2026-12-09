@@ -143,8 +143,10 @@ export function calendarDate(value: DateValue, timeZone = TIME_ZONE): IsoDate {
 
 /**
  * Instante de una hora local de la zona: `zonedInstant('2026-12-04', '20:30')`.
- * En el cambio de otoño, una hora repetida se toma la primera vez (horario de verano). En el de
- * primavera, una hora que no existe se resuelve con el desfase de verano.
+ * Igual que `Temporal` con `disambiguation: 'compatible'`:
+ * - en el cambio de otoño, una hora repetida se toma la primera vez (aún en horario de verano);
+ * - en el de primavera, una hora que no existe avanza lo que dura el salto
+ *   (`02:30` → `03:30+02:00` en Madrid).
  */
 export function zonedInstant(date: IsoDate, time: string, timeZone = TIME_ZONE): Date {
   const timeMatch = TIME_RE.exec(time);
@@ -165,7 +167,9 @@ export function zonedInstant(date: IsoDate, time: string, timeZone = TIME_ZONE):
       return new Date(candidate);
     }
   }
-  return new Date(wall - offsetMinutes(new Date(wall), timeZone) * 60_000);
+  // Hora que no existe (salto de primavera): se avanza lo que dura el salto, con el desfase de
+  // antes del cambio, como `Temporal` con `disambiguation: 'compatible'` (02:30 → 03:30+02:00).
+  return new Date(wall - offsetMinutes(new Date(wall - 12 * 3_600_000), timeZone) * 60_000);
 }
 
 /** ISO 8601 en la hora local de la zona con su desfase: `2026-12-04T20:30+01:00` (segundos solo si los hay). */

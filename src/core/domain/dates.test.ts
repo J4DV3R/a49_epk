@@ -74,8 +74,18 @@ describe('zona Europe/Madrid', () => {
     expect(zonedInstant('2026-03-29', '03:30').toISOString()).toBe('2026-03-29T01:30:00.000Z');
     // Hora repetida en otoño: la primera (aún en horario de verano).
     expect(zonedInstant('2026-10-25', '02:30').toISOString()).toBe('2026-10-25T00:30:00.000Z');
-    // Hora que no existe en primavera: se resuelve con el desfase de verano.
-    expect(zonedInstant('2026-03-29', '02:30').toISOString()).toBe('2026-03-29T00:30:00.000Z');
+    // Hora que no existe en primavera: avanza lo que dura el salto (Temporal "compatible").
+    expect(zonedInstant('2026-03-29', '02:30').toISOString()).toBe('2026-03-29T01:30:00.000Z');
+    expect(toZonedIso(zonedInstant('2026-03-29', '02:30'))).toBe('2026-03-29T03:30+02:00');
+    expect(toZonedIso(zonedInstant('2026-03-29', '02:00'))).toBe('2026-03-29T03:00+02:00');
+    expect(toZonedIso(zonedInstant('2026-03-29', '02:59'))).toBe('2026-03-29T03:59+02:00');
+    // Justo antes y después del salto no cambia nada.
+    expect(toZonedIso(zonedInstant('2026-03-29', '01:59'))).toBe('2026-03-29T01:59+01:00');
+    expect(toZonedIso(zonedInstant('2026-03-29', '03:00'))).toBe('2026-03-29T03:00+02:00');
+    // Otra zona con salto distinto (Nueva York, 8 de marzo de 2026): 02:30 → 03:30-04:00.
+    expect(
+      toZonedIso(zonedInstant('2026-03-08', '02:30', 'America/New_York'), 'America/New_York'),
+    ).toBe('2026-03-08T03:30-04:00');
     expect(() => zonedInstant('2026-12-04', '25:00')).toThrow();
     expect(() => zonedInstant('2026-12-4', '20:30')).toThrow();
   });
