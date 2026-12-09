@@ -180,7 +180,10 @@ export const deletedUsersPurge: PurgeStrategy = {
     }
 
     const ids = stale.map((row) => row.id);
-    const deleted = await db.delete(users).where(inArray(users.id, ids)).returning({ id: users.id });
+    const deleted = await db
+      .delete(users)
+      .where(inArray(users.id, ids))
+      .returning({ id: users.id });
     return deleted.length;
   },
 };

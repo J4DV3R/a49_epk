@@ -3,7 +3,9 @@
  * Sección "Contacto y contratación" en portada: redes desde `site.social`, botón "Ver correo"
  * (sin escribir la dirección en el HTML) y foto circular en blanco y negro.
  */
+import { getCapabilities } from '@core/capabilities';
 import type { SocialProfile } from '@core/config/site';
+import ContactForm from './ContactForm.astro';
 import type { Locale } from '@core/i18n/locales';
 import { reveal } from '@ui/attrs';
 import Chip from '@ui/Chip.astro';
@@ -38,6 +40,7 @@ const {
   locale: override,
 } = Astro.props;
 const locale = resolveLocale(Astro.currentLocale, override);
+const mailEnabled = getCapabilities().mail;
 ---
 
 <Section id={id}>
@@ -55,6 +58,7 @@ const locale = resolveLocale(Astro.currentLocale, override);
           <MailReveal address={email} id="mail" locale={locale} />
         </Chip>
       </ChipList>
+      {mailEnabled && <ContactForm locale={locale} />}
     </div>
     <Photo
       image={image}

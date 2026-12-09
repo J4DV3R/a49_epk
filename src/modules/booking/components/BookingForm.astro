@@ -1,0 +1,62 @@
+---
+/**
+ * Formulario público de contratación (WP8, RF-33). Solo se pinta cuando `capabilities.mail`
+ * está activo; con `false` no genera HTML ni carga JavaScript.
+ */
+import { getCapabilities } from '@core/capabilities';
+import { t } from '@core/i18n';
+import type { Locale } from '@core/i18n/locales';
+import Actions from '@ui/Actions.astro';
+import Button from '@ui/Button.astro';
+import FieldFactory from '@ui/form/FieldFactory.astro';
+import '@ui/form/public-form.css';
+import { resolveLocale } from '@ui/text';
+import { bookingFormSchema } from '../schema';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale: override } = Astro.props;
+const locale = resolveLocale(Astro.currentLocale, override);
+const mailEnabled = getCapabilities().mail;
+---
+
+{mailEnabled && (
+  <div class="a49-booking-form-wrap">
+    <h3>{t('booking.form.title', locale)}</h3>
+    <form
+      class="a49-public-form"
+      data-public-form
+      data-endpoint="/api/booking"
+      data-sending-label={t('booking.form.sending', locale)}
+      data-ok-text={t('booking.form.sentOk', locale)}
+      data-err-invalid={t('booking.form.errorInvalid', locale)}
+      data-err-captcha={t('booking.form.errorCaptcha', locale)}
+      data-err-generic={t('booking.form.errorGeneric', locale)}
+      novalidate
+    >
+      <FieldFactory
+        schema={bookingFormSchema}
+        labels="booking.form"
+        omit={['website', 'altcha']}
+        idPrefix="booking"
+        locale={locale}
+      />
+      <div class="a49-honeypot" aria-hidden="true">
+        <label for="booking-website">{t('booking.form.honeypot', locale)}</label>
+        <input id="booking-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+      <p class="a49-form-status" data-form-status hidden role="status" />
+      <p class="a49-form-fallback" data-form-fallback hidden>
+        {t('booking.form.fallback', locale)}
+      </p>
+      <Actions>
+        <Button type="submit">{t('booking.form.submit', locale)}</Button>
+      </Actions>
+    </form>
+    <script>
+      import '../../../client/public-form';
+    </script>
+  </div>
+)}
