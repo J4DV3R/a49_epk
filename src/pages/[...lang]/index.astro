@@ -1,21 +1,28 @@
 ---
 import { site } from '@core/config/site';
-import { content } from '@core/content';
+import { listMedia, listSections } from '@core/content';
 import { inLocale } from '@core/content/localized';
-import type { Concert } from '@core/content/schemas';
-import { splitConcerts } from '@core/domain/concertStatus';
 import { formatDate } from '@core/domain/dates';
 import type { Locale } from '@core/i18n/locales';
 import { HOME_ROUTE, localeStaticPaths, routeAlternates, routePath } from '@core/i18n/routes';
 import { homeJsonLd } from '@core/seo/home';
 import HomeSectionClosing from '@modules/concerts/components/HomeSectionClosing.astro';
 import HomeSectionConcerts from '@modules/concerts/components/HomeSectionConcerts.astro';
+import {
+  listConcerts,
+  listVenues,
+  splitPublishedConcerts,
+  type Concert,
+} from '@modules/concerts/schema';
 import HomeSectionContact from '@modules/contact/components/HomeSectionContact.astro';
+import { contactEmail } from '@modules/contact/data';
 import HomeSectionMembers from '@modules/members/components/HomeSectionMembers.astro';
+import { listMembers } from '@modules/members/schema';
 import HomeSectionPress from '@modules/press/components/HomeSectionPress.astro';
+import { listPress } from '@modules/press/schema';
 import type { EventItem } from '@ui/EventList.astro';
 import Hero from '@ui/Hero.astro';
-import { largestPath, toStaticImage } from '@ui/media';
+import { largestPath, toStaticImage, type MediaAsset } from '@ui/media';
 import type { PortraitProps } from '@ui/Portrait.astro';
 import { uiText } from '@ui/text';
 import type { NavEntry, StaticImage } from '@ui/types';
@@ -33,19 +40,33 @@ const { locale } = Astro.props;
 const now = new Date();
 
 const [sections, members, concerts, venues, press, media, jsonld] = await Promise.all([
-  content.sections(),
-  content.members(),
-  content.concerts(),
-  content.venues(),
-  content.press(),
-  content.media(),
+  listSections(),
+  listMembers(),
+  listConcerts(),
+  listVenues(),
+  listPress(),
+  listMedia(),
   homeJsonLd({ locale, now }),
 ]);
 
 const sectionMap = new Map(sections.map((section) => [section.id, section]));
 
+function toMediaAsset(asset: {
+  path: string;
+  width?: number | null;
+  height?: number | null;
+  variants?: readonly { path: string; width: number; height: number }[] | null;
+}): MediaAsset {
+  return {
+    path: asset.path,
+    width: asset.width ?? undefined,
+    height: asset.height ?? undefined,
+    variants: asset.variants ?? undefined,
+  };
+}
+
 function resolveMedia(
-  id: string | undefined,
+  id: string | null | undefined,
   preferredWidth?: number,
 ): {
   image: StaticImage;
@@ -56,7 +77,7 @@ function resolveMedia(
   if (!asset) throw new Error(`No existe la imagen "${id}"`);
   const alt = asset.alt && inLocale(asset.alt, locale);
   if (!alt) throw new Error(`Falta el alt de "${id}" en "${locale}"`);
-  return { image: toStaticImage(asset, preferredWidth), alt };
+  return { image: toStaticImage(toMediaAsset(asset), preferredWidth), alt };
 }
 
 function sectionCopy(id: string) {
@@ -92,11 +113,11 @@ const portraits: PortraitProps[] = members.map((member) => {
   const role = inLocale(member.role, locale);
   if (!alt || !role) throw new Error(`Faltan textos del miembro "${member.name}" en "${locale}"`);
   return {
-    image: toStaticImage(asset),
+    image: toStaticImage(toMediaAsset(asset)),
     alt,
     name: member.name,
     role,
-    tone: asset.bw_filter,
+    tone: asset.bw_filter ?? undefined,
   };
 });
 
@@ -136,26 +157,23 @@ const firstStep = (() => {
   };
 })();
 
-const { upcoming: upcomingConcerts, past: pastConcerts } = splitConcerts(
-  concerts,
-  (c) => c.starts_at ?? c.date,
-  now,
-);
+const { upcoming: upcomingConcerts, past: pastConcerts } = splitPublishedConcerts(concerts, now);
 
 function toEventItem(concert: Concert, isUpcoming: boolean): EventItem {
   const venue = venues.get(concert.venue_id);
   if (!venue) throw new Error(`Falta la sala de "${concert.id}"`);
   const posterAsset = concert.poster_id ? media.get(concert.poster_id) : undefined;
   const posterAlt = posterAsset?.alt ? inLocale(posterAsset.alt, locale) : undefined;
+  const mediaAsset = posterAsset ? toMediaAsset(posterAsset) : undefined;
   return {
     date: { iso: concert.date, label: formatDate(concert.date, locale, 'short') },
     venue: venue.name,
     city: venue.city,
     poster:
-      posterAsset && posterAlt
+      mediaAsset && posterAlt
         ? {
-            image: toStaticImage(posterAsset, 500),
-            href: largestPath(posterAsset),
+            image: toStaticImage(mediaAsset, 500),
+            href: largestPath(mediaAsset),
             alt: posterAlt,
           }
         : undefined,
@@ -172,8 +190,6 @@ const concertsSection = sectionMap.get('conciertos');
 const concertsTitle = (concertsSection && inLocale(concertsSection.title, locale)) ?? '';
 
 const contact = sectionCopy('contacto');
-// Provisional en WP5; WP6 lo moverá al módulo `contact`. Nunca aparece en el HTML ni en el JSON-LD.
-const BAND_EMAIL = ['a49rockband', 'gmail.com'].join('@');
 
 const closingSection = sectionMap.get('cierre');
 if (!closingSection) throw new Error('Falta la sección "cierre"');
@@ -191,7 +207,7 @@ const nextConcert = (() => {
     dateLabel: formatDate(nextConcertData.date, locale, 'long'),
     venue: venue.name,
     city: venue.city,
-    ticketsUrl: nextConcertData.tickets_url,
+    ticketsUrl: nextConcertData.tickets_url ?? undefined,
   };
 })();
 
@@ -257,7 +273,7 @@ if (!pageTitle || !pageDescription || canonicalPath === undefined) {
     title={contact.title}
     lead={contact.paragraphs[0]?.text ?? ''}
     social={site.social}
-    email={BAND_EMAIL}
+    email={contactEmail()}
     image={contact.image}
     imageAlt={contact.imageAlt}
     locale={locale}

@@ -33,6 +33,7 @@ const TYPES = {
   '.avif': 'image/avif',
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
+  '.ics': 'text/calendar; charset=utf-8',
   '.pdf': 'application/pdf',
 };
 
@@ -45,6 +46,7 @@ const COMPRESSIBLE = new Set([
   '.xml',
   '.txt',
   '.svg',
+  '.ics',
   '.webmanifest',
 ]);
 
