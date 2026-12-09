@@ -2,7 +2,7 @@
 /**
  * Ficha de concierto `/conciertos/<slug>/` (WP13, R-19): cartel (abre en el visor), fecha, hora de
  * puertas, sala y ciudad, bandas del cartel, Entradas solo si es futuro, y los calendarios
- * (`.ics` del concierto y feed). Sin precios. La crónica de un concierto ("El primer paso") no va
+ * (`.ics` del concierto y feed), y el enlace a su galería si está publicada (WP9). Sin precios. La crónica de un concierto ("El primer paso") no va
  * aquí sino al final de `/banda` (decisión del usuario, 2026-12-09).
  */
 import { site } from '@core/config/site';
@@ -15,6 +15,8 @@ import { routeAlternates, routePath } from '@core/i18n/routes';
 import type { ModulePageProps } from '@core/modules';
 import { pageTitle } from '@core/pages';
 import { JsonLdFactory } from '@core/seo/jsonld/factory';
+import { listGalleries, listGalleryItems } from '@modules/gallery/schema';
+import { galleryPath, visibleGalleries } from '@modules/gallery/view';
 import Actions from '@ui/Actions.astro';
 import { reveal } from '@ui/attrs';
 import Button from '@ui/Button.astro';
@@ -35,7 +37,17 @@ type Props = ModulePageProps;
 
 const { locale, path, data } = Astro.props;
 const concert = data as Concert;
-const [view, venues, media] = await Promise.all([pageView(locale), listVenues(), listMedia()]);
+const [view, venues, media, galleries, galleryItems] = await Promise.all([
+  pageView(locale),
+  listVenues(),
+  listMedia(),
+  listGalleries(),
+  listGalleryItems(),
+]);
+const gallery = visibleGalleries(galleries, galleryItems, locale).find(
+  (g) => g.id === concert.gallery_id,
+);
+const galleryHref = gallery && galleryPath(gallery, locale);
 
 const name = inLocale(concert.name, locale);
 if (!name) throw new Error(`Falta el nombre de "${concert.id}" en "${locale}"`);
@@ -94,11 +106,18 @@ const jsonld = event ? [new JsonLdFactory({ locale }).create('MusicEvent', event
             </ul>
           </div>
         )}
-        {isUpcoming && concert.tickets_url && (
+        {((isUpcoming && concert.tickets_url) || galleryHref) && (
           <Actions reveal={0.25}>
-            <Button href={concert.tickets_url} external>
-              {uiText('ui.concerts.tickets', locale)}
-            </Button>
+            {isUpcoming && concert.tickets_url && (
+              <Button href={concert.tickets_url} external>
+                {uiText('ui.concerts.tickets', locale)}
+              </Button>
+            )}
+            {galleryHref && (
+              <Button href={galleryHref} variant="ghost">
+                {t('concerts.detail.gallery', locale)}
+              </Button>
+            )}
           </Actions>
         )}
         <CalendarLinks

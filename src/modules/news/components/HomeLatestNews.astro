@@ -1,0 +1,49 @@
+---
+/**
+ * Bloque de portada "Última noticia" (WP9, RF-01): la noticia visible más reciente, con su
+ * fecha, título, entradilla y enlace, más el enlace a `/noticias`. Sin noticias no se pinta (el
+ * módulo tampoco es visible).
+ */
+import { inLocale } from '@core/content/localized';
+import { formatDate, toSchemaDate } from '@core/domain/dates';
+import { t } from '@core/i18n';
+import { routePath } from '@core/i18n/routes';
+import type { HomeSectionProps } from '@core/modules';
+import Actions from '@ui/Actions.astro';
+import Button from '@ui/Button.astro';
+import Section from '@ui/Section.astro';
+import { NEWS_ROUTE } from '../routes';
+import { listPosts } from '../schema';
+import { postDate, postPath, visiblePosts } from '../view';
+
+type Props = HomeSectionProps;
+
+const { locale } = Astro.props;
+const post = visiblePosts(await listPosts(), locale)[0];
+const title = post ? inLocale(post.title, locale) : undefined;
+const href = post ? postPath(post, locale) : undefined;
+const excerpt = post?.excerpt ? inLocale(post.excerpt, locale) : undefined;
+const date = post ? postDate(post) : undefined;
+const listPath = routePath(NEWS_ROUTE, locale);
+---
+
+{post && title && href && (
+  <Section id="inicio-noticia">
+    <p class="eyebrow reveal">{t('news.home.latest', locale)}</p>
+    {date && (
+      <p class="date reveal">
+        <time datetime={toSchemaDate(date)}>{formatDate(date, locale, 'long')}</time>
+      </p>
+    )}
+    <h2 class="reveal">{title}</h2>
+    {excerpt && <p class="lead reveal">{excerpt}</p>}
+    <Actions reveal={0.1}>
+      <Button href={href}>{t('news.read', locale)}</Button>
+      {listPath && (
+        <Button href={listPath} variant="ghost">
+          {t('news.home.all', locale)}
+        </Button>
+      )}
+    </Actions>
+  </Section>
+)}

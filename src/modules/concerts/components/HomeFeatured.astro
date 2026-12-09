@@ -1,0 +1,50 @@
+---
+/**
+ * Bloque de portada del concierto destacado (WP9, petición del usuario 2026-12-09): el próximo,
+ * con Entradas si las tiene, o, si no hay ninguno, el último. Es la fila del listado (cartel,
+ * fecha, sala y ciudad, con enlace a la ficha) con su rótulo, más el enlace a `/conciertos`.
+ */
+import { pageView } from '@core/content/view';
+import { t } from '@core/i18n';
+import { routePath } from '@core/i18n/routes';
+import type { HomeSectionProps } from '@core/modules';
+import Actions from '@ui/Actions.astro';
+import Button from '@ui/Button.astro';
+import EventList from '@ui/EventList.astro';
+import Section from '@ui/Section.astro';
+import { CONCERTS_ROUTE } from '../routes';
+import { listConcerts, listVenues, splitPublishedConcerts } from '../schema';
+import { concertEventItem } from '../view';
+
+type Props = HomeSectionProps;
+
+const { locale } = Astro.props;
+const [view, concerts, venues] = await Promise.all([
+  pageView(locale),
+  listConcerts(),
+  listVenues(),
+]);
+const { upcoming, past } = splitPublishedConcerts(concerts);
+const next = upcoming[0];
+const concert = next ?? past[0];
+const item = concert && concertEventItem(concert, venues, view, Boolean(next));
+const listPath = routePath(CONCERTS_ROUTE, locale);
+---
+
+{item && (
+  <Section id="inicio-concierto">
+    <EventList
+      variant={next ? 'upcoming' : 'past'}
+      label={t(next ? 'concerts.home.next' : 'concerts.home.last', locale)}
+      items={[item]}
+      locale={locale}
+    />
+    {listPath && (
+      <Actions reveal={0.1}>
+        <Button href={listPath} variant="ghost">
+          {t('concerts.home.all', locale)}
+        </Button>
+      </Actions>
+    )}
+  </Section>
+)}

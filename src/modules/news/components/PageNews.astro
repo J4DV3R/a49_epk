@@ -1,0 +1,121 @@
+---
+/**
+ * Página `/noticias` (WP9, RF-10): las noticias visibles, de la más reciente a la más antigua,
+ * con su fecha, título (enlace a la noticia) y entradilla, y el enlace al RSS.
+ */
+import { site } from '@core/config/site';
+import { inLocale } from '@core/content/localized';
+import { formatDate, toSchemaDate } from '@core/domain/dates';
+import { t } from '@core/i18n';
+import { routeAlternates } from '@core/i18n/routes';
+import type { ModulePageProps } from '@core/modules';
+import { pageTitle } from '@core/pages';
+import Actions from '@ui/Actions.astro';
+import Button from '@ui/Button.astro';
+import Section from '@ui/Section.astro';
+import { uiText } from '@ui/text';
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import { NEWS_ROUTE, newsFeedPath } from '../routes';
+import { listPosts } from '../schema';
+import { postDate, postPath, visiblePosts } from '../view';
+
+type Props = ModulePageProps;
+
+const { locale, path } = Astro.props;
+const posts = visiblePosts(await listPosts(), locale).flatMap((post) => {
+  const title = inLocale(post.title, locale);
+  const href = postPath(post, locale);
+  if (!title || !href) return [];
+  const date = postDate(post);
+  return [
+    {
+      id: post.id,
+      title,
+      href,
+      excerpt: post.excerpt ? inLocale(post.excerpt, locale) : undefined,
+      date: date && { iso: toSchemaDate(date), label: formatDate(date, locale, 'long') },
+    },
+  ];
+});
+const name = uiText('ui.nav.news', locale);
+const description = inLocale(site.description, locale);
+if (!description) throw new Error(`Falta la descripción de la web en "${locale}"`);
+const feed = newsFeedPath(locale);
+---
+
+<SiteLayout
+  seo={{
+    title: pageTitle(name, site.name),
+    description,
+    locale,
+    path,
+    alternates: routeAlternates(NEWS_ROUTE),
+  }}
+  breadcrumbs={[{ name, path }]}
+>
+  {feed && (
+    <link
+      slot="head"
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${site.name} · ${name}`}
+      href={feed}
+    />
+  )}
+  <Section id="noticias">
+    <h1 class="reveal">{name}</h1>
+    <ol class="news-list">
+      {posts.map((post) => (
+        <li class="reveal">
+          <article>
+            {post.date && (
+              <p class="date">
+                <time datetime={post.date.iso}>{post.date.label}</time>
+              </p>
+            )}
+            <h2 class="news-title">
+              <a href={post.href}>{post.title}</a>
+            </h2>
+            {post.excerpt && <p>{post.excerpt}</p>}
+          </article>
+        </li>
+      ))}
+    </ol>
+    {feed && (
+      <Actions reveal={0.1}>
+        <Button href={feed} variant="ghost">
+          {t('news.rss', locale)}
+        </Button>
+      </Actions>
+    )}
+  </Section>
+</SiteLayout>
+
+<style>
+  .news-list {
+    list-style: none;
+    margin: var(--space-lg) 0 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-lg);
+  }
+
+  .news-list article {
+    border-top: 1px solid var(--rule-strong);
+    padding-top: 24px;
+  }
+
+  .news-title {
+    font-size: clamp(32px, 4vw, 56px);
+    margin: 8px 0 12px;
+  }
+
+  .news-title a {
+    text-decoration: none;
+  }
+
+  .news-title a:hover,
+  .news-title a:focus-visible {
+    color: var(--red-soft);
+  }
+</style>

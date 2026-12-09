@@ -35,9 +35,16 @@ export interface SitemapEntry {
   lastmod?: Date;
 }
 
+/**
+ * Feed del módulo. Con `render`, lo genera la ruta genérica `src/pages/[...feed].ts` en los
+ * idiomas con ruta y solo mientras el módulo sea visible (sin noticias no hay RSS). Sin
+ * `render`, el módulo sirve el feed con su propia página (`conciertos.ics.ts`).
+ */
 export interface FeedDefinition {
   type: 'rss' | 'ics';
+  /** Ruta sin barra inicial (`noticias/rss.xml`). */
   path: Localized<string>;
+  render?(ctx: ModuleContext): Promise<string>;
 }
 
 /** Props que recibe el componente de portada de un módulo. */
@@ -52,10 +59,14 @@ export interface HomeSectionProps {
  */
 export type HomeSectionComponent = (props: HomeSectionProps) => unknown;
 
-/** Bloque del módulo en la portada (Composite). */
+/**
+ * Bloque del módulo en la portada (Composite), entre el logo y el cierre. La vista se carga al
+ * generar la portada (`load`), como las páginas, para que el `index.ts` no importe Astro. Si el
+ * bloque no tiene nada que mostrar, el componente no pinta nada.
+ */
 export interface HomeSection {
   order: number;
-  component: HomeSectionComponent;
+  load: () => Promise<{ default: HomeSectionComponent }>;
 }
 
 /** Props que recibe la vista de una página de módulo (`components/Page*.astro`, `Detail*.astro`). */

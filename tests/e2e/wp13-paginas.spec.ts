@@ -97,7 +97,8 @@ test.describe('WP13 · Páginas del MVP', () => {
     await expect(page.locator('h1 .sr-only')).toHaveText('A-49 · Banda de rock de Sevilla');
     await expect(page.getByRole('heading', { name: 'Nos vemos en directo' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Síguenos' })).toBeVisible();
-    for (const moved of ['La banda', 'El primer paso', 'Contacto y']) {
+    // "La banda" vuelve como bloque breve con enlace a /banda (WP9); las secciones completas no.
+    for (const moved of ['Seis formas de', 'El primer paso', 'Contacto y']) {
       await expect(page.getByRole('heading', { name: moved })).toHaveCount(0);
     }
     // Hoy no hay conciertos futuros: ni línea de próximo concierto ni Entradas

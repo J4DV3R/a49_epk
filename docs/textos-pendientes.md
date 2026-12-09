@@ -288,6 +288,28 @@ Formato de cada sección:
 
 | Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
 |---|---|---|---|---|
+| `members.home.more` | `src/modules/members/i18n.json` | Conoce a la banda | Botón del bloque de portada de la banda hacia `/banda` | pendiente |
+| `concerts.home.next` | `src/modules/concerts/i18n.json` | Próximo concierto | Rótulo del bloque de portada cuando hay un concierto anunciado | pendiente |
+| `concerts.home.last` | `src/modules/concerts/i18n.json` | Último concierto | Rótulo del bloque de portada cuando no hay ninguno anunciado (hoy: Fun Club) | pendiente |
+| `concerts.home.all` | `src/modules/concerts/i18n.json` | Ver todos los conciertos | Botón del bloque de portada del concierto hacia `/conciertos` | pendiente |
+| `concerts.detail.gallery` | `src/modules/concerts/i18n.json` | Ver la galería | Botón de la ficha de concierto hacia su galería (solo si está publicada) | pendiente |
+| `ui.nav.news` | `src/ui/i18n.json` | Noticias | Entrada del menú y del pie, título de `/noticias`, migas de pan y título del RSS (`A-49 · Noticias`) | pendiente |
+| `news.home.latest` | `src/modules/news/i18n.json` | Última noticia | Rótulo del bloque de portada de la noticia más reciente | pendiente |
+| `news.home.all` | `src/modules/news/i18n.json` | Todas las noticias | Botón del bloque de portada hacia `/noticias` | pendiente |
+| `news.read` | `src/modules/news/i18n.json` | Leer la noticia | Botón del bloque de portada hacia la noticia | pendiente |
+| `news.rss` | `src/modules/news/i18n.json` | Suscribirse por RSS | Botón de `/noticias` hacia `/noticias/rss.xml` | pendiente |
+| `ui.nav.gallery` | `src/ui/i18n.json` | Galería | Entrada del menú y del pie, título de `/galeria` y migas de pan | pendiente |
+| `gallery.photos` | `src/modules/gallery/i18n.json` | {count} fotos | Número de fotos de cada galería en `/galeria` | pendiente |
+| `gallery.credit` | `src/modules/gallery/i18n.json` | Foto: {credit} | Crédito bajo cada foto de una galería (solo si consta el autor, `docs/fuentes.md` §8 duda 16) | pendiente |
+| `gallery.photo` | `src/modules/gallery/i18n.json` | Foto | Nombre accesible del visor al abrir una foto de galería (el de los carteles es "Cartel") | pendiente |
+| `ui.lightbox.prev` | `src/ui/i18n.json` | Foto anterior | Botón del visor para ir a la foto anterior de la galería (también flecha izquierda) | pendiente |
+| `ui.lightbox.next` | `src/ui/i18n.json` | Foto siguiente | Botón del visor para ir a la foto siguiente de la galería (también flecha derecha) | pendiente |
+| `ui.nav.epk` | `src/ui/i18n.json` | EPK | Entrada del menú y del pie, título de `/epk` y migas de pan | pendiente |
+| `epk.kit.title` | `src/modules/epk/i18n.json` | Kit de prensa | Título del bloque de fotos, logo y dossier de `/epk` | pendiente |
+| `epk.kit.zip` | `src/modules/epk/i18n.json` | Descargar todo (ZIP) | Botón del ZIP del kit de prensa (solo con más de un archivo) | pendiente |
+| `epk.docs.title` | `src/modules/epk/i18n.json` | Documentación técnica | Título del bloque de rider, stage plot y hospitality de `/epk` | pendiente |
+| `epk.download` | `src/modules/epk/i18n.json` | Descargar | Botón de descarga de cada archivo del EPK | pendiente |
+| `epk.version` | `src/modules/epk/i18n.json` | Versión {version} | Versión de un documento del EPK, junto a su fecha, formato y tamaño (`Versión 7 · 6 de diciembre de 2026 · PDF · 117 KB`) | pendiente |
 
 ## WP11 · Legal
 

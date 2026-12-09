@@ -33,6 +33,8 @@ export interface ViewImage {
   asset: MediaAsset;
   /** Filtro de blanco y negro del recurso (`bw_filter`), si lo tiene. */
   tone?: string;
+  /** Autor de la foto (`credit`), si consta. */
+  credit?: string;
 }
 
 interface StoredMedia {
@@ -42,6 +44,7 @@ interface StoredMedia {
   variants?: readonly { path: string; width: number; height: number }[] | null;
   alt?: { es: string; en?: string | undefined } | null;
   bw_filter?: string | null;
+  credit?: string | null;
 }
 
 export function toMediaAsset(asset: StoredMedia): MediaAsset {
@@ -84,6 +87,7 @@ export async function pageView(
       alt,
       asset: mediaAsset,
       tone: asset.bw_filter ?? undefined,
+      credit: asset.credit ?? undefined,
     };
   }
 

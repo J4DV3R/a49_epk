@@ -38,6 +38,7 @@ export default defineModule({
       })),
     ];
   },
+  homeSection: { order: 20, load: () => import('./components/HomeFeatured.astro') },
   feeds: [{ type: 'ics', path: { es: 'conciertos.ics' } }],
   jsonld: ({ locale }) => concertsJsonLd(locale),
   admin,

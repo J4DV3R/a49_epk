@@ -25,6 +25,7 @@ export default defineModule({
       },
     ];
   },
+  homeSection: { order: 30, load: () => import('./components/HomePress.astro') },
   admin,
   events,
 });

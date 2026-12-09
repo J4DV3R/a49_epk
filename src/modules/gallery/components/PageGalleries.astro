@@ -1,0 +1,129 @@
+---
+/**
+ * Página `/galeria` (WP9, RF-09): las galerías visibles con su portada, título, fecha y número de
+ * fotos; cada una enlaza a su página.
+ */
+import { site } from '@core/config/site';
+import { inLocale } from '@core/content/localized';
+import { pageView } from '@core/content/view';
+import { formatDate } from '@core/domain/dates';
+import { t } from '@core/i18n';
+import { routeAlternates } from '@core/i18n/routes';
+import type { ModulePageProps } from '@core/modules';
+import { pageTitle } from '@core/pages';
+import Picture from '@ui/Picture.astro';
+import Section from '@ui/Section.astro';
+import { uiText } from '@ui/text';
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import { GALLERIES_ROUTE } from '../routes';
+import { listGalleries, listGalleryItems } from '../schema';
+import { galleryCover, galleryPath, visibleGalleries } from '../view';
+
+type Props = ModulePageProps;
+
+const { locale, path } = Astro.props;
+const [view, galleries, items] = await Promise.all([
+  pageView(locale),
+  listGalleries(),
+  listGalleryItems(),
+]);
+const cards = visibleGalleries(galleries, items, locale).flatMap((gallery) => {
+  const title = inLocale(gallery.title, locale);
+  const href = galleryPath(gallery, locale);
+  if (!title || !href) return [];
+  return [
+    {
+      id: gallery.id,
+      title,
+      href,
+      cover: galleryCover(gallery, items, view),
+      date: gallery.date
+        ? { iso: gallery.date, label: formatDate(gallery.date, locale, 'long') }
+        : undefined,
+      count: items.filter((item) => item.gallery_id === gallery.id).length,
+    },
+  ];
+});
+const name = uiText('ui.nav.gallery', locale);
+const description = inLocale(site.description, locale);
+if (!description) throw new Error(`Falta la descripción de la web en "${locale}"`);
+---
+
+<SiteLayout
+  seo={{
+    title: pageTitle(name, site.name),
+    description,
+    locale,
+    path,
+    alternates: routeAlternates(GALLERIES_ROUTE),
+  }}
+  breadcrumbs={[{ name, path }]}
+>
+  <Section id="galeria">
+    <h1 class="reveal">{name}</h1>
+    <ul class="gallery-cards">
+      {cards.map((card) => (
+        <li class="reveal">
+          <a href={card.href}>
+            {card.cover && (
+              <Picture
+                image={card.cover.image}
+                alt=""
+                sizes="(max-width: 640px) 92vw, (max-width: 1240px) 46vw, 560px"
+              />
+            )}
+            <span class="gallery-title">{card.title}</span>
+          </a>
+          <p class="date">
+            {card.date && <time datetime={card.date.iso}>{card.date.label}</time>}
+            {card.date && ' · '}
+            {t('gallery.photos', locale, { count: String(card.count) })}
+          </p>
+        </li>
+      ))}
+    </ul>
+  </Section>
+</SiteLayout>
+
+<style>
+  .gallery-cards {
+    list-style: none;
+    margin: var(--space-lg) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+    gap: clamp(24px, 4vw, 48px);
+  }
+
+  .gallery-cards a {
+    display: grid;
+    gap: 14px;
+    text-decoration: none;
+  }
+
+  .gallery-cards :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border: 1px solid var(--rule-strong);
+  }
+
+  .gallery-title {
+    font-family: var(--font-display);
+    font-size: clamp(28px, 3vw, 40px);
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .gallery-cards a:focus-visible .gallery-title {
+    color: var(--red-soft);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .gallery-cards a:hover .gallery-title {
+      color: var(--red-soft);
+    }
+  }
+</style>

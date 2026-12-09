@@ -1,0 +1,115 @@
+---
+/**
+ * Noticia `/noticias/<slug>/` (WP9, RF-10): título, fecha, foto de portada si la tiene y el
+ * texto en párrafos. JSON-LD `NewsArticle` y migas de pan (Noticias › título).
+ */
+import { site } from '@core/config/site';
+import { inLocale } from '@core/content/localized';
+import { pageView } from '@core/content/view';
+import { formatDate, toSchemaDate } from '@core/domain/dates';
+import { routeAlternates, routePath } from '@core/i18n/routes';
+import type { ModulePageProps } from '@core/modules';
+import { pageTitle } from '@core/pages';
+import { JsonLdFactory } from '@core/seo/jsonld/factory';
+import Actions from '@ui/Actions.astro';
+import Button from '@ui/Button.astro';
+import Photo from '@ui/Photo.astro';
+import Section from '@ui/Section.astro';
+import { uiText } from '@ui/text';
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import { NEWS_ROUTE, POST_ROUTE } from '../routes';
+import type { Post } from '../schema';
+import { postDate, postParagraphs } from '../view';
+
+type Props = ModulePageProps;
+
+const { locale, path, data } = Astro.props;
+const post = data as Post;
+const view = await pageView(locale);
+
+const title = inLocale(post.title, locale);
+if (!title) throw new Error(`Falta el título de "${post.id}" en "${locale}"`);
+const paragraphs = postParagraphs(post, locale);
+const excerpt = post.excerpt ? inLocale(post.excerpt, locale) : undefined;
+const description = excerpt ?? paragraphs[0] ?? inLocale(site.description, locale);
+if (!description) throw new Error(`Falta la descripción de "${post.id}" en "${locale}"`);
+const date = postDate(post);
+const cover = view.maybeImage(post.cover_id, 1200);
+
+const listName = uiText('ui.nav.news', locale);
+const listPath = routePath(NEWS_ROUTE, locale);
+const jsonld = date
+  ? [
+      new JsonLdFactory({ locale }).create('NewsArticle', {
+        headline: title,
+        description,
+        path,
+        images: cover ? [cover.asset.path] : undefined,
+        datePublished: date,
+      }),
+    ]
+  : [];
+---
+
+<SiteLayout
+  seo={{
+    title: pageTitle(title, site.name),
+    description,
+    locale,
+    path,
+    alternates: routeAlternates(POST_ROUTE, { slug: post.slug }),
+    image:
+      cover?.asset.width && cover.asset.height
+        ? {
+            src: cover.asset.path,
+            alt: cover.alt,
+            width: cover.asset.width,
+            height: cover.asset.height,
+          }
+        : undefined,
+    jsonld,
+  }}
+  breadcrumbs={[...(listPath ? [{ name: listName, path: listPath }] : []), { name: title, path }]}
+>
+  <Section id="noticia">
+    <article class="post">
+      <h1 class="reveal">{title}</h1>
+      {date && (
+        <p class="date reveal">
+          <time datetime={toSchemaDate(date)}>{formatDate(date, locale, 'long')}</time>
+        </p>
+      )}
+      {cover && (
+        <Photo
+          image={cover.image}
+          alt={cover.alt}
+          ratio="16:9"
+          frame
+          reveal="rise"
+          space="lg"
+          sizes="(max-width: 1240px) 92vw, 1150px"
+        />
+      )}
+      <div class="post-body">
+        {paragraphs.map((paragraph, index) => (
+          <p class={index === 0 ? 'lead reveal' : 'reveal'}>{paragraph}</p>
+        ))}
+      </div>
+    </article>
+    {listPath && (
+      <Actions reveal={0.1}>
+        <Button href={listPath} variant="ghost">
+          {listName}
+        </Button>
+      </Actions>
+    )}
+  </Section>
+</SiteLayout>
+
+<style>
+  .post-body {
+    max-width: 62ch;
+    margin-top: var(--space-lg);
+    white-space: pre-line;
+  }
+</style>

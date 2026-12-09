@@ -1,19 +1,21 @@
 ---
 /**
- * Portada del MVP (WP13, ADR-0002 §3): logo con "Desliza" y el cierre "Nos vemos en directo" con
- * el próximo concierto (si lo hay), Entradas y Síguenos. Las secciones de la portada del Hito 1
- * están ahora en sus páginas (`/banda`, `/conciertos`, `/prensa`, `/contacto`); la "Última
- * noticia" llegará con WP9 cuando haya noticias. El JSON-LD de la banda sigue en la portada.
+ * Portada del MVP (WP13, ADR-0002 §3): logo con "Desliza", los bloques de portada de los
+ * módulos visibles (WP9: la banda, el concierto destacado, la última noticia, la prensa… cada
+ * uno con el enlace a su página) y el cierre "Nos vemos en directo" con el próximo concierto (si
+ * lo hay), Entradas y Síguenos. El JSON-LD de la banda sigue en la portada.
  */
 import { site } from '@core/config/site';
 import { inLocale } from '@core/content/localized';
 import { pageView } from '@core/content/view';
 import type { Locale } from '@core/i18n/locales';
 import { HOME_ROUTE, localeStaticPaths, routeAlternates, routePath } from '@core/i18n/routes';
+import { homeSections } from '@core/pages';
 import { homeJsonLd } from '@core/seo/home';
 import HomeSectionClosing from '@modules/concerts/components/HomeSectionClosing.astro';
 import { listConcerts, listVenues, splitPublishedConcerts } from '@modules/concerts/schema';
 import { nextConcertClosing } from '@modules/concerts/view';
+import { registry } from '@modules/index';
 import Hero from '@ui/Hero.astro';
 import type { StaticImage } from '@ui/types';
 import SiteLayout from '../../layouts/SiteLayout.astro';
@@ -29,12 +31,14 @@ interface Props {
 const { locale } = Astro.props;
 const now = new Date();
 
-const [view, concerts, venues, jsonld] = await Promise.all([
+const [view, concerts, venues, jsonld, sections] = await Promise.all([
   pageView(locale),
   listConcerts(),
   listVenues(),
   homeJsonLd({ locale, now }),
+  homeSections(registry, locale),
 ]);
+const blocks = await Promise.all(sections.map(async ({ load }) => (await load()).default));
 
 const closing = view.section('cierre');
 const linktree = site.social.find((s) => s.network === 'linktree');
@@ -83,10 +87,15 @@ if (!pageTitle || !pageDescription || canonicalPath === undefined) {
   <Hero
     logo={logoImage}
     title={pageTitle}
-    next={`#${closing.id}`}
+    next={blocks.length > 0 ? '#contenido-inicio' : `#${closing.id}`}
     sizes={logoSizes}
     locale={locale}
   />
+  <div id="contenido-inicio">
+    {blocks.map((Block) => (
+      <Block locale={locale} />
+    ))}
+  </div>
   <HomeSectionClosing
     id={closing.id}
     title={closing.title}
