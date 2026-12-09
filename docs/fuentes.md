@@ -322,7 +322,7 @@ Ninguno de estos datos puede aparecer en la web (ni en menú, rutas, sitemap o J
 | Autoría del logo y de los carteles | Sin fuente | — |
 | Fotos en alta para el kit de prensa | Solo hay las variantes WebP, de hasta 2000 px. Los JPG originales del historial tienen hasta 2200 px. | `GIT 5a34449` |
 | Logo en PNG o vectorial | Solo hay `logo.jpg` 1080² y WebP | — |
-| Dossier en PDF | DOS-W está preparado, pero no exportado ni aprobado. Faltan la fuente de los nombres bajo los retratos y los enlaces en contacto. | USR 2026-12-07 |
+| Dossier en PDF | DOS-W está preparado, pero no exportado ni aprobado. Faltan la fuente de los nombres bajo los retratos y los enlaces en contacto. Irá en el bloque «Kit de prensa» de `/epk` cuando el usuario lo pase (USR 2026-12-09); antes hay que decidir lo del correo (duda 19). | USR 2026-12-07, USR 2026-12-09 |
 | Noticias o posts | No existen | — |
 | Galerías | Solo las fotos sueltas de §6; no hay galerías por concierto | — |
 | Setlists y crónicas propias | No existen | — |
