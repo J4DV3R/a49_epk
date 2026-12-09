@@ -16,8 +16,9 @@ public/               Archivos que se sirven tal cual
   robots.txt          Permiso para buscadores y dirección del sitemap
   sitemap.xml         Provisional: se generará en el build
 tests/e2e/            Pruebas de extremo a extremo (Playwright)
+scripts/preview.mjs   Vista previa local de la parte estática del build (npm run preview)
 astro.config.ts       Configuración de Astro (Vercel, Preact, prefetch, idiomas y variables de entorno)
-drizzle.config.ts     Esquema y migraciones de la base de datos
+drizzle.config.ts     Esquema y migraciones de la base de datos (src/core/db/)
 lighthouserc.json     Umbrales de Lighthouse CI (RNF-01)
 playwright.config.ts  Pruebas e2e a 1440, 1024, 768 y 375 px, y 1024×6000
 vercel.json           Cabeceras de seguridad, caché de fuentes y región
@@ -37,6 +38,23 @@ npm run dev          # http://localhost:4321
 ```
 
 Para las partes con backend, copia `.env.example` a `.env` y rellena los valores.
+
+## Backend (base de datos y API)
+
+El backend está integrado pero apagado: mientras `BACKEND_ENABLED` no valga `true`, `/api/*` y
+`/admin/*` responden 404 y la web publicada es solo la parte estática.
+
+- **Modelo de datos**: las tablas de Drizzle (`src/core/db/schema/`) son la única fuente de verdad
+  (ADR-0003). Sus nombres de columna son los de las semillas, los esquemas y los formularios.
+- **Primera puesta en marcha** (con `DATABASE_URL` en `.env`): `npm run db:migrate` crea las tablas y
+  `npm run db:seed` carga las semillas de `src/core/content/seeds/` (se puede repetir sin duplicar).
+- **Cambiar el esquema**: edita `src/core/db/schema/`, ejecuta `npm run db:generate` y sube la
+  migración nueva junto con el cambio. Nunca se editan migraciones ya aplicadas.
+- **En producción son obligatorias** `DATABASE_URL`, `IP_HASH_SECRET` y `ALTCHA_HMAC_KEY` (ver
+  `.env.example`); sin ellas, el rate limit y el anti-replay quedan en memoria o los formularios
+  responden 503.
+- **Pruebas**: la base de datos se prueba con PGlite (Postgres en memoria) y la API de GitHub con
+  respuestas simuladas; no hace falta cuenta de Neon ni tokens.
 
 ## Scripts
 
