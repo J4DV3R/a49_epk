@@ -16,6 +16,8 @@ export default defineConfig({
   // Preact solo para las islas del panel (/admin); la web pública no lleva framework de cliente.
   integrations: [preact()],
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
+  // Sin resaltado de código (no se usa y Shiki mete estilos en línea, incompatibles con la CSP).
+  markdown: { syntaxHighlight: false },
   i18n: {
     locales: [...LOCALES],
     defaultLocale: DEFAULT_LOCALE,
@@ -24,5 +26,30 @@ export default defineConfig({
   env: { schema: envSchema },
   // La comprobación de origen la hace src/middleware.ts (originCheck): es más estricta (también
   // JSON) y responde con no-store. La de Astro responde antes del middleware y sin no-store.
-  security: { checkOrigin: false },
+  //
+  // CSP estricta (WP11, ADR-0004 §2): Astro pone en cada página un <meta> con los hashes de sus
+  // <script> y <style>, así que no hace falta 'unsafe-inline' en scripts ni en elementos de estilo.
+  // Solo los atributos `style` (variables `--d`, `--bn`) quedan con 'unsafe-inline'.
+  // `frame-ancestors` no vale en un <meta>: va en la cabecera de vercel.json, que se combina con
+  // esta (el navegador exige las dos).
+  security: {
+    checkOrigin: false,
+    csp: {
+      directives: [
+        "default-src 'self'",
+        "img-src 'self' data:",
+        "font-src 'self'",
+        "connect-src 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+      ],
+      styleDirective: {
+        resources: [
+          { resource: "'self'", kind: 'element' },
+          { resource: "'unsafe-inline'", kind: 'attribute' },
+        ],
+      },
+    },
+  },
 });
