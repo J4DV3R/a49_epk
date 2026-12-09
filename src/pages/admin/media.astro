@@ -1,0 +1,43 @@
+---
+import AdminShell from '../../admin/AdminShell.astro';
+import MediaManager from '../../admin/MediaManager';
+import { commonPanelTexts } from '../../admin/texts';
+import { t } from '@core/i18n';
+import { DEFAULT_LOCALE } from '@core/i18n/locales';
+
+export const prerender = false;
+
+const principal = Astro.locals.principal;
+if (!principal) return Astro.redirect('/admin/login');
+if (principal.state === 'pending_2fa') return Astro.redirect('/admin/2fa');
+
+const locale = DEFAULT_LOCALE;
+const title = t('panel.media.title', locale);
+---
+
+<AdminShell title={title} path="/admin/media" principal={principal}>
+  <MediaManager
+    client:load
+    csrfToken={principal.csrfToken ?? ''}
+    common={commonPanelTexts(locale)}
+    texts={{
+      uploadTitle: t('panel.media.uploadTitle', locale),
+      fileLabel: t('panel.media.fileLabel', locale),
+      kindLabel: t('panel.media.kindLabel', locale),
+      kindImage: t('panel.media.kindImage', locale),
+      kindDocument: t('panel.media.kindDocument', locale),
+      altEsLabel: t('panel.media.altEsLabel', locale),
+      altEnLabel: t('panel.media.altEnLabel', locale),
+      creditLabel: t('panel.media.creditLabel', locale),
+      bwFilterLabel: t('panel.media.bwFilterLabel', locale),
+      versionLabel: t('panel.media.versionLabel', locale),
+      uploadBtn: t('panel.media.uploadBtn', locale),
+      uploading: t('panel.media.uploading', locale),
+      resizedNotice: t('panel.media.resizedNotice', locale),
+      pdfTooLarge: t('panel.media.pdfTooLarge', locale),
+      existingTitle: t('panel.media.existingTitle', locale),
+      pathLabel: t('panel.media.pathLabel', locale),
+      noStorage: t('panel.media.noStorage', locale),
+    }}
+  />
+</AdminShell>

@@ -82,6 +82,139 @@ Formato de cada sección:
 
 | Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
 |---|---|---|---|---|
+| `panel.nav.label` | `src/core/i18n/es.json` | Secciones del panel | Etiqueta accesible del menú del panel | pendiente |
+| `panel.nav.overview` | `src/core/i18n/es.json` | Resumen | Enlace a la portada del panel | pendiente |
+| `panel.nav.media` | `src/core/i18n/es.json` | Media | Enlace a la biblioteca de archivos y subida | pendiente |
+| `panel.nav.account` | `src/core/i18n/es.json` | Mi cuenta | Enlace a sesiones abiertas y baja de cuenta | pendiente |
+| `panel.nav.modules` | `src/core/i18n/es.json` | Módulos | Enlace de solo admin a activación y orden | pendiente |
+| `panel.nav.users` | `src/core/i18n/es.json` | Usuarios | Enlace de solo admin a gestión de cuentas | pendiente |
+| `panel.nav.audit` | `src/core/i18n/es.json` | Auditoría | Enlace de solo admin al registro de cambios | pendiente |
+| `panel.publish.pending` | `src/core/i18n/es.json` | Hay cambios sin publicar | Indicador de cambios posteriores a la última publicación | pendiente |
+| `panel.publish.upToDate` | `src/core/i18n/es.json` | La web está publicada al día | Indicador cuando no hay cambios pendientes | pendiente |
+| `panel.publish.last` | `src/core/i18n/es.json` | Última publicación | Etiqueta de fecha de última publicación | pendiente |
+| `panel.publish.never` | `src/core/i18n/es.json` | Sin registros | Valor si no consta ninguna publicación previa | pendiente |
+| `panel.publish.now` | `src/core/i18n/es.json` | Publicar ahora | Botón para lanzar la reconstrucción de la web | pendiente |
+| `panel.publish.running` | `src/core/i18n/es.json` | Publicando... | Texto del botón mientras se lanza el deploy hook | pendiente |
+| `panel.publish.ok` | `src/core/i18n/es.json` | Publicación solicitada. | Confirmación al lanzar la publicación | pendiente |
+| `panel.publish.throttled` | `src/core/i18n/es.json` | Espera un minuto entre publicaciones. | Aviso del límite de 60 s entre publicaciones | pendiente |
+| `panel.publish.failed` | `src/core/i18n/es.json` | No se pudo lanzar la publicación. | Error si falla el deploy hook | pendiente |
+| `panel.common.loading` | `src/core/i18n/es.json` | Cargando... | Indicador de carga en listados del panel | pendiente |
+| `panel.common.save` | `src/core/i18n/es.json` | Guardar | Botón guardar formulario del panel | pendiente |
+| `panel.common.saving` | `src/core/i18n/es.json` | Guardando... | Estado del botón mientras guarda | pendiente |
+| `panel.common.saved` | `src/core/i18n/es.json` | Cambios guardados. | Confirmación tras guardar en el panel | pendiente |
+| `panel.common.new` | `src/core/i18n/es.json` | Nuevo registro | Botón de alta en listados de módulo | pendiente |
+| `panel.common.edit` | `src/core/i18n/es.json` | Editar | Botón de edición en listados | pendiente |
+| `panel.common.delete` | `src/core/i18n/es.json` | Borrar | Botón de borrado en listados/formularios | pendiente |
+| `panel.common.confirmDelete` | `src/core/i18n/es.json` | Confirmar borrado | Segunda confirmación antes de borrar | pendiente |
+| `panel.common.cancel` | `src/core/i18n/es.json` | Cancelar | Cancelar confirmación de borrado | pendiente |
+| `panel.common.back` | `src/core/i18n/es.json` | Volver al listado | Enlace de regreso desde el formulario del módulo | pendiente |
+| `panel.common.empty` | `src/core/i18n/es.json` | No hay elementos todavía. | Estado vacío en listados del panel | pendiente |
+| `panel.common.status` | `src/core/i18n/es.json` | Estado | Columna de estado publicado/borrador | pendiente |
+| `panel.common.open` | `src/core/i18n/es.json` | Abrir | Enlace de tarjetas del resumen del panel | pendiente |
+| `panel.status.published` | `src/core/i18n/es.json` | Publicado | Etiqueta de estado publicado | pendiente |
+| `panel.status.draft` | `src/core/i18n/es.json` | Borrador | Etiqueta de estado borrador | pendiente |
+| `panel.eventStatus.scheduled` | `src/core/i18n/es.json` | Programado | Estado de concierto programado | pendiente |
+| `panel.eventStatus.cancelled` | `src/core/i18n/es.json` | Cancelado | Estado de concierto cancelado | pendiente |
+| `panel.eventStatus.postponed` | `src/core/i18n/es.json` | Pospuesto | Estado de concierto pospuesto | pendiente |
+| `panel.eventStatus.rescheduled` | `src/core/i18n/es.json` | Reprogramado | Estado de concierto reprogramado | pendiente |
+| `panel.eventStatus.moved_online` | `src/core/i18n/es.json` | En línea | Estado de concierto en línea | pendiente |
+| `panel.role.admin` | `src/core/i18n/es.json` | Administración | Nombre visible del rol admin | pendiente |
+| `panel.role.editor` | `src/core/i18n/es.json` | Edición | Nombre visible del rol editor | pendiente |
+| `panel.error.forbidden` | `src/core/i18n/es.json` | No tienes permiso para realizar esta acción. | Error 403 en peticiones del panel | pendiente |
+| `panel.error.conflict` | `src/core/i18n/es.json` | No se puede completar porque entra en conflicto con otro registro. | Error 409 en operaciones del panel | pendiente |
+| `panel.error.invalid` | `src/core/i18n/es.json` | Revisa los campos marcados antes de guardar. | Error 400 de validación Zod en el panel | pendiente |
+| `panel.overview.title` | `src/core/i18n/es.json` | Resumen del panel | Título de `/admin` con sesión iniciada | pendiente |
+| `panel.overview.intro` | `src/core/i18n/es.json` | Gestiona el contenido, la media y las opciones de publicación de la web. | Introducción de `/admin` | pendiente |
+| `panel.module.itemLabel` | `src/core/i18n/es.json` | Elemento | Columna principal en listados genéricos | pendiente |
+| `panel.module.actions` | `src/core/i18n/es.json` | Acciones del módulo | Agrupación de acciones declaradas en `admin.ts` | pendiente |
+| `panel.module.actionDone` | `src/core/i18n/es.json` | Acción ejecutada. | Confirmación de acción genérica del módulo | pendiente |
+| `panel.module.listHint` | `src/core/i18n/es.json` | Una entrada por línea. | Ayuda de campos de lista (cartel, repertorio) | pendiente |
+| `panel.module.fieldInvalid` | `src/core/i18n/es.json` | Valor no válido. | Mensaje bajo campos devueltos como inválidos | pendiente |
+| `panel.module.newTitle` | `src/core/i18n/es.json` | Nuevo · {module} | Título al crear un registro de módulo | pendiente |
+| `panel.module.editTitle` | `src/core/i18n/es.json` | Editar · {module} | Título al editar un registro de módulo | pendiente |
+| `panel.media.title` | `src/core/i18n/es.json` | Biblioteca de media | Título de `/admin/media` | pendiente |
+| `panel.media.uploadTitle` | `src/core/i18n/es.json` | Subir archivo | Subtítulo del formulario de subida en `/admin/media` | pendiente |
+| `panel.media.fileLabel` | `src/core/i18n/es.json` | Archivo (imagen o PDF) | Campo de selección de archivo en `/admin/media` | pendiente |
+| `panel.media.kindLabel` | `src/core/i18n/es.json` | Tipo | Selector imagen/documento en `/admin/media` | pendiente |
+| `panel.media.kindImage` | `src/core/i18n/es.json` | Imagen | Opción imagen en `/admin/media` | pendiente |
+| `panel.media.kindDocument` | `src/core/i18n/es.json` | Documento PDF | Opción documento en `/admin/media` | pendiente |
+| `panel.media.altEsLabel` | `src/core/i18n/es.json` | Texto alternativo (es) | Campo alt en español al subir o editar imagen | pendiente |
+| `panel.media.altEnLabel` | `src/core/i18n/es.json` | Texto alternativo (en) | Campo alt en inglés opcional al subir imagen | pendiente |
+| `panel.media.creditLabel` | `src/core/i18n/es.json` | Crédito o autoría | Campo crédito en `/admin/media` | pendiente |
+| `panel.media.bwFilterLabel` | `src/core/i18n/es.json` | Filtro B/N CSS | Campo `--bn` opcional para retratos | pendiente |
+| `panel.media.versionLabel` | `src/core/i18n/es.json` | Versión del documento | Campo versión para PDFs en `/admin/media` | pendiente |
+| `panel.media.uploadBtn` | `src/core/i18n/es.json` | Subir archivo | Botón de subida en `/admin/media` | pendiente |
+| `panel.media.uploading` | `src/core/i18n/es.json` | Subiendo... | Estado del botón durante la subida | pendiente |
+| `panel.media.resizedNotice` | `src/core/i18n/es.json` | Imagen reducida automáticamente antes de subirla | Aviso al reducir imagen grande en navegador | pendiente |
+| `panel.media.pdfTooLarge` | `src/core/i18n/es.json` | El PDF supera ~4,5 MB y puede fallar al subirlo desde el navegador. | Aviso R-23 para PDFs que exceden el límite | pendiente |
+| `panel.media.existingTitle` | `src/core/i18n/es.json` | Archivos guardados | Subtítulo del listado de `/admin/media` | pendiente |
+| `panel.media.pathLabel` | `src/core/i18n/es.json` | Ruta en el repositorio | Columna ruta en `/admin/media` | pendiente |
+| `panel.media.noStorage` | `src/core/i18n/es.json` | El almacenamiento del repositorio no está configurado en este entorno. | Error 503 cuando falta `GITHUB_TOKEN`/`GITHUB_BRANCH` | pendiente |
+| `panel.modules.title` | `src/core/i18n/es.json` | Módulos del sitio | Título de `/admin/modulos` | pendiente |
+| `panel.modules.moduleCol` | `src/core/i18n/es.json` | Módulo | Columna módulo en `/admin/modulos` | pendiente |
+| `panel.modules.enabledCol` | `src/core/i18n/es.json` | Activo | Columna activar/desactivar en `/admin/modulos` | pendiente |
+| `panel.modules.orderCol` | `src/core/i18n/es.json` | Orden | Columna orden en `/admin/modulos` | pendiente |
+| `panel.users.title` | `src/core/i18n/es.json` | Cuentas y acceso | Título de `/admin/usuarios` | pendiente |
+| `panel.users.inviteTitle` | `src/core/i18n/es.json` | Invitar a una persona | Subtítulo del formulario de invitación | pendiente |
+| `panel.users.emailLabel` | `src/core/i18n/es.json` | Correo electrónico | Campo/columna correo en `/admin/usuarios` | pendiente |
+| `panel.users.nameLabel` | `src/core/i18n/es.json` | Nombre | Campo/columna nombre en `/admin/usuarios` | pendiente |
+| `panel.users.roleLabel` | `src/core/i18n/es.json` | Rol | Campo/columna rol en `/admin/usuarios` | pendiente |
+| `panel.users.inviteBtn` | `src/core/i18n/es.json` | Crear invitación | Botón para generar enlace de invitación | pendiente |
+| `panel.users.inviteLinkTitle` | `src/core/i18n/es.json` | Enlace de invitación (válido 48 h, un solo uso; entrégalo en mano) | Encabezado del enlace generado | pendiente |
+| `panel.users.resetBtn` | `src/core/i18n/es.json` | Restablecer acceso | Botón para generar enlace de restablecimiento | pendiente |
+| `panel.users.resetLinkTitle` | `src/core/i18n/es.json` | Enlace de restablecimiento (válido 30 min, un solo uso; entrégalo en mano) | Encabezado del enlace de reset generado | pendiente |
+| `panel.users.listTitle` | `src/core/i18n/es.json` | Cuentas activas | Subtítulo de la tabla de usuarios | pendiente |
+| `panel.users.verificationCol` | `src/core/i18n/es.json` | Verificación | Columna `provisional` / `verified` en `/admin/usuarios` | pendiente |
+| `panel.audit.title` | `src/core/i18n/es.json` | Registro de auditoría | Título de `/admin/auditoria` | pendiente |
+| `panel.audit.filterEntity` | `src/core/i18n/es.json` | Filtrar por entidad | Etiqueta de filtro en `/admin/auditoria` | pendiente |
+| `panel.audit.filterBtn` | `src/core/i18n/es.json` | Filtrar | Botón del filtro de `/admin/auditoria` | pendiente |
+| `panel.audit.whenCol` | `src/core/i18n/es.json` | Fecha | Columna fecha en `/admin/auditoria` | pendiente |
+| `panel.audit.actionCol` | `src/core/i18n/es.json` | Acción | Columna acción en `/admin/auditoria` | pendiente |
+| `panel.audit.entityCol` | `src/core/i18n/es.json` | Entidad | Columna entidad en `/admin/auditoria` | pendiente |
+| `panel.audit.userCol` | `src/core/i18n/es.json` | Usuario | Columna usuario en `/admin/auditoria` | pendiente |
+| `panel.account.title` | `src/core/i18n/es.json` | Mi cuenta | Título de `/admin/cuenta` | pendiente |
+| `panel.account.sessionsTitle` | `src/core/i18n/es.json` | Sesiones abiertas | Subtítulo de sesiones activas en `/admin/cuenta` | pendiente |
+| `panel.account.deviceCol` | `src/core/i18n/es.json` | Dispositivo | Columna navegador/SO en `/admin/cuenta` | pendiente |
+| `panel.account.lastSeenCol` | `src/core/i18n/es.json` | Última actividad | Columna última actividad en `/admin/cuenta` | pendiente |
+| `panel.account.currentLabel` | `src/core/i18n/es.json` | Sesión actual | Etiqueta junto a la sesión en curso | pendiente |
+| `panel.account.revokeBtn` | `src/core/i18n/es.json` | Cerrar sesión | Botón para revocar una sesión concreta | pendiente |
+| `panel.account.deleteTitle` | `src/core/i18n/es.json` | Borrar mi cuenta | Subtítulo de baja en `/admin/cuenta` | pendiente |
+| `panel.account.deleteWarning` | `src/core/i18n/es.json` | Al confirmar con tu contraseña se cerrarán todas tus sesiones y se dará de baja tu cuenta. | Aviso antes de borrar la cuenta | pendiente |
+| `panel.account.passwordLabel` | `src/core/i18n/es.json` | Contraseña actual | Campo de confirmación en `/admin/cuenta` | pendiente |
+| `panel.account.deleteBtn` | `src/core/i18n/es.json` | Borrar mi cuenta | Botón para confirmar el borrado de cuenta | pendiente |
+| `panel.field.slug` | `src/core/i18n/es.json` | Slug | Etiqueta del campo `slug` en formularios del panel | pendiente |
+| `panel.field.name` | `src/core/i18n/es.json` | Nombre | Etiqueta del campo `name` en formularios del panel | pendiente |
+| `panel.field.title` | `src/core/i18n/es.json` | Título | Etiqueta del campo `title` en formularios del panel | pendiente |
+| `panel.field.subtitle` | `src/core/i18n/es.json` | Subtítulo | Etiqueta del campo `subtitle` en formularios del panel | pendiente |
+| `panel.field.role` | `src/core/i18n/es.json` | Rol o instrumento | Etiqueta del campo `role` en formularios del panel | pendiente |
+| `panel.field.bio` | `src/core/i18n/es.json` | Biografía | Etiqueta del campo `bio` en formularios del panel | pendiente |
+| `panel.field.photo_id` | `src/core/i18n/es.json` | ID de foto | Etiqueta del campo `photo_id` en formularios del panel | pendiente |
+| `panel.field.sort_order` | `src/core/i18n/es.json` | Orden | Etiqueta del campo `sort_order` en formularios del panel | pendiente |
+| `panel.field.status` | `src/core/i18n/es.json` | Estado de publicación | Etiqueta del campo `status` en formularios del panel | pendiente |
+| `panel.field.date` | `src/core/i18n/es.json` | Fecha (AAAA-MM-DD) | Etiqueta del campo `date` en formularios del panel | pendiente |
+| `panel.field.starts_at` | `src/core/i18n/es.json` | Hora de inicio | Etiqueta del campo `starts_at` en formularios del panel | pendiente |
+| `panel.field.doors_at` | `src/core/i18n/es.json` | Apertura de puertas | Etiqueta del campo `doors_at` en formularios del panel | pendiente |
+| `panel.field.ends_at` | `src/core/i18n/es.json` | Hora de fin | Etiqueta del campo `ends_at` en formularios del panel | pendiente |
+| `panel.field.venue_id` | `src/core/i18n/es.json` | ID de sala | Etiqueta del campo `venue_id` en formularios del panel | pendiente |
+| `panel.field.description` | `src/core/i18n/es.json` | Descripción | Etiqueta del campo `description` en formularios del panel | pendiente |
+| `panel.field.organizer` | `src/core/i18n/es.json` | Organizador | Etiqueta del campo `organizer` en formularios del panel | pendiente |
+| `panel.field.event_status` | `src/core/i18n/es.json` | Estado del evento | Etiqueta del campo `event_status` en formularios del panel | pendiente |
+| `panel.field.poster_id` | `src/core/i18n/es.json` | ID de cartel | Etiqueta del campo `poster_id` en formularios del panel | pendiente |
+| `panel.field.tickets_url` | `src/core/i18n/es.json` | URL de entradas | Etiqueta del campo `tickets_url` en formularios del panel | pendiente |
+| `panel.field.price_online_cents` | `src/core/i18n/es.json` | Precio anticipada (céntimos) | Etiqueta del campo `price_online_cents` en formularios del panel | pendiente |
+| `panel.field.price_door_cents` | `src/core/i18n/es.json` | Precio taquilla (céntimos) | Etiqueta del campo `price_door_cents` en formularios del panel | pendiente |
+| `panel.field.lineup` | `src/core/i18n/es.json` | Bandas del cartel | Etiqueta del campo `lineup` en formularios del panel | pendiente |
+| `panel.field.setlist` | `src/core/i18n/es.json` | Repertorio | Etiqueta del campo `setlist` en formularios del panel | pendiente |
+| `panel.field.report_title` | `src/core/i18n/es.json` | Título de crónica | Etiqueta del campo `report_title` en formularios del panel | pendiente |
+| `panel.field.report` | `src/core/i18n/es.json` | Crónica | Etiqueta del campo `report` en formularios del panel | pendiente |
+| `panel.field.report_image_id` | `src/core/i18n/es.json` | ID de foto de crónica | Etiqueta del campo `report_image_id` en formularios del panel | pendiente |
+| `panel.field.gallery_id` | `src/core/i18n/es.json` | ID de galería | Etiqueta del campo `gallery_id` en formularios del panel | pendiente |
+| `panel.field.outlet` | `src/core/i18n/es.json` | Medio | Etiqueta del campo `outlet` en formularios del panel | pendiente |
+| `panel.field.author` | `src/core/i18n/es.json` | Autoría | Etiqueta del campo `author` en formularios del panel | pendiente |
+| `panel.field.published_on` | `src/core/i18n/es.json` | Fecha de publicación (AAAA-MM-DD) | Etiqueta del campo `published_on` en formularios del panel | pendiente |
+| `panel.field.url` | `src/core/i18n/es.json` | Enlace al artículo | Etiqueta del campo `url` en formularios del panel | pendiente |
+| `panel.field.quote` | `src/core/i18n/es.json` | Cita destacada | Etiqueta del campo `quote` en formularios del panel | pendiente |
+| `panel.field.concert_id` | `src/core/i18n/es.json` | ID de concierto | Etiqueta del campo `concert_id` en formularios del panel | pendiente |
 
 ## WP8 · Formularios, newsletter y correos
 

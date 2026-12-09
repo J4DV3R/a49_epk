@@ -1,0 +1,114 @@
+---
+import AdminShell from '../../../admin/AdminShell.astro';
+import { moduleFields } from '../../../admin/formSchema';
+import ModuleList from '../../../admin/ModuleList';
+import { isAdminOnlyModule, filterModuleActions } from '../../../admin/navigation';
+import SchemaForm from '../../../admin/SchemaForm';
+import { commonPanelTexts, fieldLabelsMap, optionLabelsMap } from '../../../admin/texts';
+import { protectRepository } from '@core/auth/rbac';
+import { t } from '@core/i18n';
+import { DEFAULT_LOCALE } from '@core/i18n/locales';
+import { registry } from '@modules/index';
+
+export const prerender = false;
+
+const principal = Astro.locals.principal;
+if (!principal) return Astro.redirect('/admin/login');
+if (principal.state === 'pending_2fa') return Astro.redirect('/admin/2fa');
+
+const moduleKey = Astro.params.module ?? '';
+const idParam = Astro.params.id;
+const mod = registry.get(moduleKey);
+if (!mod || moduleKey === 'contact') {
+  return new Response('Not Found', {
+    status: 404,
+    headers: { 'Cache-Control': 'no-store' },
+  });
+}
+
+if (isAdminOnlyModule(moduleKey) && principal.role !== 'admin') {
+  return new Response('Forbidden', {
+    status: 403,
+    headers: { 'Cache-Control': 'no-store' },
+  });
+}
+
+const locale = DEFAULT_LOCALE;
+const moduleLabel = mod.admin?.label[locale] ?? mod.admin?.label.es ?? mod.key;
+const resource = isAdminOnlyModule(moduleKey) ? moduleKey : 'content';
+const repo = protectRepository(mod.repository, principal, resource);
+const common = commonPanelTexts(locale);
+
+let initialItems: Record<string, unknown>[] = [];
+let initialRecord: Record<string, unknown> | null = null;
+
+if (!idParam) {
+  try {
+    initialItems = (await repo.list()) as Record<string, unknown>[];
+  } catch {
+    initialItems = [];
+  }
+} else if (idParam !== 'nuevo') {
+  const found = await repo.get(idParam);
+  if (!found) {
+    return new Response('Not Found', {
+      status: 404,
+      headers: { 'Cache-Control': 'no-store' },
+    });
+  }
+  initialRecord = found as Record<string, unknown>;
+}
+
+const fields = idParam ? moduleFields(mod.schema, mod.admin?.omit) : [];
+const allFieldNames = fields.flatMap((f) => [f.name, ...(f.fields?.map((c) => c.name) ?? [])]);
+const fieldLabels = fieldLabelsMap(moduleKey, allFieldNames, locale);
+const optionLabels = optionLabelsMap(locale);
+const actions = filterModuleActions(mod.admin?.actions, principal.role).map((a) => ({
+  key: a.key,
+  label: a.label[locale] ?? a.label.es,
+  endpoint: a.endpoint,
+  method: a.method ?? 'POST',
+  ...(a.download !== undefined ? { download: a.download } : {}),
+}));
+
+const pageTitle = !idParam
+  ? moduleLabel
+  : idParam === 'nuevo'
+    ? t('panel.module.newTitle', locale, { module: moduleLabel })
+    : t('panel.module.editTitle', locale, { module: moduleLabel });
+const pagePath = idParam ? `/admin/${moduleKey}/${idParam}` : `/admin/${moduleKey}`;
+---
+
+<AdminShell title={pageTitle} path={pagePath} principal={principal}>
+  {!idParam ? (
+    <ModuleList
+      client:load
+      moduleKey={moduleKey}
+      initialItems={initialItems}
+      actions={actions}
+      csrfToken={principal.csrfToken ?? ''}
+      common={common}
+      texts={{
+        itemLabel: t('panel.module.itemLabel', locale),
+        actionsHeading: t('panel.module.actions', locale),
+        actionDone: t('panel.module.actionDone', locale),
+      }}
+    />
+  ) : (
+    <SchemaForm
+      client:load
+      moduleKey={moduleKey}
+      fields={fields}
+      labels={fieldLabels}
+      options={optionLabels}
+      initialRecord={initialRecord}
+      recordId={idParam === 'nuevo' ? null : idParam}
+      csrfToken={principal.csrfToken ?? ''}
+      common={common}
+      texts={{
+        listHint: t('panel.module.listHint', locale),
+        fieldInvalid: t('panel.module.fieldInvalid', locale),
+      }}
+    />
+  )}
+</AdminShell>

@@ -1,13 +1,9 @@
 ---
-import '@core/auth/admin.css';
-import { site } from '@core/config/site';
+import { buildAdminNav } from '../../admin/navigation';
+import { moduleNavInputs } from '../../admin/texts';
+import AdminShell from '../../admin/AdminShell.astro';
 import { t } from '@core/i18n';
 import { DEFAULT_LOCALE } from '@core/i18n/locales';
-import Actions from '@ui/Actions.astro';
-import Button from '@ui/Button.astro';
-import Eyebrow from '@ui/Eyebrow.astro';
-import Section from '@ui/Section.astro';
-import BaseLayout from '../../layouts/BaseLayout.astro';
 
 export const prerender = false;
 
@@ -16,61 +12,29 @@ if (!principal) return Astro.redirect('/admin/login');
 if (principal.state === 'pending_2fa') return Astro.redirect('/admin/2fa');
 
 const locale = DEFAULT_LOCALE;
-const title = t('auth.admin.title', locale);
+const title = t('panel.overview.title', locale);
+const cards = buildAdminNav(principal.role, moduleNavInputs(locale), {
+  overview: t('panel.nav.overview', locale),
+  media: t('panel.nav.media', locale),
+  account: t('panel.nav.account', locale),
+  modules: t('panel.nav.modules', locale),
+  users: t('panel.nav.users', locale),
+  audit: t('panel.nav.audit', locale),
+}).filter((item) => item.href !== '/admin');
 ---
 
-<BaseLayout
-  seo={{
-    title: `${title} · ${site.name}`,
-    description: title,
-    locale,
-    path: '/admin',
-    noindex: true,
-  }}
-  footer={false}
->
-  <Section class="admin-auth">
-    <Eyebrow>{site.name}</Eyebrow>
-    <h1>{title}</h1>
-    <p class="admin-lead">
-      {t('auth.admin.signedIn', locale, {
-        name: principal.name,
-        email: principal.email,
-        role: principal.role,
-      })}
-    </p>
-    <p class="admin-error" id="admin-error" hidden role="alert"></p>
-    <Actions>
-      <Button
-        id="admin-logout"
-        type="button"
-        data-csrf={principal.csrfToken}
-        data-err-generic={t('auth.error.generic', locale)}
-      >
-        {t('auth.admin.logout', locale)}
-      </Button>
-    </Actions>
-  </Section>
-
-  <script>
-    import {
-      postJson,
-      readErrorMessages,
-      resolveErrorMessage,
-      showError,
-    } from '@core/auth/adminClient';
-
-    const button = document.getElementById('admin-logout') as HTMLButtonElement | null;
-    const errorBox = document.getElementById('admin-error');
-    if (button) {
-      button.addEventListener('click', async () => {
-        const res = await postJson('/api/auth/logout', {}, button.dataset.csrf);
-        if (res.ok) {
-          window.location.href = '/admin/login';
-          return;
-        }
-        showError(errorBox, resolveErrorMessage(res.code, readErrorMessages(button)));
-      });
-    }
-  </script>
-</BaseLayout>
+<AdminShell title={title} path="/admin" principal={principal}>
+  <p class="panel-muted">{t('panel.overview.intro', locale)}</p>
+  <div class="panel-grid">
+    {cards.map((item) => (
+      <div class="panel-card">
+        <h2>{item.label}</h2>
+        <div>
+          <a href={item.href} class="panel-btn panel-btn-ghost">
+            {t('panel.common.open', locale)}
+          </a>
+        </div>
+      </div>
+    ))}
+  </div>
+</AdminShell>
