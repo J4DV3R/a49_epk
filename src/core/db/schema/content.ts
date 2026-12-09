@@ -257,6 +257,8 @@ export const press = pgTable('press', {
   quote: localized('quote'),
   /** Concierto del que habla (la crónica enlaza a la reseña). */
   concert_id: text('concert_id').references(() => concerts.id, { onDelete: 'set null' }),
+  /** Foto que acompaña a la mención en `/prensa` (una de la banda que aparezca en el artículo). */
+  photo_id: text('photo_id').references(() => media.id, { onDelete: 'set null' }),
   sort_order: sortOrder(),
   status: status(),
   ...timestamps,

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { escapeIcsText, foldIcsLine, renderConcertsIcs } from './ics';
+import {
+  escapeIcsText,
+  foldIcsLine,
+  googleCalendarEventUrl,
+  googleCalendarFeedUrl,
+  renderConcertsIcs,
+  webcalFeedUrl,
+} from './ics';
 import { concertSchema, venueSchema } from './schema';
 
 const venue = venueSchema.parse({
@@ -99,5 +106,37 @@ describe('renderConcertsIcs()', () => {
     expect(ics).toContain('DTEND;TZID=Europe/Madrid:20270615T234500\r\n');
     expect(ics).toContain('URL:https://entradium.com/events/ejemplo\r\n');
     expect(ics).toContain('STATUS:CANCELLED\r\n');
+  });
+});
+
+describe('Google Calendar y webcal', () => {
+  it('el evento de Google lleva las mismas horas que el .ics, con zona, lugar y la ficha', () => {
+    const href = googleCalendarEventUrl(baseConcert, venue, 'es');
+    const url = new URL(href ?? '');
+    expect(url.origin + url.pathname).toBe('https://calendar.google.com/calendar/render');
+    expect(url.searchParams.get('action')).toBe('TEMPLATE');
+    expect(url.searchParams.get('text')).toBe('A-49 y Mar de Plata en Fun Club');
+    expect(url.searchParams.get('dates')).toBe('20261204T203000/20261204T223000');
+    expect(url.searchParams.get('ctz')).toBe('Europe/Madrid');
+    expect(url.searchParams.get('location')).toBe('Fun Club, Alameda de Hércules, 86, Sevilla');
+    expect(url.searchParams.get('details')).toBe(
+      'Concierto de Mar de Plata y A-49 en Fun Club, Sevilla.\n\n' +
+        'https://a49epk.vercel.app/conciertos/fun-club-2026-12-04/',
+    );
+  });
+
+  it('sin hora es de día completo y sin zona; sin nombre en el idioma no hay enlace', () => {
+    const allDay = concertSchema.parse({ ...baseConcert, doors_at: null });
+    const url = new URL(googleCalendarEventUrl(allDay, venue, 'es') ?? '');
+    expect(url.searchParams.get('dates')).toBe('20261204/20261205');
+    expect(url.searchParams.has('ctz')).toBe(false);
+    expect(googleCalendarEventUrl(baseConcert, venue, 'en')).toBeUndefined();
+  });
+
+  it('el feed se ofrece con webcal:// y como suscripción de Google', () => {
+    expect(webcalFeedUrl('/conciertos.ics')).toBe('webcal://a49epk.vercel.app/conciertos.ics');
+    expect(googleCalendarFeedUrl('/conciertos.ics')).toBe(
+      'https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fa49epk.vercel.app%2Fconciertos.ics',
+    );
   });
 });

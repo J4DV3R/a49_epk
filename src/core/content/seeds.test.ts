@@ -260,7 +260,10 @@ describe('semillas', () => {
         [c.id, c.poster_id, media],
         [c.id, c.report_image_id, media],
       ]),
-      ...(await listPress()).map((p): Ref => [p.id, p.concert_id, concertIds]),
+      ...(await listPress()).flatMap((p): Ref[] => [
+        [p.id, p.concert_id, concertIds],
+        [p.id, p.photo_id, media],
+      ]),
       ...(await listSections()).map((s): Ref => [s.id, s.image_id, media]),
     ];
     for (const [owner, ref, target] of refs) {

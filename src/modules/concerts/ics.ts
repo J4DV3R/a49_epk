@@ -101,6 +101,86 @@ export interface IcsOptions {
   site?: SiteConfig;
 }
 
+/**
+ * Inicio y fin del evento en el calendario: a la hora de inicio o, si no la hay, a la de puertas,
+ * con `ends_at` o la duración por defecto; sin ninguna hora, el día completo (`YYYYMMDD`, fin
+ * exclusivo). Lo comparten el `.ics` y el enlace de Google Calendar.
+ */
+type EventTimes =
+  { allDay: false; start: string; end: string } | { allDay: true; start: string; end: string };
+
+function eventTimes(concert: Concert): EventTimes {
+  const startsAt = concert.starts_at ?? concert.doors_at;
+  if (!startsAt) {
+    return {
+      allDay: true,
+      start: concert.date.replace(/-/g, ''),
+      end: addDays(concert.date, 1).replace(/-/g, ''),
+    };
+  }
+  const start = toInstant(startsAt);
+  const end = concert.ends_at
+    ? toInstant(concert.ends_at)
+    : new Date(start.getTime() + DEFAULT_DURATION_MS);
+  return {
+    allDay: false,
+    start: formatZonedLocal(start, TIME_ZONE),
+    end: formatZonedLocal(end, TIME_ZONE),
+  };
+}
+
+function concertLocation(venue: Venue): string {
+  return [venue.name, venue.address, venue.city].filter(Boolean).join(', ');
+}
+
+/** Ficha del concierto en el idioma, en absoluto; la web si la ficha no existe en él. */
+function concertPageUrl(concert: Concert, locale: Locale, site: SiteConfig): string {
+  const page = routePath(CONCERT_ROUTE, locale, { slug: concert.slug });
+  return page ? new URL(page, site.url).href : site.url;
+}
+
+/**
+ * Enlace "añadir a Google Calendar" de un concierto (plantilla de evento de Google, sin cuenta
+ * ni datos nuestros de por medio): mismo título, horas, lugar y descripción que el `.ics`, más
+ * la ficha. `undefined` si el concierto no tiene nombre en el idioma.
+ */
+export function googleCalendarEventUrl(
+  concert: Concert,
+  venue: Venue,
+  locale: Locale,
+  { site = defaultSite }: Pick<IcsOptions, 'site'> = {},
+): string | undefined {
+  const summary = inLocale(concert.name, locale);
+  if (summary === undefined) return undefined;
+  const description = concert.description ? inLocale(concert.description, locale) : undefined;
+  const times = eventTimes(concert);
+  const url = new URL('https://calendar.google.com/calendar/render');
+  url.searchParams.set('action', 'TEMPLATE');
+  url.searchParams.set('text', summary);
+  url.searchParams.set('dates', `${times.start}/${times.end}`);
+  if (!times.allDay) url.searchParams.set('ctz', TIME_ZONE);
+  url.searchParams.set('location', concertLocation(venue));
+  url.searchParams.set(
+    'details',
+    [description, concertPageUrl(concert, locale, site)].filter(Boolean).join('\n\n'),
+  );
+  const href = url.href;
+  assertPublishable(href, 'El enlace de Google Calendar');
+  return href;
+}
+
+/** Feed de conciertos con el esquema `webcal://`: las aplicaciones de calendario se suscriben. */
+export function webcalFeedUrl(feedPath: string, site: SiteConfig = defaultSite): string {
+  return new URL(feedPath, site.url).href.replace(/^https?:/, 'webcal:');
+}
+
+/** Suscripción al feed de conciertos en Google Calendar. */
+export function googleCalendarFeedUrl(feedPath: string, site: SiteConfig = defaultSite): string {
+  const url = new URL('https://calendar.google.com/calendar/render');
+  url.searchParams.set('cid', webcalFeedUrl(feedPath, site));
+  return url.href;
+}
+
 export function concertToVEventLines(
   concert: Concert,
   venue: Venue,
@@ -112,25 +192,20 @@ export function concertToVEventLines(
 
   const host = new URL(site.url).hostname;
   const description = concert.description ? inLocale(concert.description, locale) : undefined;
-  const location = [venue.name, venue.address, venue.city].filter(Boolean).join(', ');
+  const location = concertLocation(venue);
   const upcoming = isUpcoming(concertStatus(concert.starts_at ?? concert.date, now, TIME_ZONE));
-  const page = routePath(CONCERT_ROUTE, locale, { slug: concert.slug });
-  const pageUrl = page ? new URL(page, site.url).href : site.url;
-  const eventUrl = upcoming && concert.tickets_url ? concert.tickets_url : pageUrl;
+  const eventUrl =
+    upcoming && concert.tickets_url ? concert.tickets_url : concertPageUrl(concert, locale, site);
 
   const lines = ['BEGIN:VEVENT', `UID:${concert.id}@${host}`, `DTSTAMP:${formatUtcStamp(now)}`];
 
-  const startsAt = concert.starts_at ?? concert.doors_at;
-  if (startsAt) {
-    const start = toInstant(startsAt);
-    const end = concert.ends_at
-      ? toInstant(concert.ends_at)
-      : new Date(start.getTime() + DEFAULT_DURATION_MS);
-    lines.push(`DTSTART;TZID=${TIME_ZONE}:${formatZonedLocal(start, TIME_ZONE)}`);
-    lines.push(`DTEND;TZID=${TIME_ZONE}:${formatZonedLocal(end, TIME_ZONE)}`);
+  const times = eventTimes(concert);
+  if (times.allDay) {
+    lines.push(`DTSTART;VALUE=DATE:${times.start}`);
+    lines.push(`DTEND;VALUE=DATE:${times.end}`);
   } else {
-    lines.push(`DTSTART;VALUE=DATE:${concert.date.replace(/-/g, '')}`);
-    lines.push(`DTEND;VALUE=DATE:${addDays(concert.date, 1).replace(/-/g, '')}`);
+    lines.push(`DTSTART;TZID=${TIME_ZONE}:${times.start}`);
+    lines.push(`DTEND;TZID=${TIME_ZONE}:${times.end}`);
   }
 
   lines.push(`SUMMARY:${escapeIcsText(summary)}`);

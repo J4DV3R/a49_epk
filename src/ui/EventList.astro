@@ -3,9 +3,11 @@
  * Bloque de conciertos con su rótulo (main:index.html, "Conciertos"):
  * - `upcoming`: fila por concierto con cartel, fecha, sala y ciudad, y "Entradas" si hay enlace;
  * - `past`: cuadrícula de carteles grandes con fecha, sala y ciudad debajo, sin entradas.
- * El cartel abre en grande en el visor (`<Lightbox>`, del layout) y la sala lleva a la ficha del
- * concierto cuando existe (`href`, WP13). Los datos llegan ya
- * clasificados y con la fecha formateada; un bloque sin conciertos no se pinta.
+ * Cuando el concierto tiene ficha (`href`, WP13), el cartel y la sala llevan a ella; el cartel en
+ * grande solo se abre en la ficha. El enlace del cartel queda fuera del teclado y del lector de
+ * pantalla para no repetir el de la sala. Sin ficha, el cartel abre en grande en el visor
+ * (`<Lightbox>`, del layout). Los datos llegan ya clasificados y con la fecha formateada; un
+ * bloque sin conciertos no se pinta.
  */
 import type { Locale } from '@core/i18n/locales';
 import { cx } from './attrs';
@@ -51,7 +53,16 @@ const past = variant === 'past';
     <ul class="gigs">
       {items.map(({ date, venue, city, href, poster, tickets }) => (
         <li class={cx('gig', 'reveal', past && 'past')}>
-          {poster && (
+          {poster && href && (
+            <a class="poster" href={href} tabindex="-1" aria-hidden="true">
+              <Picture
+                image={poster.image}
+                alt={poster.alt}
+                sizes={past ? '(max-width: 640px) 48vw, 240px' : '92px'}
+              />
+            </a>
+          )}
+          {poster && !href && (
             <a
               class="poster"
               href={poster.href}

@@ -23,6 +23,7 @@ const pressFields = {
   url: httpsUrlSchema,
   quote: localizedText.nullable().optional(),
   concert_id: slugId.nullable().optional(),
+  photo_id: slugId.nullable().optional(),
   sort_order: sortOrderSchema,
   status: publicationStatusSchema,
 };
@@ -42,6 +43,7 @@ export const pressUpdateSchema = pressBase.update
     url: httpsUrlSchema.optional(),
     quote: pressFields.quote,
     concert_id: pressFields.concert_id,
+    photo_id: pressFields.photo_id,
     sort_order: sortOrderSchema.optional(),
     status: publicationStatusSchema.optional(),
   })

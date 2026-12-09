@@ -298,8 +298,15 @@ Formato de cada sección:
 
 | Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
 |---|---|---|---|---|
-| `ui.nav.press` | `src/ui/i18n.json` | Prensa | Entrada del menú y del pie, título de la página `/prensa` y botón de la crónica de Malandar hacia `/prensa` | aprobado USR 2026-12-09 |
+| `ui.nav.press` | `src/ui/i18n.json` | Prensa | Entrada del menú y del pie, título de la página `/prensa` y botón de la crónica "El primer paso" (al final de `/banda` desde 2026-12-09) hacia `/prensa` | aprobado USR 2026-12-09 |
 | `concerts.detail.doors` | `src/modules/concerts/i18n.json` | Apertura de puertas: {time} | Hora de puertas en la ficha de concierto (`{time}` = `19:30`) | aprobado USR 2026-12-09 |
 | `concerts.detail.lineup` | `src/modules/concerts/i18n.json` | En el cartel | Rótulo de la lista de bandas en la ficha de concierto | aprobado USR 2026-12-09 |
-| `concerts.ics.event` | `src/modules/concerts/i18n.json` | Añadir al calendario | Botón de la ficha que descarga el `.ics` del concierto | aprobado USR 2026-12-09 |
-| `concerts.ics.feed` | `src/modules/concerts/i18n.json` | Suscribirse al calendario de conciertos | Botón de `/conciertos` y de la ficha hacia el feed `/conciertos.ics` | aprobado USR 2026-12-09 |
+| `concerts.ics.event` | `src/modules/concerts/i18n.json` | Añadir al calendario | Rótulo del grupo de la ficha para añadir el concierto (Google Calendar u otra aplicación); hasta 2026-12-09 era el botón del `.ics` | aprobado USR 2026-12-09 |
+| `concerts.ics.feed` | `src/modules/concerts/i18n.json` | Suscribirse al calendario de conciertos | Rótulo del grupo de `/conciertos` y de la ficha para suscribirse al feed (Google Calendar u otra aplicación); hasta 2026-12-09 era el botón del feed | aprobado USR 2026-12-09 |
+
+## Ajustes tras los flujos del usuario (2026-12-09)
+
+| Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
+|---|---|---|---|---|
+| `concerts.calendar.google` | `src/modules/concerts/i18n.json` | Google Calendar | Botón para añadir el concierto o suscribirse al feed en Google Calendar (ficha y `/conciertos`) | pendiente |
+| `concerts.calendar.other` | `src/modules/concerts/i18n.json` | Apple, Outlook y otros | Botón con el `.ics` del concierto o la suscripción `webcal://` al feed, para el resto de aplicaciones de calendario | pendiente |

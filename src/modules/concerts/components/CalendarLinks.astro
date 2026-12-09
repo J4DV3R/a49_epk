@@ -1,0 +1,77 @@
+---
+/**
+ * Calendarios de conciertos, en dos grupos con su rótulo:
+ * - "Añadir al calendario" (solo en la ficha): el concierto en Google Calendar o en un `.ics`
+ *   para Apple, Outlook y el resto;
+ * - "Suscribirse al calendario de conciertos": el feed en Google Calendar o con `webcal://`,
+ *   que abre la suscripción en la aplicación de calendario del sistema.
+ * Los botones de cada grupo llevan su rótulo como nombre del grupo (`role="group"`).
+ */
+import { t } from '@core/i18n';
+import type { Locale } from '@core/i18n/locales';
+import Actions from '@ui/Actions.astro';
+import Button from '@ui/Button.astro';
+import { cx, revealDelay } from '@ui/attrs';
+import type { Reveal } from '@ui/types';
+import { googleCalendarFeedUrl, webcalFeedUrl } from '../ics';
+import { CONCERTS_FEED_PATH } from '../routes';
+
+interface Props {
+  locale: Locale;
+  /** Solo en la ficha: el concierto en Google Calendar y su `.ics`. */
+  event?: { google?: string | undefined; ics: string } | undefined;
+  reveal?: Reveal;
+}
+
+const { locale, event, reveal = false } = Astro.props;
+const groups = [
+  ...(event
+    ? [
+        {
+          id: 'calendar-event',
+          label: t('concerts.ics.event', locale),
+          google: event.google,
+          other: event.ics,
+        },
+      ]
+    : []),
+  {
+    id: 'calendar-feed',
+    label: t('concerts.ics.feed', locale),
+    google: googleCalendarFeedUrl(CONCERTS_FEED_PATH),
+    other: webcalFeedUrl(CONCERTS_FEED_PATH),
+  },
+];
+---
+
+<div class={cx('calendars', reveal !== false && 'reveal')} style={revealDelay(reveal)}>
+  {groups.map(({ id, label, google, other }) => (
+    <div class="calendar-group" role="group" aria-labelledby={id}>
+      <p class="eyebrow" id={id}>
+        {label}
+      </p>
+      <Actions>
+        {google && (
+          <Button href={google} variant="ghost" external>
+            {t('concerts.calendar.google', locale)}
+          </Button>
+        )}
+        <Button href={other} variant="ghost">
+          {t('concerts.calendar.other', locale)}
+        </Button>
+      </Actions>
+    </div>
+  ))}
+</div>
+
+<style>
+  .calendars {
+    display: grid;
+    gap: 28px;
+    margin-top: 36px;
+  }
+
+  .calendar-group :global(.actions) {
+    margin-top: 12px;
+  }
+</style>
