@@ -22,6 +22,12 @@ Formato de cada sección:
 
 | Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
 |---|---|---|---|---|
+| `ui.skip` | `src/ui/i18n.json` | Saltar al contenido | Enlace de salto al contenido principal, visible solo al recibir el foco con el teclado (`SkipLink`) | pendiente |
+| `ui.menu.label` | `src/ui/i18n.json` | Menú | Nombre accesible del botón que abre el menú a pantalla completa (`Menu`) | pendiente |
+| `ui.copy.action` | `src/ui/i18n.json` | Copiar | Botón de copiar al portapapeles (bio del EPK, `CopyButton`) | pendiente |
+| `ui.copy.done` | `src/ui/i18n.json` | Copiado | Confirmación tras copiar, anunciada a los lectores de pantalla (`CopyButton`) | pendiente |
+| `ui.form.locale.es` | `src/ui/i18n.json` | Español | Etiqueta del campo en español dentro de un campo en dos idiomas (`Field`, panel y formularios) | pendiente |
+| `ui.form.locale.en` | `src/ui/i18n.json` | Inglés | Etiqueta del campo en inglés dentro de un campo en dos idiomas (`Field`, panel y formularios) | pendiente |
 
 ## WP4 · Cuentas y seguridad
 
