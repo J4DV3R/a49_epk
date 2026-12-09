@@ -456,6 +456,7 @@ Convenciones (las fija WP0):
   - capturas.
 - VC: informe completo y todos los textos nuevos aprobados (el test de aprobación con `RELEASE=1` pasa).
 - JP: revisión final. Usuario: aprobación. En producción se activan `BACKEND_ENABLED` y las variables del backend.
+- **Estado (2026-12-09)**: hecho. `develop` integrado en `main` (d8e01a7) con aprobación del usuario y comprobado en producción: páginas, `.ics`, sitemap, OG, rider, AVIF, 404, `/api` y `/admin` en 404, cron con 401 sin clave (`CRON_SECRET` configurado), CSP y HSTS, sin correo en el HTML y sin errores en consola. Antes del paso: título "Electronic Press Kit" en `/epk` y foto de `/contacto/` en AVIF y con prioridad (el LCP móvil llegaba a 3,6 s en la CI).
 - **Ajuste (USR 2026-12-09)**: el backend sigue apagado en producción (sin titular legal; ver WP11). Para que los conciertos pasen solos a "anteriores", el cron diario de `vercel.json` (`/api/cron/daily`) responde aunque el backend esté apagado y entonces solo relanza la publicación con el deploy hook, sin base de datos (`ALWAYS_ON_PATHS` en `src/core/http/backendGate.ts`). En Vercel (Production) hacen falta:
   - `CRON_SECRET`: valor aleatorio; Vercel lo envía como `Authorization: Bearer …` al llamar al cron.
   - `VERCEL_DEPLOY_HOOK_URL`: deploy hook de la rama `main` (Settings → Git → Deploy Hooks).
