@@ -1,0 +1,44 @@
+---
+import AdminShell from '../../admin/AdminShell.astro';
+import { commonPanelTexts } from '../../admin/texts';
+import UsersManager from '../../admin/UsersManager';
+import { t } from '@core/i18n';
+import { DEFAULT_LOCALE } from '@core/i18n/locales';
+
+export const prerender = false;
+
+const principal = Astro.locals.principal;
+if (!principal) return Astro.redirect('/admin/login');
+if (principal.state === 'pending_2fa') return Astro.redirect('/admin/2fa');
+if (principal.role !== 'admin') {
+  return new Response('Forbidden', { status: 403, headers: { 'Cache-Control': 'no-store' } });
+}
+
+const locale = DEFAULT_LOCALE;
+const title = t('panel.users.title', locale);
+---
+
+<AdminShell title={title} path="/admin/usuarios" principal={principal}>
+  <UsersManager
+    client:load
+    currentUserId={principal.userId}
+    csrfToken={principal.csrfToken ?? ''}
+    common={commonPanelTexts(locale)}
+    roles={{
+      admin: t('panel.role.admin', locale),
+      editor: t('panel.role.editor', locale),
+    }}
+    texts={{
+      inviteTitle: t('panel.users.inviteTitle', locale),
+      emailLabel: t('panel.users.emailLabel', locale),
+      nameLabel: t('panel.users.nameLabel', locale),
+      roleLabel: t('panel.users.roleLabel', locale),
+      inviteBtn: t('panel.users.inviteBtn', locale),
+      inviteLinkTitle: t('panel.users.inviteLinkTitle', locale),
+      resetBtn: t('panel.users.resetBtn', locale),
+      resetLinkTitle: t('panel.users.resetLinkTitle', locale),
+      listTitle: t('panel.users.listTitle', locale),
+      verificationLabel: t('panel.users.verificationCol', locale),
+    }}
+  />
+</AdminShell>

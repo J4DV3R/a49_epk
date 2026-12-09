@@ -1,0 +1,35 @@
+---
+import AccountManager from '../../admin/AccountManager';
+import AdminShell from '../../admin/AdminShell.astro';
+import { commonPanelTexts } from '../../admin/texts';
+import { t } from '@core/i18n';
+import { DEFAULT_LOCALE } from '@core/i18n/locales';
+
+export const prerender = false;
+
+const principal = Astro.locals.principal;
+if (!principal) return Astro.redirect('/admin/login');
+if (principal.state === 'pending_2fa') return Astro.redirect('/admin/2fa');
+
+const locale = DEFAULT_LOCALE;
+const title = t('panel.account.title', locale);
+---
+
+<AdminShell title={title} path="/admin/cuenta" principal={principal}>
+  <AccountManager
+    client:load
+    csrfToken={principal.csrfToken ?? ''}
+    common={commonPanelTexts(locale)}
+    texts={{
+      sessionsTitle: t('panel.account.sessionsTitle', locale),
+      deviceCol: t('panel.account.deviceCol', locale),
+      lastSeenCol: t('panel.account.lastSeenCol', locale),
+      currentLabel: t('panel.account.currentLabel', locale),
+      revokeBtn: t('panel.account.revokeBtn', locale),
+      deleteTitle: t('panel.account.deleteTitle', locale),
+      deleteWarning: t('panel.account.deleteWarning', locale),
+      passwordLabel: t('panel.account.passwordLabel', locale),
+      deleteBtn: t('panel.account.deleteBtn', locale),
+    }}
+  />
+</AdminShell>

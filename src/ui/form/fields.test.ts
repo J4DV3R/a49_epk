@@ -1,5 +1,6 @@
 import { z } from 'astro/zod';
 import { describe, expect, it } from 'vitest';
+import { instantSchema } from '@core/content/fields';
 import { localized } from '@core/content/localized';
 import { controlValue, FORM_LOCALES, fieldsFromSchema, valueAt, type FieldSpec } from './fields';
 
@@ -130,5 +131,17 @@ describe('controlValue()', () => {
     expect(controlValue(spec('list'), ['a', 'b'])).toBe('a\nb');
     expect(controlValue(spec('number', 3), undefined)).toBe('3');
     expect(controlValue(spec('text'), null)).toBeUndefined();
+  });
+
+  it('admite uniones de fecha/hora opcionales como instantSchema y campos añadidos', () => {
+    const withInstant = z.object({
+      starts_at: instantSchema.nullable().optional(),
+      extra_note: z.string().min(2),
+    });
+    const specs = fieldsFromSchema(withInstant);
+    expect(specs.map((f) => [f.name, f.kind, f.required])).toEqual([
+      ['starts_at', 'datetime', false],
+      ['extra_note', 'text', true],
+    ]);
   });
 });

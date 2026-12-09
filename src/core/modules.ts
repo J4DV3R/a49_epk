@@ -57,8 +57,21 @@ export interface HomeSection {
   component: HomeSectionComponent;
 }
 
+export interface ModuleAdminAction {
+  key: string;
+  label: Localized<string>;
+  endpoint: string;
+  method?: 'GET' | 'POST';
+  adminOnly?: boolean;
+  download?: boolean;
+}
+
 export interface ModuleAdmin {
   label: Localized<string>;
+  /** Campos omitidos en el formulario genérico del panel (además de id/fechas). */
+  omit?: readonly string[];
+  /** Acciones adicionales declaradas por el módulo (exportar, enviar avisos…). */
+  actions?: readonly ModuleAdminAction[];
 }
 
 export type ModuleEventHandler = (payload: unknown) => void | Promise<void>;
