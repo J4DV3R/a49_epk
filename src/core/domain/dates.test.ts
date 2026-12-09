@@ -133,14 +133,15 @@ describe('valores de fecha del contenido', () => {
 
 describe('formatDate()', () => {
   it('reproduce los formatos de la web actual en español', () => {
-    expect(formatDate('2026-12-04', 'es', 'short')).toBe('4 dic 2026');
-    expect(formatDate('2026-05-01', 'es', 'short')).toBe('1 may 2026');
-    expect(formatDate('2026-05-01', 'es', 'long')).toBe('1 de mayo de 2026');
-    expect(formatDate('2026-12-04T20:30+01:00', 'es', 'long')).toBe('4 de diciembre de 2026');
+    // En español, DD-MM-AAAA en los dos estilos (decisión del usuario, 2026-12-09)
+    expect(formatDate('2026-12-04', 'es', 'short')).toBe('04-12-2026');
+    expect(formatDate('2026-05-01', 'es', 'short')).toBe('01-05-2026');
+    expect(formatDate('2026-05-01', 'es', 'long')).toBe('01-05-2026');
+    expect(formatDate('2026-12-04T20:30+01:00', 'es', 'long')).toBe('04-12-2026');
   });
 
   it('usa el día de Madrid aunque el instante sea de otro día en UTC', () => {
-    expect(formatDate('2026-12-04T23:30:00Z', 'es', 'short')).toBe('5 dic 2026');
+    expect(formatDate('2026-12-04T23:30:00Z', 'es', 'short')).toBe('05-12-2026');
   });
 
   it('formatea en inglés con su propio formato, sin traducir textos', () => {

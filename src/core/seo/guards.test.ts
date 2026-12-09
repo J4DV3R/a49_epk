@@ -32,7 +32,7 @@ describe('publishingProblem()', () => {
       'A-49 es una banda de Sevilla formada por seis músicos. Rock alternativo, funk y punk.',
       'A-49 · Banda de rock de Sevilla',
       'Concierto de Mar de Plata y A-49 en Fun Club, Sevilla.',
-      '1 de mayo de 2026 · Sala Malandar, Sevilla',
+      '01-05-2026 · Sala Malandar, Sevilla',
       'LA49 Sevilla',
     ];
     for (const text of ok) expect(publishingProblem(text), text).toBeUndefined();

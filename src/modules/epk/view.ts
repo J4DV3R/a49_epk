@@ -14,7 +14,7 @@ export const BIO_SECTIONS = ['bio-corta', 'bio-larga'] as const;
 
 /** Lo que va en el kit de prensa (y en su ZIP). */
 export const KIT_KINDS: readonly EpkAssetKind[] = ['dossier', 'photo', 'logo'];
-/** Documentación técnica: con versión y fecha (RF-22). */
+/** Bloque "Rider técnico": rider, stage plot y hospitality, con versión y fecha (RF-22). */
 export const DOC_KINDS: readonly EpkAssetKind[] = ['rider', 'stage_plot', 'hospitality'];
 
 export interface EpkBio {

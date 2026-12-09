@@ -383,13 +383,14 @@ Convenciones (las fija WP0):
   - QA: e2e de CU-04, CU-05, CU-09 y CU-10; descargas con nombre y tipo correctos; módulos vacíos ausentes (hoy no hay noticias, galerías ni riders aprobados).
   - VC: bios con fuente o aprobadas; créditos; solo documentos aprobados; el correo no aparece en el PDF publicado, salvo que el usuario lo acepte (`docs/fuentes.md` §8, duda 19).
 - **Cubre**: RF-01 (última noticia), RF-09, RF-10, RF-20, RF-21, RF-22, RF-40 (NewsArticle); CU-04, CU-05, CU-09, CU-10, CU-15 (vista), CU-16 (publicación), CU-17 (vista).
-- **Estado (2026-12-09)**: implementado en `feat/wp9-epk-galeria-noticias`. Pendiente: aprobar los 22 textos de `docs/textos-pendientes.md` §WP9 e integrar en `develop`. Notas:
+- **Estado (2026-12-09)**: implementado en `feat/wp9-epk-galeria-noticias`, textos aprobados e integrado en `develop`. Notas:
+  - Fechas visibles en español: DD-MM-AAAA en toda la web (`formatDate`, decisión del usuario 2026-12-09); el bloque de documentos del EPK se llama "Rider técnico".
   - Portada: los bloques salen del registro (`homeSection.load`, carga perezosa como las páginas) entre el logo y el cierre; "Desliza" baja al primero. Hoy: banda, último concierto (Fun Club) y cita de Bolosur.
   - Noticias, galerías y EPK están hechos pero **ocultos** porque no hay contenido: sin rutas, menú, pie, sitemap, RSS ni ZIP. Aparecen solos al publicar contenido (`seeds/posts.json`, `galleries.json` + `gallery_items.json`, `epk_assets.json` o, más adelante, el panel).
   - Feeds: `FeedDefinition.render` + ruta genérica `src/pages/[...feed].ts` (el RSS solo existe si el módulo es visible). El `.ics` sigue con su página propia.
   - Noticias: fecha de publicación futura = programada (sale en la reconstrucción diaria de ese día). Al pasar a publicada se emite `news.published` una sola vez.
   - Visor: las fotos de una galería se recorren con Anterior/Siguiente y las flechas del teclado; los carteles siguen igual.
-  - EPK: las bios son las secciones `bio-corta` y `bio-larga` (duda 1 de `docs/fuentes.md` §8); kit = dossier, fotos y logo, con ZIP sin compresión generado en el build (`src/core/files/zip.ts`, sin dependencias); rider, stage plot y hospitality con versión, fecha, formato y tamaño. Nada se publica sin aprobación (dudas 15-21).
+  - EPK: las bios son las secciones `bio-corta` y `bio-larga` (duda 1 de `docs/fuentes.md` §8); kit = dossier, fotos y logo, con ZIP sin compresión generado en el build (`src/core/files/zip.ts`, sin dependencias); bloque "Rider técnico" (rider, stage plot y hospitality) con versión, fecha, formato y tamaño. Nada se publica sin aprobación (dudas 15-21).
 
 ### WP10 · Inglés y OG
 - **Responsable**: B. **Rama**: `feat/wp10-ingles-og`.
