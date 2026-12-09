@@ -11,6 +11,8 @@ export interface StaticImage {
   /** Variante por defecto (`src` del `<img>`). */
   src: string;
   srcset?: readonly ImageVariant[];
+  /** Las mismas variantes en AVIF: `<picture>` con `<source type="image/avif">` y la WebP de respaldo. */
+  avifSrcset?: readonly ImageVariant[];
   width?: number;
   height?: number;
 }

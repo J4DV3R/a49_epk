@@ -188,8 +188,24 @@
     "height": 1440,
     "alt": { "es": "A-49 en el bosque, en blanco y negro" },
     "variants": [
-      { "path": "/img/grupo-bosque-bn-600.webp", "width": 600, "height": 786 },
-      { "path": "/img/grupo-bosque-bn-1100.webp", "width": 1100, "height": 1440 }
+      {
+        "path": "/img/grupo-bosque-bn-600.webp",
+        "width": 600,
+        "height": 786,
+        "avif": "/img/grupo-bosque-bn-600.avif"
+      },
+      {
+        "path": "/img/grupo-bosque-bn-800.webp",
+        "width": 800,
+        "height": 1047,
+        "avif": "/img/grupo-bosque-bn-800.avif"
+      },
+      {
+        "path": "/img/grupo-bosque-bn-1100.webp",
+        "width": 1100,
+        "height": 1440,
+        "avif": "/img/grupo-bosque-bn-1100.avif"
+      }
     ]
   },
   {
