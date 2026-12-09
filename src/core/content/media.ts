@@ -21,10 +21,19 @@ export const mediaVariantSchema = z.strictObject({
   height: positiveIntSchema,
 });
 
+const REPO_MEDIA_PATH_PATTERN =
+  /^(?:src\/assets\/media\/\d{4}\/[a-z0-9]+-[a-z0-9]+(?:-[a-z0-9]+)*\.(?:jpg|png|webp|avif)|public\/media\/docs\/[a-z0-9]+(?:-[a-z0-9]+)*-v[0-9a-z]+(?:[.-][0-9a-z]+)*\.pdf)$/;
+
+/** Rutas públicas existentes (`/img/…`) o rutas de subida del panel (ADR-0002 §1.2). */
+export const mediaPathSchema = z.union([
+  sitePathSchema,
+  z.string().regex(REPO_MEDIA_PATH_PATTERN, 'Ruta de media no permitida'),
+]);
+
 const mediaFields = {
   id: slugId,
   kind: z.enum(MEDIA_KINDS),
-  path: sitePathSchema,
+  path: mediaPathSchema,
   content_type: z.string().regex(/^[a-z]+\/[\w.+-]+$/, 'Tipo MIME'),
   size: positiveIntSchema.nullable().optional(),
   width: positiveIntSchema.nullable().optional(),

@@ -24,6 +24,22 @@ export interface DomainEvents {
    * `ignoreCommand`).
    */
   'media.committed': { path: string; commit?: string | undefined; userId?: Id | null };
+  /** Inicio de sesión con 2FA desde un dispositivo no visto en 90 días (RNF-06). */
+  'auth.new_device': {
+    userId: Id;
+    email: string;
+    uaSummary: string;
+    ipHash: string | null;
+    at: Date;
+  };
+  /** Cambio o restablecimiento de contraseña de una cuenta del panel (RNF-06). */
+  'auth.password_changed': {
+    userId: Id;
+    email: string;
+    reason: 'admin_reset' | 'password_change';
+    ipHash: string | null;
+    at: Date;
+  };
 }
 
 export type DomainEventName = keyof DomainEvents;
@@ -34,6 +50,8 @@ export const DOMAIN_EVENTS = [
   'news.published',
   'publish.requested',
   'media.committed',
+  'auth.new_device',
+  'auth.password_changed',
 ] as const satisfies readonly DomainEventName[];
 
 export function isDomainEventName(value: string): value is DomainEventName {
