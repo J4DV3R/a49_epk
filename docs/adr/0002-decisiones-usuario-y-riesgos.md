@@ -180,6 +180,8 @@ Propuesta para que el usuario la apruebe antes de WP13. Los textos no cambian: s
 ## 5. Respuestas del usuario (2026-12-08, tras la oleada 0)
 - **Mapa de páginas (§3)**: aprobado tal cual.
 - **"El primer paso"**: opción A. Va como crónica en la ficha del concierto de Malandar (1/5/2026), con enlace a la reseña en `/prensa`. `/banda` termina en los retratos.
+  - **Cambio (2026-12-09, tras probar los flujos)**: pasa a la opción B. La ficha de un concierto no lleva crónica; "El primer paso" va al final de `/banda`, con su raya lateral, la cita de Bolosur y el enlace a `/prensa`.
+  - En la misma revisión: el cartel del listado de conciertos lleva a la ficha y solo se amplía dentro de ella; los calendarios se ofrecen en Google Calendar y en otras aplicaciones (`.ics` y `webcal://`); `/prensa` muestra junto a cada mención una foto de la banda que aparece en el artículo (`press.photo_id`).
 - **Navegación del Hito 1 (R-29)**: confirmado. Rayas laterales actuales más menú a pantalla completa, que mientras haya una sola página lleva a las anclas de las secciones y después a las páginas.
 - **Dudas de `docs/fuentes.md` §8 (R-30)**: vale lo que ya está publicado en la web actual (`main`). Lo que no consta en ninguna fuente (hora de inicio, fotógrafos, direcciones de las salas, organizadores no deducidos, bios individuales…) no se muestra ni se añade al JSON-LD. Las dudas quedan abiertas para cuando el usuario quiera revisarlas, pero no bloquean WP6 ni WP13.
   - Sala del 1/5: "Sala Malandar", como en la web.

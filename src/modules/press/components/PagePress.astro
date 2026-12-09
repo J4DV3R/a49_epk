@@ -1,15 +1,19 @@
 ---
 /**
  * Página `/prensa` (WP13, ADR-0002 §3): cada mención publicada con su cita y el enlace a la
- * publicación (título y medio, como en la portada del Hito 1).
+ * publicación (título y medio, como en la portada del Hito 1). Si la mención tiene foto
+ * (`photo_id`, una de la banda que aparece en el artículo), va al lado con su marco.
  */
 import { site } from '@core/config/site';
 import { inLocale } from '@core/content/localized';
+import { pageView } from '@core/content/view';
 import { isPublished } from '@core/domain/visibility';
 import { routeAlternates } from '@core/i18n/routes';
 import type { ModulePageProps } from '@core/modules';
 import { pageTitle } from '@core/pages';
+import Photo from '@ui/Photo.astro';
 import Quote from '@ui/Quote.astro';
+import Row from '@ui/Row.astro';
 import Section from '@ui/Section.astro';
 import { uiText } from '@ui/text';
 import SiteLayout from '../../../layouts/SiteLayout.astro';
@@ -19,7 +23,8 @@ import { listPress } from '../schema';
 type Props = ModulePageProps;
 
 const { locale, path } = Astro.props;
-const mentions = (await listPress())
+const [view, press] = await Promise.all([pageView(locale), listPress()]);
+const mentions = press
   .filter((item) => isPublished.isSatisfiedBy(item))
   .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
   .map((item) => ({
@@ -27,6 +32,7 @@ const mentions = (await listPress())
     href: item.url,
     citeLabel: `${item.outlet}, ${item.title}`,
     quote: item.quote ? inLocale(item.quote, locale) : undefined,
+    photo: view.maybeImage(item.photo_id, 1200),
   }));
 
 const name = uiText('ui.nav.press', locale);
@@ -46,8 +52,8 @@ if (!description) throw new Error(`Falta la descripción de la web en "${locale}
 >
   <Section id="prensa">
     <h1 class="reveal">{name}</h1>
-    {mentions.map((mention, index) =>
-      mention.quote ? (
+    {mentions.map((mention, index) => {
+      const body = mention.quote ? (
         <Quote cite={{ href: mention.href, label: mention.citeLabel }} reveal={0.1 * (index + 1)}>
           {mention.quote}
         </Quote>
@@ -57,7 +63,23 @@ if (!description) throw new Error(`Falta la descripción de la web en "${locale}
             {mention.citeLabel}
           </a>
         </p>
-      ),
-    )}
+      );
+      return mention.photo ? (
+        <Row space="2xl">
+          <div>{body}</div>
+          <Photo
+            image={mention.photo.image}
+            alt={mention.photo.alt}
+            ratio="16:9"
+            frame
+            reveal="rise"
+            media
+            sizes="(max-width: 820px) 92vw, (max-width: 1240px) 46vw, 560px"
+          />
+        </Row>
+      ) : (
+        body
+      );
+    })}
   </Section>
 </SiteLayout>

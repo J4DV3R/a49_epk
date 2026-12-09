@@ -69,6 +69,21 @@ describe('<EventList>', () => {
     expect(html).toContain('href="https://example.com/entradas"');
   });
 
+  it('con ficha, el cartel lleva a ella y no abre el visor', async () => {
+    const html = await container.renderToString(EventList, {
+      props: {
+        variant: 'past',
+        label: 'Pasados',
+        items: [{ ...item, href: '/conciertos/sala-x/' }],
+      },
+    });
+    expect(html).not.toContain('data-lightbox');
+    expect(html).not.toContain('/img/cartel.webp"');
+    expect(html).toMatch(
+      /class="poster" href="\/conciertos\/sala-x\/" tabindex="-1" aria-hidden="true"/,
+    );
+  });
+
   it('los pasados no tienen entradas', async () => {
     const html = await container.renderToString(EventList, {
       props: { variant: 'past', label: 'Pasados', items: [item] },

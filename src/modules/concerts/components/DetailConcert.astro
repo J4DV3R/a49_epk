@@ -2,8 +2,8 @@
 /**
  * Ficha de concierto `/conciertos/<slug>/` (WP13, R-19): cartel (abre en el visor), fecha, hora de
  * puertas, sala y ciudad, bandas del cartel, Entradas solo si es futuro, y los calendarios
- * (`.ics` del concierto y feed). Si tiene crónica ("El primer paso", opción A), va debajo con su
- * foto, la cita de prensa y el enlace a `/prensa`. Sin precios.
+ * (`.ics` del concierto y feed). Sin precios. La crónica de un concierto ("El primer paso") no va
+ * aquí sino al final de `/banda` (decisión del usuario, 2026-12-09).
  */
 import { site } from '@core/config/site';
 import { listMedia } from '@core/content/media';
@@ -15,9 +15,6 @@ import { routeAlternates, routePath } from '@core/i18n/routes';
 import type { ModulePageProps } from '@core/modules';
 import { pageTitle } from '@core/pages';
 import { JsonLdFactory } from '@core/seo/jsonld/factory';
-import { PRESS_ROUTE } from '@modules/press/routes';
-import { listPress } from '@modules/press/schema';
-import HomeSectionPress from '@modules/press/components/HomeSectionPress.astro';
 import Actions from '@ui/Actions.astro';
 import { reveal } from '@ui/attrs';
 import Button from '@ui/Button.astro';
@@ -27,21 +24,18 @@ import Row from '@ui/Row.astro';
 import Section from '@ui/Section.astro';
 import { uiText } from '@ui/text';
 import SiteLayout from '../../../layouts/SiteLayout.astro';
+import CalendarLinks from './CalendarLinks.astro';
+import { googleCalendarEventUrl } from '../ics';
 import { concertEventInput } from '../jsonld';
-import { CONCERT_ROUTE, CONCERTS_FEED_PATH, CONCERTS_ROUTE, concertIcsPath } from '../routes';
+import { CONCERT_ROUTE, CONCERTS_ROUTE, concertIcsPath } from '../routes';
 import { listVenues, splitPublishedConcerts, type Concert } from '../schema';
-import { concertPoster, concertReport, doorsLabel, venueOf } from '../view';
+import { concertPoster, doorsLabel, venueOf } from '../view';
 
 type Props = ModulePageProps;
 
 const { locale, path, data } = Astro.props;
 const concert = data as Concert;
-const [view, venues, media, press] = await Promise.all([
-  pageView(locale),
-  listVenues(),
-  listMedia(),
-  listPress(),
-]);
+const [view, venues, media] = await Promise.all([pageView(locale), listVenues(), listMedia()]);
 
 const name = inLocale(concert.name, locale);
 if (!name) throw new Error(`Falta el nombre de "${concert.id}" en "${locale}"`);
@@ -49,12 +43,6 @@ const venue = venueOf(concert, venues);
 const isUpcoming = splitPublishedConcerts([concert]).upcoming.length > 0;
 const poster = concertPoster(concert, view, 800);
 const doors = doorsLabel(concert);
-const report = concertReport(concert, view);
-const mention = press.find(
-  (p) => p.concert_id === concert.id && p.quote && inLocale(p.quote, locale),
-);
-const quoteText = mention?.quote ? inLocale(mention.quote, locale) : undefined;
-const pressPath = mention ? routePath(PRESS_ROUTE, locale) : undefined;
 
 const description =
   (concert.description && inLocale(concert.description, locale)) ??
@@ -106,19 +94,21 @@ const jsonld = event ? [new JsonLdFactory({ locale }).create('MusicEvent', event
             </ul>
           </div>
         )}
-        <Actions reveal={0.25}>
-          {isUpcoming && concert.tickets_url && (
+        {isUpcoming && concert.tickets_url && (
+          <Actions reveal={0.25}>
             <Button href={concert.tickets_url} external>
               {uiText('ui.concerts.tickets', locale)}
             </Button>
-          )}
-          <Button href={concertIcsPath(concert.slug)} variant="ghost">
-            {t('concerts.ics.event', locale)}
-          </Button>
-          <Button href={CONCERTS_FEED_PATH} variant="ghost">
-            {t('concerts.ics.feed', locale)}
-          </Button>
-        </Actions>
+          </Actions>
+        )}
+        <CalendarLinks
+          locale={locale}
+          event={{
+            google: googleCalendarEventUrl(concert, venue, locale),
+            ics: concertIcsPath(concert.slug),
+          }}
+          reveal={0.3}
+        />
       </div>
       {poster && (
         <a
@@ -140,38 +130,6 @@ const jsonld = event ? [new JsonLdFactory({ locale }).create('MusicEvent', event
       )}
     </Row>
   </Section>
-
-  {report && (
-    <Section id="cronica">
-      <HomeSectionPress
-        title={report.title}
-        dateIso={concert.date}
-        dateLabel={formatDate(concert.date, locale, 'long')}
-        venue={venue.name}
-        city={venue.city}
-        report={report.report}
-        image={report.image}
-        imageAlt={report.imageAlt}
-        quote={
-          mention && quoteText
-            ? {
-                text: quoteText,
-                citeLabel: `${mention.outlet}, ${mention.title}`,
-                citeHref: mention.url,
-              }
-            : undefined
-        }
-      >
-        {pressPath && (
-          <Actions reveal={0.25}>
-            <Button href={pressPath} variant="ghost">
-              {uiText('ui.nav.press', locale)}
-            </Button>
-          </Actions>
-        )}
-      </HomeSectionPress>
-    </Section>
-  )}
 </SiteLayout>
 
 <style>

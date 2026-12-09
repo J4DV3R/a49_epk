@@ -1,22 +1,21 @@
 ---
 /**
  * Página `/conciertos` (WP13): próximos y anteriores, como en la portada del Hito 1; la sala de
- * cada concierto lleva a su ficha. Debajo, el enlace al calendario suscribible (`.ics`).
+ * cada concierto (cartel y sala) lleva a su ficha. Debajo, la suscripción al calendario de
+ * conciertos en Google Calendar o en otra aplicación (`webcal://`).
  */
 import { site } from '@core/config/site';
 import { inLocale } from '@core/content/localized';
 import { pageView } from '@core/content/view';
-import { t } from '@core/i18n';
 import { routeAlternates } from '@core/i18n/routes';
 import type { ModulePageProps } from '@core/modules';
 import { pageTitle } from '@core/pages';
-import Actions from '@ui/Actions.astro';
-import Button from '@ui/Button.astro';
 import { uiText } from '@ui/text';
 import SiteLayout from '../../../layouts/SiteLayout.astro';
-import { CONCERTS_FEED_PATH, CONCERTS_ROUTE } from '../routes';
+import { CONCERTS_ROUTE } from '../routes';
 import { listConcerts, listVenues, splitPublishedConcerts } from '../schema';
 import { concertEventItem } from '../view';
+import CalendarLinks from './CalendarLinks.astro';
 import HomeSectionConcerts from './HomeSectionConcerts.astro';
 
 type Props = ModulePageProps;
@@ -50,10 +49,6 @@ if (!description) throw new Error(`Falta la descripción de la web en "${locale}
     locale={locale}
     level={1}
   >
-    <Actions reveal={0.1}>
-      <Button href={CONCERTS_FEED_PATH} variant="ghost">
-        {t('concerts.ics.feed', locale)}
-      </Button>
-    </Actions>
+    <CalendarLinks locale={locale} reveal={0.1} />
   </HomeSectionConcerts>
 </SiteLayout>

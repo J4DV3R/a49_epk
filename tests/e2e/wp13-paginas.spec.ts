@@ -106,17 +106,20 @@ test.describe('WP13 · Páginas del MVP', () => {
     expect(JSON.parse(jsonld ?? '{}')).toEqual(expectedMainJsonLd());
   });
 
-  test('/banda: cuatro secciones con sus rayas, seis retratos y sin "El primer paso"', async ({
+  test('/banda: cuatro secciones, seis retratos y al final "El primer paso" con su raya', async ({
     page,
   }) => {
     await page.goto('/banda/');
     await expect(page.locator('h1')).toContainText('La banda');
-    for (const text of ['Seis formas de', 'Un sonido', 'Del ensayo']) {
+    for (const text of ['Seis formas de', 'Un sonido', 'Del ensayo', 'El primer paso']) {
       await expect(page.getByRole('heading', { name: text })).toBeVisible();
     }
     await expect(page.locator('.portraits .member')).toHaveCount(6);
-    await expect(page.locator('nav.nav a')).toHaveCount(4);
-    await expect(page.getByRole('heading', { name: 'El primer paso' })).toHaveCount(0);
+    await expect(page.locator('nav.nav a')).toHaveCount(5);
+    await expect(page.locator('nav.nav a').last()).toHaveAttribute(
+      'href',
+      '#cronica-malandar-2026-05-01',
+    );
     expect(await jsonLdTypes(page)).toEqual(['BreadcrumbList']);
   });
 
@@ -143,26 +146,54 @@ test.describe('WP13 · Páginas del MVP', () => {
     expect(await jsonLdTypes(page)).toEqual(['MusicEvent', 'BreadcrumbList']);
   });
 
-  test('ficha de Malandar: crónica "El primer paso" con la cita de Bolosur y enlace a /prensa', async ({
+  test('"El primer paso" en /banda con la cita de Bolosur y enlace a /prensa, que lleva su foto', async ({
     page,
   }) => {
     await page.goto('/conciertos/malandar-2026-05-01/');
-    await expect(page.getByRole('heading', { name: 'El primer paso' })).toBeVisible();
-    await expect(page.locator('blockquote cite a')).toHaveAttribute(
+    await expect(page.getByRole('heading', { name: 'El primer paso' })).toHaveCount(0);
+    await expect(page.locator('blockquote')).toHaveCount(0);
+
+    await page.goto('/banda/');
+    const chronicle = page.locator('#cronica-malandar-2026-05-01');
+    await expect(chronicle.locator('blockquote cite a')).toHaveAttribute(
       'href',
       'https://bolosur.substack.com/p/a-49-la-union-ante-el-caos',
     );
-    await page.locator('#cronica').getByRole('link', { name: 'Prensa' }).click();
+    await chronicle.getByRole('link', { name: 'Prensa' }).click();
     await expect(page).toHaveURL(/\/prensa\/$/);
     await expect(page.locator('blockquote')).toContainText('primer paso sobre un escenario');
+    await expect(
+      page.getByRole('img', { name: 'Primer concierto de A-49, en la sala Malandar' }),
+    ).toBeVisible();
   });
 
-  test('CU-02: calendario del concierto y feed desde la ficha', async ({ page, request }) => {
+  test('CU-02: calendario del concierto y feed desde la ficha (Google Calendar u otra app)', async ({
+    page,
+    request,
+  }) => {
     await page.goto('/conciertos/fun-club-2026-12-04/');
-    const event = page.getByRole('link', { name: 'Añadir al calendario' });
-    const feed = page.getByRole('link', { name: 'Suscribirse al calendario de conciertos' });
-    await expect(event).toHaveAttribute('href', '/conciertos/fun-club-2026-12-04.ics');
-    await expect(feed).toHaveAttribute('href', '/conciertos.ics');
+    const event = page.getByRole('group', { name: 'Añadir al calendario' });
+    const feed = page.getByRole('group', { name: 'Suscribirse al calendario de conciertos' });
+    const eventGoogle = new URL(
+      (await event.getByRole('link', { name: 'Google Calendar' }).getAttribute('href')) ?? '',
+    );
+    expect(eventGoogle.origin + eventGoogle.pathname).toBe(
+      'https://calendar.google.com/calendar/render',
+    );
+    expect(eventGoogle.searchParams.get('dates')).toBe('20261204T203000/20261204T223000');
+    expect(eventGoogle.searchParams.get('ctz')).toBe('Europe/Madrid');
+    await expect(event.getByRole('link', { name: 'Apple, Outlook y otros' })).toHaveAttribute(
+      'href',
+      '/conciertos/fun-club-2026-12-04.ics',
+    );
+    await expect(feed.getByRole('link', { name: 'Google Calendar' })).toHaveAttribute(
+      'href',
+      'https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fa49epk.vercel.app%2Fconciertos.ics',
+    );
+    await expect(feed.getByRole('link', { name: 'Apple, Outlook y otros' })).toHaveAttribute(
+      'href',
+      'webcal://a49epk.vercel.app/conciertos.ics',
+    );
     for (const [href, uid] of [
       ['/conciertos/fun-club-2026-12-04.ics', 'fun-club-2026-12-04'],
       ['/conciertos.ics', 'malandar-2026-05-01'],
@@ -174,12 +205,25 @@ test.describe('WP13 · Páginas del MVP', () => {
       expect(body).toContain('BEGIN:VCALENDAR');
       expect(body).toContain(uid);
     }
+
+    await page.goto('/conciertos/');
+    await expect(page.getByRole('group', { name: 'Añadir al calendario' })).toHaveCount(0);
+    await expect(
+      page
+        .getByRole('group', { name: 'Suscribirse al calendario de conciertos' })
+        .getByRole('link', { name: 'Google Calendar' }),
+    ).toBeVisible();
   });
 
-  test('visor de carteles en /conciertos y "Ver correo" en /contacto', async ({ page }) => {
+  test('el cartel del listado lleva a la ficha, el visor solo en la ficha, y "Ver correo"', async ({
+    page,
+  }) => {
     await page.goto('/conciertos/');
     const lightbox = page.locator('#poster-view');
     await page.locator('.gig .poster').first().click();
+    await expect(page).toHaveURL(/\/conciertos\/fun-club-2026-12-04\/$/);
+    await expect(lightbox).not.toHaveAttribute('open', '');
+    await page.locator('a[data-lightbox]').first().click();
     await expect(lightbox).toHaveAttribute('open', '');
     await lightbox.locator('[data-close]').click();
     await expect(lightbox).not.toHaveAttribute('open', '');
