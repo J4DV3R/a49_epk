@@ -79,7 +79,7 @@ const MAIN_ID = 'contenido';
     <main id={MAIN_ID}>
       <slot />
     </main>
-    {footer && <Footer languages={languages} legal={legal} locale={locale} />}
+    {footer && <Footer languages={languages} legal={legal} />}
     <Lightbox locale={locale} />
     <script>
       import { initReveal } from '../client/reveal';

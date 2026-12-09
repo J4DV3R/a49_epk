@@ -3,22 +3,26 @@
  * Tarjeta de contacto: rótulo en rojo y un valor que es un enlace o un botón (p. ej.,
  * `<MailReveal>`). Toda la tarjeta es pulsable. Con `href` el valor es un enlace externo con el
  * texto del contenido; sin él, el contenido se pinta tal cual.
+ * Para una red social se pasa `profile` (un elemento de `site.social`): el rótulo es su nombre
+ * propio (`label`, sin traducir), el enlace su `url` y el valor su `handle`.
  */
-interface Props {
-  label: string;
-  href?: string;
-  external?: boolean;
-}
+import type { SocialProfile } from '@core/config/site';
 
-const { label, href, external = true } = Astro.props;
-const newTab = external ? { target: '_blank', rel: 'noopener' } : {};
+type Props =
+  | { label: string; href?: string; external?: boolean; profile?: never }
+  | { profile: SocialProfile; label?: never; href?: never; external?: never };
+
+const props = Astro.props;
+const label = props.profile ? props.profile.label : props.label;
+const href = props.profile ? props.profile.url : props.href;
+const newTab = (props.external ?? true) ? { target: '_blank', rel: 'noopener' } : {};
 ---
 
 <div class="chip">
   <span class="k">{label}</span>
   {href ? (
     <a href={href} {...newTab}>
-      <slot />
+      {props.profile ? props.profile.handle : <slot />}
     </a>
   ) : (
     <slot />

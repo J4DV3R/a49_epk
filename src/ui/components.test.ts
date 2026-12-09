@@ -1,12 +1,15 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { z } from 'astro/zod';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { site } from '@core/config/site';
 import { localized } from '@core/content/localized';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from './Button.astro';
+import Chip from './Chip.astro';
 import EventList from './EventList.astro';
 import Field from './form/Field.astro';
 import FieldFactory from './form/FieldFactory.astro';
+import Footer from './Footer.astro';
 import { fieldsFromSchema, type FieldSpec } from './form/fields';
 import Hero from './Hero.astro';
 import MailReveal from './MailReveal.astro';
@@ -258,5 +261,40 @@ describe('<BaseLayout>', () => {
     // Sin secciones ni menú no hay rayas ni menú (ni sus scripts).
     expect(html).not.toContain('data-spy');
     expect(html).not.toContain('menu-toggle');
+  });
+
+  it('head de SeoBuilder: canonical con barra final y sin duplicar etiquetas', async () => {
+    const html = await container.renderToString(BaseLayout, {
+      props: {
+        seo: { title: 'Conciertos', description: 'Fechas', locale: 'es', path: '/conciertos' },
+      },
+    });
+    expect(html).toContain('<link rel="canonical" href="https://a49epk.vercel.app/conciertos/">');
+    expect(html.match(/<title>/g)).toHaveLength(1);
+    expect(html.match(/name="description"/g)).toHaveLength(1);
+  });
+
+  it('las guardas de SeoBuilder paran un correo en el head', async () => {
+    await expect(
+      container.renderToString(BaseLayout, {
+        props: {
+          seo: { title: 'A-49', description: 'Escribe a x@example.com', locale: 'es', path: '/' },
+        },
+      }),
+    ).rejects.toThrow(/correo/);
+  });
+
+  it('el pie y las tarjetas toman el nombre de las redes de site.social', async () => {
+    const footer = await container.renderToString(Footer);
+    for (const { label, url } of site.social) {
+      expect(footer).toContain(`href="${url}"`);
+      expect(footer).toMatch(new RegExp(`>\\s*${label}\\s*</a>`));
+    }
+    const [instagram] = site.social;
+    const chip = await container.renderToString(Chip, { props: { profile: instagram } });
+    expect(chip).toContain('<span class="k">Instagram</span>');
+    expect(chip).toMatch(
+      /href="https:\/\/www.instagram.com\/what.the.a49\/"[^>]*>@what.the.a49<\/a>/,
+    );
   });
 });

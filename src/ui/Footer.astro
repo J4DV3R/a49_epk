@@ -1,29 +1,26 @@
 ---
 /**
- * Pie mínimo: redes (de `site.ts`), idiomas y enlaces legales. Idiomas y legal solo aparecen
- * cuando existan sus páginas (WP10, WP11): sin ellos no se pinta su lista.
+ * Pie mínimo: redes (de `site.ts`, con su nombre propio `label`, que no se traduce), idiomas y
+ * enlaces legales. Idiomas y legal solo aparecen cuando existan sus páginas (WP10, WP11): sin
+ * ellos no se pinta su lista. Los textos llegan ya en el idioma de la página.
  */
 import { site } from '@core/config/site';
-import type { Locale } from '@core/i18n/locales';
-import { resolveLocale, uiText } from './text';
 import type { LanguageEntry, LinkEntry } from './types';
 
 interface Props {
   languages?: readonly LanguageEntry[];
   legal?: readonly LinkEntry[];
-  locale?: Locale;
 }
 
-const { languages = [], legal = [], locale: override } = Astro.props;
-const locale = resolveLocale(Astro.currentLocale, override);
+const { languages = [], legal = [] } = Astro.props;
 ---
 
 <footer class="site-footer">
   <ul class="footer-links">
-    {site.social.map(({ network, url }) => (
+    {site.social.map(({ label, url }) => (
       <li>
         <a href={url} target="_blank" rel="noopener">
-          {uiText(`ui.social.${network}`, locale)}
+          {label}
         </a>
       </li>
     ))}
