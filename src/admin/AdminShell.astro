@@ -1,0 +1,111 @@
+---
+import './panel.css';
+import type { ResolvedSession } from '@core/auth/sessions';
+import { site } from '@core/config/site';
+import { t } from '@core/i18n';
+import { DEFAULT_LOCALE } from '@core/i18n/locales';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { buildAdminNav } from './navigation';
+import PublishBanner from './PublishBanner';
+import { moduleNavInputs } from './texts';
+
+interface Props {
+  title: string;
+  path: string;
+  principal: ResolvedSession;
+}
+
+const { title, path, principal } = Astro.props;
+const locale = DEFAULT_LOCALE;
+const currentPath = Astro.url.pathname;
+
+const nav = buildAdminNav(principal.role, moduleNavInputs(locale), {
+  overview: t('panel.nav.overview', locale),
+  media: t('panel.nav.media', locale),
+  account: t('panel.nav.account', locale),
+  modules: t('panel.nav.modules', locale),
+  users: t('panel.nav.users', locale),
+  audit: t('panel.nav.audit', locale),
+});
+---
+
+<BaseLayout
+  seo={{
+    title: `${title} · ${site.name}`,
+    description: title,
+    locale,
+    path,
+    noindex: true,
+  }}
+  footer={false}
+>
+  <div class="panel-shell">
+    <div class="panel-wrap">
+      <header class="panel-header">
+        <div class="panel-brand">
+          <p class="panel-brand-k">{site.name}</p>
+          <p class="panel-brand-title">{t('auth.brandLabel', locale)}</p>
+        </div>
+        <div class="panel-user">
+          <span>
+            {t('auth.admin.signedIn', locale, {
+              name: principal.name,
+              email: principal.email,
+              role: principal.role,
+            })}
+          </span>
+          <button
+            id="admin-logout"
+            type="button"
+            class="panel-btn panel-btn-ghost"
+            data-csrf={principal.csrfToken}
+            data-err-generic={t('auth.error.generic', locale)}
+          >
+            {t('auth.admin.logout', locale)}
+          </button>
+        </div>
+      </header>
+
+      <nav class="panel-nav" aria-label={t('panel.nav.label', locale)}>
+        {nav.map((item) => (
+          <a href={item.href} aria-current={currentPath === item.href ? 'page' : undefined}>
+            {item.label}
+          </a>
+        ))}
+      </nav>
+
+      <PublishBanner
+        client:load
+        csrfToken={principal.csrfToken ?? ''}
+        texts={{
+          pending: t('panel.publish.pending', locale),
+          upToDate: t('panel.publish.upToDate', locale),
+          lastPublish: t('panel.publish.last', locale),
+          never: t('panel.publish.never', locale),
+          publishNow: t('panel.publish.now', locale),
+          publishing: t('panel.publish.running', locale),
+          publishedOk: t('panel.publish.ok', locale),
+          throttled: t('panel.publish.throttled', locale),
+          failed: t('panel.publish.failed', locale),
+        }}
+      />
+
+      <div class="panel-main">
+        <h1>{title}</h1>
+        <slot />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import { postJson } from '@core/auth/adminClient';
+
+    const button = document.getElementById('admin-logout') as HTMLButtonElement | null;
+    if (button) {
+      button.addEventListener('click', async () => {
+        const res = await postJson('/api/auth/logout', {}, button.dataset.csrf);
+        if (res.ok) window.location.href = '/admin/login';
+      });
+    }
+  </script>
+</BaseLayout>
