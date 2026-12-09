@@ -40,19 +40,20 @@ Para las partes con backend, copia `.env.example` a `.env` y rellena los valores
 
 ## Scripts
 
-| Script                | Qué hace                                                                                    |
-| --------------------- | ------------------------------------------------------------------------------------------- |
-| `npm run dev`         | Servidor de desarrollo con recarga                                                          |
-| `npm run build`       | Genera la web en `dist/` y la salida de Vercel en `.vercel/`                                |
-| `npm run preview`     | Sirve el resultado del build                                                                |
-| `npm run check`       | Comprobación de tipos (`astro check`)                                                       |
-| `npm run lint`        | ESLint y formato con Prettier                                                               |
-| `npm run format`      | Aplica el formato de Prettier                                                               |
-| `npm test`            | Pruebas unitarias (Vitest)                                                                  |
-| `npm run test:e2e`    | Pruebas e2e y de accesibilidad (Playwright + axe; antes: `npx playwright install chromium`) |
-| `npm run lhci`        | Lighthouse CI sobre el build (antes: `npm run build`)                                       |
-| `npm run db:generate` | Genera las migraciones a partir del esquema de Drizzle                                      |
-| `npm run db:migrate`  | Aplica las migraciones (necesita `DATABASE_URL`)                                            |
+| Script                | Qué hace                                                                                      |
+| --------------------- | --------------------------------------------------------------------------------------------- |
+| `npm run dev`         | Servidor de desarrollo con recarga                                                            |
+| `npm run build`       | Genera la web en `dist/` y la salida de Vercel en `.vercel/`                                  |
+| `npm run preview`     | Sirve la parte estática del build (`.vercel/output/static`); `/api` y `/admin` dan 404        |
+| `npm run check`       | Comprobación de tipos (`astro check`)                                                         |
+| `npm run lint`        | ESLint y formato con Prettier                                                                 |
+| `npm run format`      | Aplica el formato de Prettier                                                                 |
+| `npm test`            | Pruebas unitarias (Vitest)                                                                    |
+| `npm run test:e2e`    | Pruebas e2e y de accesibilidad (Playwright + axe; antes: `npx playwright install chromium`)   |
+| `npm run lhci`        | Lighthouse CI sobre el build (antes: `npm run build`)                                         |
+| `npm run db:generate` | Genera las migraciones a partir del esquema de Drizzle                                        |
+| `npm run db:migrate`  | Aplica las migraciones (necesita `DATABASE_URL`)                                              |
+| `npm run db:seed`     | Carga las semillas de `src/core/content/seeds/` en la base de datos (necesita `DATABASE_URL`) |
 
 La integración continua (`.github/workflows/ci.yml`) ejecuta lint, check, test, build, e2e con axe y
 Lighthouse CI en cada push, en cualquier rama, y en cada pull request.
