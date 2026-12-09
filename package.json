@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview",
+    "preview": "node scripts/preview.mjs",
     "check": "astro check",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
@@ -18,7 +18,8 @@
     "test:e2e": "playwright test",
     "lhci": "lhci autorun",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "db:seed": "tsx src/core/db/seed.ts"
   },
   "dependencies": {
     "@astrojs/preact": "^6.1.6",
@@ -36,6 +37,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.1",
+    "@electric-sql/pglite": "^0.6.3",
     "@eslint/js": "^10.0.1",
     "@lhci/cli": "^0.16.1",
     "@playwright/test": "^1.65.2",
@@ -47,6 +49,7 @@
     "globals": "^17.15.0",
     "prettier": "^3.10.2",
     "prettier-plugin-astro": "^1.1.2",
+    "tsx": "^4.23.15",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.75.0",
     "vitest": "^5.1.2"

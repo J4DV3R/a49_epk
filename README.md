@@ -14,8 +14,9 @@ public/               Archivos que se sirven tal cual
   apple-touch-icon.png  Icono al guardar la web en el móvil
   og-image.jpg        Imagen al compartir el enlace (WhatsApp, redes…)
 tests/e2e/            Pruebas de extremo a extremo (Playwright)
+scripts/preview.mjs   Vista previa local de la parte estática del build (npm run preview)
 astro.config.ts       Configuración de Astro (Vercel, Preact, prefetch, idiomas y variables de entorno)
-drizzle.config.ts     Esquema y migraciones de la base de datos
+drizzle.config.ts     Esquema y migraciones de la base de datos (src/core/db/)
 lighthouserc.json     Umbrales de Lighthouse CI (RNF-01)
 playwright.config.ts  Pruebas e2e a 1440, 1024, 768 y 375 px, y 1024×6000
 vercel.json           Cabeceras de seguridad, caché de fuentes y región
@@ -36,21 +37,61 @@ npm run dev          # http://localhost:4321
 
 Para las partes con backend, copia `.env.example` a `.env` y rellena los valores.
 
+## Backend (base de datos y API)
+
+El backend está integrado pero apagado: mientras `BACKEND_ENABLED` no valga `true`, `/api/*` y
+`/admin/*` responden 404 y la web publicada es solo la parte estática.
+
+- **Modelo de datos**: las tablas de Drizzle (`src/core/db/schema/`) son la única fuente de verdad
+  (ADR-0003). Sus nombres de columna son los de las semillas, los esquemas y los formularios.
+- **Primera puesta en marcha** (con `DATABASE_URL` en `.env`): `npm run db:migrate` crea las tablas y
+  `npm run db:seed` carga las semillas de `src/core/content/seeds/` (se puede repetir sin duplicar).
+- **Cambiar el esquema**: edita `src/core/db/schema/`, ejecuta `npm run db:generate` y sube la
+  migración nueva junto con el cambio. Nunca se editan migraciones ya aplicadas.
+- **En producción son obligatorias** `DATABASE_URL`, `IP_HASH_SECRET` y `ALTCHA_HMAC_KEY` (ver
+  `.env.example`); sin ellas, el rate limit y el anti-replay quedan en memoria o los formularios
+  responden 503.
+- **Pruebas**: la base de datos se prueba con PGlite (Postgres en memoria) y la API de GitHub con
+  respuestas simuladas; no hace falta cuenta de Neon ni tokens.
+- **Comprobación de origen**: la hace `src/middleware.ts` (`originCheck`), no Astro
+  (`security.checkOrigin: false`): rechaza con 403 cualquier petición de otro sitio que modifique
+  datos, también en JSON, y todas las respuestas de `/api` y `/admin` llevan `no-store`.
+- **Contenido sin estado de publicación** (`media`, `venues`, `gallery_items`): `DbSource` los
+  devuelve todos. Que solo se use lo que enlaza contenido publicado le toca a cada módulo en WP6
+  (lee los medios, salas o fotos a partir de sus registros publicados).
+
+### Publicación y commits de media
+
+Cada cambio de contenido lanza el deploy hook de Vercel (como mucho una vez cada 60 s). Las fotos y
+documentos que sube el panel se guardan con un commit `media: …` en `GITHUB_BRANCH`, y ese commit
+también despliega la web.
+
+- **No se usa `ignoreCommand`** (ADR-0002 §1.2 lo preveía para no desplegar dos veces): la regla de
+  "ignored build step" de Vercel también cancela los despliegues lanzados por un deploy hook, y no
+  hay ninguna variable que distinga un hook de un push. Con ella, publicar contenido dejaría de
+  funcionar.
+- **Alternativa**: el commit de media cuenta como publicación. Al subir un archivo se emite
+  `media.committed`, que anota la publicación en `settings.last_publish_at`; así el deploy hook no
+  se lanza otra vez en los 60 s siguientes y no hay dos despliegues seguidos.
+- **Pendiente**: validarlo en una vista previa de Vercel antes del Hito 2 (subir un archivo, guardar
+  contenido y comprobar que hay un solo despliegue). El ADR lo actualiza el JP.
+
 ## Scripts
 
-| Script                | Qué hace                                                                                    |
-| --------------------- | ------------------------------------------------------------------------------------------- |
-| `npm run dev`         | Servidor de desarrollo con recarga                                                          |
-| `npm run build`       | Genera la web en `dist/` y la salida de Vercel en `.vercel/`                                |
-| `npm run preview`     | Sirve el resultado del build                                                                |
-| `npm run check`       | Comprobación de tipos (`astro check`)                                                       |
-| `npm run lint`        | ESLint y formato con Prettier                                                               |
-| `npm run format`      | Aplica el formato de Prettier                                                               |
-| `npm test`            | Pruebas unitarias (Vitest)                                                                  |
-| `npm run test:e2e`    | Pruebas e2e y de accesibilidad (Playwright + axe; antes: `npx playwright install chromium`) |
-| `npm run lhci`        | Lighthouse CI sobre el build (antes: `npm run build`)                                       |
-| `npm run db:generate` | Genera las migraciones a partir del esquema de Drizzle                                      |
-| `npm run db:migrate`  | Aplica las migraciones (necesita `DATABASE_URL`)                                            |
+| Script                | Qué hace                                                                                      |
+| --------------------- | --------------------------------------------------------------------------------------------- |
+| `npm run dev`         | Servidor de desarrollo con recarga                                                            |
+| `npm run build`       | Genera la web en `dist/` y la salida de Vercel en `.vercel/`                                  |
+| `npm run preview`     | Sirve la parte estática del build (`.vercel/output/static`); `/api` y `/admin` dan 404        |
+| `npm run check`       | Comprobación de tipos (`astro check`)                                                         |
+| `npm run lint`        | ESLint y formato con Prettier                                                                 |
+| `npm run format`      | Aplica el formato de Prettier                                                                 |
+| `npm test`            | Pruebas unitarias (Vitest)                                                                    |
+| `npm run test:e2e`    | Pruebas e2e y de accesibilidad (Playwright + axe; antes: `npx playwright install chromium`)   |
+| `npm run lhci`        | Lighthouse CI sobre el build (antes: `npm run build`)                                         |
+| `npm run db:generate` | Genera las migraciones a partir del esquema de Drizzle                                        |
+| `npm run db:migrate`  | Aplica las migraciones (necesita `DATABASE_URL`)                                              |
+| `npm run db:seed`     | Carga las semillas de `src/core/content/seeds/` en la base de datos (necesita `DATABASE_URL`) |
 
 La integración continua (`.github/workflows/ci.yml`) ejecuta lint, check, test, build, e2e con axe y
 Lighthouse CI en cada push, en cualquier rama, y en cada pull request.

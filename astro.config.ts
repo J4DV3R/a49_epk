@@ -20,4 +20,7 @@ export default defineConfig({
     routing: { prefixDefaultLocale: false },
   },
   env: { schema: envSchema },
+  // La comprobación de origen la hace src/middleware.ts (originCheck): es más estricta (también
+  // JSON) y responde con no-store. La de Astro responde antes del middleware y sin no-store.
+  security: { checkOrigin: false },
 });
