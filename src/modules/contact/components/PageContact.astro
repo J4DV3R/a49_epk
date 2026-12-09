@@ -1,0 +1,55 @@
+---
+/**
+ * Página `/contacto` (WP13, ADR-0002 §3): texto, redes, "Ver correo" y foto, como en la portada
+ * del Hito 1. Con `capabilities.mail` se añaden los formularios de contacto, contratación y
+ * newsletter (cada uno se oculta solo si el correo no está activo: sin `<form>` en la página).
+ */
+import { site } from '@core/config/site';
+import { inLocale } from '@core/content/localized';
+import { pageView } from '@core/content/view';
+import { routeAlternates } from '@core/i18n/routes';
+import type { ModulePageProps } from '@core/modules';
+import { oneLine, pageTitle } from '@core/pages';
+import BookingForm from '@modules/booking/components/BookingForm.astro';
+import NewsletterForm from '@modules/newsletter/components/NewsletterForm.astro';
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import { contactEmail } from '../data';
+import { CONTACT_ROUTE } from '../routes';
+import HomeSectionContact from './HomeSectionContact.astro';
+
+type Props = ModulePageProps;
+
+const { locale, path } = Astro.props;
+const view = await pageView(locale);
+const contact = view.section('contacto');
+const lead = contact.paragraphs[0]?.text;
+if (!lead) throw new Error(`Falta el texto de contacto en "${locale}"`);
+const description = inLocale(site.description, locale);
+if (!description) throw new Error(`Falta la descripción de la web en "${locale}"`);
+---
+
+<SiteLayout
+  seo={{
+    title: pageTitle(contact.title, site.name),
+    description,
+    locale,
+    path,
+    alternates: routeAlternates(CONTACT_ROUTE),
+  }}
+  breadcrumbs={[{ name: oneLine(contact.title), path }]}
+>
+  <HomeSectionContact
+    id={contact.id}
+    title={contact.title}
+    lead={lead}
+    social={site.social}
+    email={contactEmail()}
+    image={contact.image}
+    imageAlt={contact.imageAlt}
+    locale={locale}
+    level={1}
+  >
+    <BookingForm locale={locale} />
+    <NewsletterForm locale={locale} />
+  </HomeSectionContact>
+</SiteLayout>

@@ -25,7 +25,8 @@
     "ui.closing.follow": "Síguenos",
     "ui.notFound.title": "Página no encontrada",
     "ui.notFound.body": "La página que buscas no existe o ha cambiado de dirección.",
-    "ui.notFound.back": "Volver al inicio"
+    "ui.notFound.back": "Volver al inicio",
+    "ui.nav.press": "Prensa"
   },
   "en": {}
 }

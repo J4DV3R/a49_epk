@@ -3,6 +3,7 @@ import { defineModule } from '@core/modules';
 import { admin } from './admin';
 import { events } from './events';
 import { pressRepository } from './repository';
+import { PRESS_ROUTE } from './routes';
 import { listPress, pressSchema } from './schema';
 
 export default defineModule({
@@ -14,6 +15,15 @@ export default defineModule({
   async isVisible() {
     const items = await listPress();
     return items.some((item) => isPublished.isSatisfiedBy(item));
+  },
+  async pages() {
+    return [
+      {
+        route: PRESS_ROUTE,
+        nav: 'ui.nav.press',
+        load: () => import('./components/PagePress.astro'),
+      },
+    ];
   },
   admin,
   events,

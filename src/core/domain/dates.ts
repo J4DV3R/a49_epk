@@ -189,6 +189,14 @@ export function toSchemaDate(value: DateValue, timeZone = TIME_ZONE): string {
   return hasTime(value) ? toZonedIso(toInstant(value), timeZone) : (value as IsoDate);
 }
 
+/** Hora local para mostrar, en 24 h (`20:30`). Falla si el valor no lleva hora. */
+export function formatTime(value: DateValue, timeZone = TIME_ZONE): string {
+  assertDateValue(value);
+  if (!hasTime(value)) throw new Error(`El valor no lleva hora: ${String(value)}`);
+  const p = zonedParts(toInstant(value), timeZone);
+  return `${pad(p.hour)}:${pad(p.minute)}`;
+}
+
 /** Orden cronológico de fechas de calendario. */
 export function compareDates(a: IsoDate, b: IsoDate): number {
   return a < b ? -1 : a > b ? 1 : 0;

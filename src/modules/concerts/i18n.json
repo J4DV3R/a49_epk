@@ -1,4 +1,9 @@
 {
-  "es": {},
+  "es": {
+    "concerts.detail.doors": "Apertura de puertas: {time}",
+    "concerts.detail.lineup": "En el cartel",
+    "concerts.ics.event": "Añadir al calendario",
+    "concerts.ics.feed": "Suscribirse al calendario de conciertos"
+  },
   "en": {}
 }

@@ -1,0 +1,74 @@
+---
+/**
+ * Página `/banda` (WP13, ADR-0002 §3): La banda, Seis formas, Sonido y Del ensayo al escenario
+ * con los instrumentos y los seis retratos. Termina en los retratos ("El primer paso" está en la
+ * ficha del concierto de Malandar, opción A). Rayas laterales con las cuatro secciones.
+ */
+import { site } from '@core/config/site';
+import { inLocale } from '@core/content/localized';
+import { pageView } from '@core/content/view';
+import type { ModulePageProps } from '@core/modules';
+import { pageTitle } from '@core/pages';
+import { uiText } from '@ui/text';
+import type { PortraitProps } from '@ui/Portrait.astro';
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import { BAND_ROUTE } from '../routes';
+import { routeAlternates } from '@core/i18n/routes';
+import { listMembers } from '../schema';
+import HomeSectionMembers from './HomeSectionMembers.astro';
+
+type Props = ModulePageProps;
+
+const { locale, path } = Astro.props;
+const [view, members] = await Promise.all([pageView(locale), listMembers()]);
+
+const band = view.section('banda');
+const six = view.section('seis');
+const sound = view.section('sonido');
+const stageRaw = view.section('escenario');
+const instruments = stageRaw.paragraphs.find((p) => p.key === 'instrumentos')?.text;
+if (!instruments) throw new Error('Falta el párrafo de instrumentos en "escenario"');
+const stage = {
+  ...stageRaw,
+  paragraphs: stageRaw.paragraphs.filter((p) => p.key !== 'instrumentos'),
+  instruments,
+};
+
+const portraits: PortraitProps[] = members.map((member) => {
+  const photo = view.image(member.photo_id);
+  const role = inLocale(member.role, locale);
+  if (!role) throw new Error(`Falta el rol de "${member.name}" en "${locale}"`);
+  return { image: photo.image, alt: photo.alt, name: member.name, role, tone: photo.tone };
+});
+
+const name = uiText('ui.nav.band', locale);
+const description = inLocale(site.description, locale);
+if (!description) throw new Error(`Falta la descripción de la web en "${locale}"`);
+const sections = [
+  { href: `#${band.id}`, label: uiText('ui.nav.band', locale) },
+  { href: `#${six.id}`, label: uiText('ui.nav.six', locale) },
+  { href: `#${sound.id}`, label: uiText('ui.nav.sound', locale) },
+  { href: `#${stage.id}`, label: uiText('ui.nav.stage', locale) },
+];
+---
+
+<SiteLayout
+  seo={{
+    title: pageTitle(name, site.name),
+    description,
+    locale,
+    path,
+    alternates: routeAlternates(BAND_ROUTE),
+  }}
+  sections={sections}
+  breadcrumbs={[{ name, path }]}
+>
+  <HomeSectionMembers
+    band={band}
+    six={six}
+    sound={sound}
+    stage={stage}
+    portraits={portraits}
+    level={1}
+  />
+</SiteLayout>

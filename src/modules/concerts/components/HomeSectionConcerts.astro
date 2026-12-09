@@ -13,16 +13,19 @@ interface Props {
   upcoming: readonly EventItem[];
   past: readonly EventItem[];
   locale?: Locale;
+  /** Nivel del título: `1` en la página `/conciertos` (WP13). */
+  level?: 1 | 2;
 }
 
-const { id = 'conciertos', title, upcoming, past, locale: override } = Astro.props;
+const { id = 'conciertos', title, upcoming, past, locale: override, level = 2 } = Astro.props;
+const Heading = level === 1 ? 'h1' : 'h2';
 const locale = resolveLocale(Astro.currentLocale, override);
 const hasConcerts = upcoming.length > 0 || past.length > 0;
 ---
 
 {hasConcerts && (
   <Section id={id} rays="center">
-    <h2 class="reveal">{title}</h2>
+    <Heading class="reveal">{title}</Heading>
     <EventList
       variant="upcoming"
       id="gigs-next"
@@ -37,5 +40,6 @@ const hasConcerts = upcoming.length > 0 || past.length > 0;
       items={past}
       locale={locale}
     />
+    <slot />
   </Section>
 )}

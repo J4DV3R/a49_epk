@@ -71,6 +71,8 @@ h2 {
   letter-spacing: 0.01em;
 }
 
+/* El título de una página de módulo (`/banda`, `/conciertos`…) es un h1 con el aspecto de h2 */
+h1:not(.logo),
 h2 {
   font-size: clamp(48px, 8vw, 110px);
   margin-bottom: 28px;

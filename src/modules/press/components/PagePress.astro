@@ -1,0 +1,63 @@
+---
+/**
+ * Página `/prensa` (WP13, ADR-0002 §3): cada mención publicada con su cita y el enlace a la
+ * publicación (título y medio, como en la portada del Hito 1).
+ */
+import { site } from '@core/config/site';
+import { inLocale } from '@core/content/localized';
+import { isPublished } from '@core/domain/visibility';
+import { routeAlternates } from '@core/i18n/routes';
+import type { ModulePageProps } from '@core/modules';
+import { pageTitle } from '@core/pages';
+import Quote from '@ui/Quote.astro';
+import Section from '@ui/Section.astro';
+import { uiText } from '@ui/text';
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import { PRESS_ROUTE } from '../routes';
+import { listPress } from '../schema';
+
+type Props = ModulePageProps;
+
+const { locale, path } = Astro.props;
+const mentions = (await listPress())
+  .filter((item) => isPublished.isSatisfiedBy(item))
+  .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+  .map((item) => ({
+    id: item.id,
+    href: item.url,
+    citeLabel: `${item.outlet}, ${item.title}`,
+    quote: item.quote ? inLocale(item.quote, locale) : undefined,
+  }));
+
+const name = uiText('ui.nav.press', locale);
+const description = inLocale(site.description, locale);
+if (!description) throw new Error(`Falta la descripción de la web en "${locale}"`);
+---
+
+<SiteLayout
+  seo={{
+    title: pageTitle(name, site.name),
+    description,
+    locale,
+    path,
+    alternates: routeAlternates(PRESS_ROUTE),
+  }}
+  breadcrumbs={[{ name, path }]}
+>
+  <Section id="prensa">
+    <h1 class="reveal">{name}</h1>
+    {mentions.map((mention, index) =>
+      mention.quote ? (
+        <Quote cite={{ href: mention.href, label: mention.citeLabel }} reveal={0.1 * (index + 1)}>
+          {mention.quote}
+        </Quote>
+      ) : (
+        <p class="lead reveal">
+          <a href={mention.href} target="_blank" rel="noopener">
+            {mention.citeLabel}
+          </a>
+        </p>
+      ),
+    )}
+  </Section>
+</SiteLayout>

@@ -1,0 +1,59 @@
+---
+/**
+ * Página `/conciertos` (WP13): próximos y anteriores, como en la portada del Hito 1; la sala de
+ * cada concierto lleva a su ficha. Debajo, el enlace al calendario suscribible (`.ics`).
+ */
+import { site } from '@core/config/site';
+import { inLocale } from '@core/content/localized';
+import { pageView } from '@core/content/view';
+import { t } from '@core/i18n';
+import { routeAlternates } from '@core/i18n/routes';
+import type { ModulePageProps } from '@core/modules';
+import { pageTitle } from '@core/pages';
+import Actions from '@ui/Actions.astro';
+import Button from '@ui/Button.astro';
+import { uiText } from '@ui/text';
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import { CONCERTS_FEED_PATH, CONCERTS_ROUTE } from '../routes';
+import { listConcerts, listVenues, splitPublishedConcerts } from '../schema';
+import { concertEventItem } from '../view';
+import HomeSectionConcerts from './HomeSectionConcerts.astro';
+
+type Props = ModulePageProps;
+
+const { locale, path } = Astro.props;
+const [view, concerts, venues] = await Promise.all([
+  pageView(locale),
+  listConcerts(),
+  listVenues(),
+]);
+const { upcoming, past } = splitPublishedConcerts(concerts);
+const title = view.sectionTitle('conciertos') ?? uiText('ui.nav.concerts', locale);
+const description = inLocale(site.description, locale);
+if (!description) throw new Error(`Falta la descripción de la web en "${locale}"`);
+---
+
+<SiteLayout
+  seo={{
+    title: pageTitle(title, site.name),
+    description,
+    locale,
+    path,
+    alternates: routeAlternates(CONCERTS_ROUTE),
+  }}
+  breadcrumbs={[{ name: title, path }]}
+>
+  <HomeSectionConcerts
+    title={title}
+    upcoming={upcoming.map((c) => concertEventItem(c, venues, view, true))}
+    past={past.map((c) => concertEventItem(c, venues, view, false))}
+    locale={locale}
+    level={1}
+  >
+    <Actions reveal={0.1}>
+      <Button href={CONCERTS_FEED_PATH} variant="ghost">
+        {t('concerts.ics.feed', locale)}
+      </Button>
+    </Actions>
+  </HomeSectionConcerts>
+</SiteLayout>

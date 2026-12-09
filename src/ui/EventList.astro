@@ -3,7 +3,8 @@
  * Bloque de conciertos con su rótulo (main:index.html, "Conciertos"):
  * - `upcoming`: fila por concierto con cartel, fecha, sala y ciudad, y "Entradas" si hay enlace;
  * - `past`: cuadrícula de carteles grandes con fecha, sala y ciudad debajo, sin entradas.
- * El cartel abre en grande en el visor (`<Lightbox>`, del layout). Los datos llegan ya
+ * El cartel abre en grande en el visor (`<Lightbox>`, del layout) y la sala lleva a la ficha del
+ * concierto cuando existe (`href`, WP13). Los datos llegan ya
  * clasificados y con la fecha formateada; un bloque sin conciertos no se pinta.
  */
 import type { Locale } from '@core/i18n/locales';
@@ -18,6 +19,8 @@ export interface EventItem {
   date: { iso: string; label: string };
   venue: string;
   city: string;
+  /** Ficha del concierto (`/conciertos/<slug>/`), si existe. */
+  href?: string | undefined;
   poster?: {
     /** Miniatura. */
     image: ImageSource;
@@ -46,7 +49,7 @@ const past = variant === 'past';
   <div class={cx('gig-group', past && 'gig-group-past')} id={id}>
     <p class="eyebrow reveal">{label}</p>
     <ul class="gigs">
-      {items.map(({ date, venue, city, poster, tickets }) => (
+      {items.map(({ date, venue, city, href, poster, tickets }) => (
         <li class={cx('gig', 'reveal', past && 'past')}>
           {poster && (
             <a
@@ -66,7 +69,7 @@ const past = variant === 'past';
           )}
           <time datetime={date.iso}>{date.label}</time>
           <div class="where">
-            <b>{venue}</b>
+            <b>{href ? <a href={href}>{venue}</a> : venue}</b>
             <span>{city}</span>
           </div>
           {!past && tickets && (
@@ -132,6 +135,19 @@ const past = variant === 'past';
     font-weight: 400;
     line-height: 1;
     letter-spacing: 0.04em;
+  }
+
+  .gig .where a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.25s;
+  }
+
+  .gig .where a:hover,
+  .gig .where a:focus-visible {
+    color: var(--red-soft);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
   }
 
   .gig .where span {
