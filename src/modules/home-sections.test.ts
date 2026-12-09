@@ -57,7 +57,7 @@ describe('HomeSectionPress', () => {
       props: {
         title: 'El primer paso',
         dateIso: '2026-05-01',
-        dateLabel: '1 de mayo de 2026',
+        dateLabel: '01-05-2026',
         venue: 'Sala Malandar',
         city: 'Sevilla',
         report: 'Texto de crónica.',
@@ -72,7 +72,7 @@ describe('HomeSectionPress', () => {
     });
     expect(html).toContain('El primer paso');
     expect(html).toContain(
-      '<time datetime="2026-05-01">1 de mayo de 2026</time> · Sala Malandar, Sevilla',
+      '<time datetime="2026-05-01">01-05-2026</time> · Sala Malandar, Sevilla',
     );
     expect(html).toContain('Texto de crónica.');
     expect(html).toContain('Bolosur, A-49, la unión ante el caos');
@@ -81,7 +81,7 @@ describe('HomeSectionPress', () => {
 
 describe('HomeSectionConcerts', () => {
   const gig = {
-    date: { iso: '2026-12-04', label: '4 dic 2026' },
+    date: { iso: '2026-12-04', label: '04-12-2026' },
     venue: 'Fun Club',
     city: 'Sevilla',
     tickets: { href: 'https://example.org/entradas', label: 'Entradas' },

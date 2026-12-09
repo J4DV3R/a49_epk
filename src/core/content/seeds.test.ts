@@ -2,14 +2,7 @@
 // El verificador de contenido revisa cada dato; este test impide que llegue uno sin fuente.
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import {
-  formatDate,
-  isIsoDate,
-  isIsoDateTime,
-  toInstant,
-  toSchemaDate,
-  toZonedIso,
-} from '@core/domain/dates';
+import { isIsoDate, isIsoDateTime, toInstant, toSchemaDate, toZonedIso } from '@core/domain/dates';
 import { SEED_TABLES } from '@core/db/seed';
 import { EVENT_STATUSES, type EventStatus } from '@core/domain/enums';
 import { hasSource, normalizeText, sourceLiterals } from '@core/i18n/approval';
@@ -33,6 +26,14 @@ const COLLECTIONS = {
 } as const;
 
 type CollectionName = keyof typeof COLLECTIONS;
+
+/** Fecha escrita en español, como aparece en las fuentes (`20 de mayo de 2026`). */
+function writtenDate(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
+  return new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeZone: 'UTC' }).format(
+    new Date(Date.UTC(y, m - 1, d)),
+  );
+}
 
 const fuentes = readFileSync(new URL('../../../docs/fuentes.md', import.meta.url), 'utf8');
 const literals = sourceLiterals(fuentes);
@@ -112,7 +113,12 @@ function inScope(field: string, value: string, scope: string): boolean {
     return inScope('', local.slice(0, 10), scope) && containsWord(scope, local.slice(11, 16));
   }
   if (isIsoDate(value)) {
-    return containsWord(scope, value) || scope.includes(formatDate(value, 'es', 'long'));
+    // En fuentes.md la fecha puede ir en ISO, en DD-MM-AAAA o escrita ("20 de mayo de 2026").
+    return (
+      containsWord(scope, value) ||
+      scope.includes(value.split('-').reverse().join('-')) ||
+      scope.includes(writtenDate(value))
+    );
   }
   return containsWord(scope, value);
 }

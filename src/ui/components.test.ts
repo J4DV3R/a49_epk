@@ -44,7 +44,7 @@ describe('<MailReveal>', () => {
 
 describe('<EventList>', () => {
   const item = {
-    date: { iso: '2026-12-04', label: '4 dic 2026' },
+    date: { iso: '2026-12-04', label: '04-12-2026' },
     venue: 'Sala X',
     city: 'Sevilla',
     poster: { image, href: '/img/cartel.webp', alt: 'Cartel del concierto' },

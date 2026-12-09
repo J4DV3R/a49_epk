@@ -33,6 +33,7 @@ export default defineModule({
       },
     ];
   },
+  homeSection: { order: 10, load: () => import('./components/HomeBand.astro') },
   admin,
   events,
 });

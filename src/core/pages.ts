@@ -1,7 +1,7 @@
 import { t } from '@core/i18n';
 import type { Locale } from '@core/i18n/locales';
 import { HOME_ROUTE, localePrefix, routePath } from '@core/i18n/routes';
-import type { ModulePage, ModuleRegistry } from '@core/modules';
+import type { HomeSection, ModulePage, ModuleRegistry } from '@core/modules';
 
 /**
  * Páginas públicas de la web (WP13): la portada más las páginas de los módulos visibles, en el
@@ -40,6 +40,26 @@ export async function modulePages(registry: ModuleRegistry, locale: Locale): Pro
     seen.add(path);
     return true;
   });
+}
+
+export interface SiteHomeSection {
+  module: string;
+  load: HomeSection['load'];
+}
+
+/**
+ * Bloques de portada de los módulos visibles en un idioma, por su `order` (a igualdad, el del
+ * registro). Un módulo oculto no aporta bloque.
+ */
+export async function homeSections(
+  registry: ModuleRegistry,
+  locale: Locale,
+): Promise<SiteHomeSection[]> {
+  const modules = await registry.visible({ locale });
+  return modules
+    .flatMap((m, index) => (m.homeSection ? [{ m, index, section: m.homeSection }] : []))
+    .sort((a, b) => a.section.order - b.section.order || a.index - b.index)
+    .map(({ m, section }) => ({ module: m.key, load: section.load }));
 }
 
 /** Parámetro `[...path]` de Astro para una ruta completa: sin prefijo de idioma ni barras. */

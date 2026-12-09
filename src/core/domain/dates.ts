@@ -210,12 +210,16 @@ export function addDays(date: IsoDate, days: number): IsoDate {
 }
 
 /**
- * Fecha para mostrar en el idioma de la página:
- * - `short`: `4 dic 2026` (fichas de conciertos);
- * - `long`: `1 de mayo de 2026` (línea del próximo concierto, "El primer paso").
+ * Fecha para mostrar en el idioma de la página. En español, siempre DD-MM-AAAA (`04-12-2026`),
+ * la misma que se escribe en los formularios (decisión del usuario, 2026-12-09). En inglés, por
+ * estilo:
+ * - `short`: `4 Dec 2026` (listados de conciertos);
+ * - `long`: `1 May 2026` (fichas, línea del próximo concierto).
  */
 export function formatDate(value: DateValue, locale: Locale, style: 'short' | 'long'): string {
-  const [y, m, d] = calendarDate(value).split('-').map(Number) as [number, number, number];
+  const iso = calendarDate(value);
+  if (locale === 'es') return iso.split('-').reverse().join('-');
+  const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
   const options: Intl.DateTimeFormatOptions =
     style === 'long'
       ? { dateStyle: 'long', timeZone: 'UTC' }
@@ -223,6 +227,6 @@ export function formatDate(value: DateValue, locale: Locale, style: 'short' | 'l
   const text = new Intl.DateTimeFormat(LOCALE_TAGS[locale], options).format(
     new Date(Date.UTC(y, m - 1, d)),
   );
-  // Algunos motores abrevian con punto (`dic.`); la web actual escribe `4 dic 2026`.
+  // Algunos motores abrevian con punto (`Sept.`); la web escribe la abreviatura sin él.
   return style === 'short' ? text.replace(/(\p{L})\./gu, '$1') : text;
 }

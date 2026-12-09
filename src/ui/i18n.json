@@ -26,7 +26,12 @@
     "ui.notFound.title": "Página no encontrada",
     "ui.notFound.body": "La página que buscas no existe o ha cambiado de dirección.",
     "ui.notFound.back": "Volver al inicio",
-    "ui.nav.press": "Prensa"
+    "ui.nav.press": "Prensa",
+    "ui.nav.news": "Noticias",
+    "ui.lightbox.prev": "Foto anterior",
+    "ui.lightbox.next": "Foto siguiente",
+    "ui.nav.gallery": "Galería",
+    "ui.nav.epk": "EPK"
   },
   "en": {}
 }

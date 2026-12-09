@@ -288,6 +288,28 @@ Formato de cada sección:
 
 | Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
 |---|---|---|---|---|
+| `members.home.more` | `src/modules/members/i18n.json` | Conoce a la banda | Botón del bloque de portada de la banda hacia `/banda` | aprobado USR 2026-12-09 |
+| `concerts.home.next` | `src/modules/concerts/i18n.json` | Próximo concierto | Rótulo del bloque de portada cuando hay un concierto anunciado | aprobado USR 2026-12-09 |
+| `concerts.home.last` | `src/modules/concerts/i18n.json` | Último concierto | Rótulo del bloque de portada cuando no hay ninguno anunciado (hoy: Fun Club) | aprobado USR 2026-12-09 |
+| `concerts.home.all` | `src/modules/concerts/i18n.json` | Ver todos los conciertos | Botón del bloque de portada del concierto hacia `/conciertos` | aprobado USR 2026-12-09 |
+| `concerts.detail.gallery` | `src/modules/concerts/i18n.json` | Ver la galería | Botón de la ficha de concierto hacia su galería (solo si está publicada) | aprobado USR 2026-12-09 |
+| `ui.nav.news` | `src/ui/i18n.json` | Noticias | Entrada del menú y del pie, título de `/noticias`, migas de pan y título del RSS (`A-49 · Noticias`) | aprobado USR 2026-12-09 |
+| `news.home.latest` | `src/modules/news/i18n.json` | Última noticia | Rótulo del bloque de portada de la noticia más reciente | aprobado USR 2026-12-09 |
+| `news.home.all` | `src/modules/news/i18n.json` | Todas las noticias | Botón del bloque de portada hacia `/noticias` | aprobado USR 2026-12-09 |
+| `news.read` | `src/modules/news/i18n.json` | Leer la noticia | Botón del bloque de portada hacia la noticia | aprobado USR 2026-12-09 |
+| `news.rss` | `src/modules/news/i18n.json` | Suscribirse por RSS | Botón de `/noticias` hacia `/noticias/rss.xml` | aprobado USR 2026-12-09 |
+| `ui.nav.gallery` | `src/ui/i18n.json` | Galería | Entrada del menú y del pie, título de `/galeria` y migas de pan | aprobado USR 2026-12-09 |
+| `gallery.photos` | `src/modules/gallery/i18n.json` | {count} fotos | Número de fotos de cada galería en `/galeria` | aprobado USR 2026-12-09 |
+| `gallery.credit` | `src/modules/gallery/i18n.json` | Foto: {credit} | Crédito bajo cada foto de una galería (solo si consta el autor, `docs/fuentes.md` §8 duda 16) | aprobado USR 2026-12-09 |
+| `gallery.photo` | `src/modules/gallery/i18n.json` | Foto | Nombre accesible del visor al abrir una foto de galería (el de los carteles es "Cartel") | aprobado USR 2026-12-09 |
+| `ui.lightbox.prev` | `src/ui/i18n.json` | Foto anterior | Botón del visor para ir a la foto anterior de la galería (también flecha izquierda) | aprobado USR 2026-12-09 |
+| `ui.lightbox.next` | `src/ui/i18n.json` | Foto siguiente | Botón del visor para ir a la foto siguiente de la galería (también flecha derecha) | aprobado USR 2026-12-09 |
+| `ui.nav.epk` | `src/ui/i18n.json` | EPK | Entrada del menú y del pie, título de `/epk` y migas de pan | aprobado USR 2026-12-09 |
+| `epk.kit.title` | `src/modules/epk/i18n.json` | Kit de prensa | Título del bloque de fotos, logo y dossier de `/epk` | aprobado USR 2026-12-09 |
+| `epk.kit.zip` | `src/modules/epk/i18n.json` | Descargar todo (ZIP) | Botón del ZIP del kit de prensa (solo con más de un archivo) | aprobado USR 2026-12-09 |
+| `epk.docs.title` | `src/modules/epk/i18n.json` | Rider técnico | Título del bloque de rider, stage plot y hospitality de `/epk` (el usuario cambió "Documentación técnica" por este) | aprobado USR 2026-12-09 |
+| `epk.download` | `src/modules/epk/i18n.json` | Descargar | Botón de descarga de cada archivo del EPK | aprobado USR 2026-12-09 |
+| `epk.version` | `src/modules/epk/i18n.json` | Versión {version} | Versión de un documento del EPK, junto a su fecha, formato y tamaño (`Versión 7 · 06-12-2026 · PDF · 117 KB`) | aprobado USR 2026-12-09 |
 
 ## WP11 · Legal
 

@@ -1,7 +1,7 @@
 ---
 /**
  * Visor de imágenes en grande (`<dialog>` modal) para los enlaces `a[data-lightbox]`: carteles de
- * conciertos y, más adelante, galerías. Va una vez por página, en el layout. Sin soporte de
+ * conciertos y fotos de las galerías (con Anterior y Siguiente). Va una vez por página, en el layout. Sin soporte de
  * `<dialog>`, los enlaces abren la imagen (client/lightbox.ts).
  */
 import type { Locale } from '@core/i18n/locales';
@@ -19,6 +19,24 @@ const locale = resolveLocale(Astro.currentLocale, Astro.props.locale);
   <button type="button" class="pv-close" aria-label={uiText('ui.close', locale)} data-close>
     <Icon name="close" />
   </button>
+  <button
+    type="button"
+    class="pv-step pv-prev"
+    aria-label={uiText('ui.lightbox.prev', locale)}
+    data-prev
+    hidden
+  >
+    <Icon name="arrow-left" />
+  </button>
+  <button
+    type="button"
+    class="pv-step pv-next"
+    aria-label={uiText('ui.lightbox.next', locale)}
+    data-next
+    hidden
+  >
+    <Icon name="arrow-right" />
+  </button>
 </dialog>
 
 <script>
@@ -33,7 +51,7 @@ const locale = resolveLocale(Astro.currentLocale, Astro.props.locale);
     border: 1px solid var(--red);
     background: var(--bg);
     color: var(--fg);
-    max-width: min(92vw, 640px);
+    max-width: min(92vw, 1400px);
     max-height: 92vh;
     max-height: 92svh;
     overflow: visible;
@@ -51,7 +69,8 @@ const locale = resolveLocale(Astro.currentLocale, Astro.props.locale);
     height: auto;
   }
 
-  .poster-view .pv-close {
+  .poster-view .pv-close,
+  .poster-view .pv-step {
     position: absolute;
     top: 10px;
     right: 10px;
@@ -65,11 +84,27 @@ const locale = resolveLocale(Astro.currentLocale, Astro.props.locale);
     cursor: pointer;
   }
 
-  .poster-view .pv-close:hover {
+  .poster-view .pv-step {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .poster-view .pv-prev {
+    right: auto;
+    left: 10px;
+  }
+
+  .poster-view .pv-step[hidden] {
+    display: none;
+  }
+
+  .poster-view .pv-close:hover,
+  .poster-view .pv-step:hover {
     background: var(--red);
   }
 
-  .poster-view .pv-close svg {
+  .poster-view .pv-close svg,
+  .poster-view .pv-step svg {
     width: 20px;
     height: 20px;
   }

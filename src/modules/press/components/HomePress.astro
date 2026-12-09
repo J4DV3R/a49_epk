@@ -1,0 +1,41 @@
+---
+/**
+ * Bloque de portada de prensa (WP9, petición del usuario 2026-12-09): la primera mención
+ * publicada con cita, con su enlace a la publicación, y el botón a `/prensa`.
+ */
+import { inLocale } from '@core/content/localized';
+import { isPublished } from '@core/domain/visibility';
+import { routePath } from '@core/i18n/routes';
+import type { HomeSectionProps } from '@core/modules';
+import Actions from '@ui/Actions.astro';
+import Button from '@ui/Button.astro';
+import Quote from '@ui/Quote.astro';
+import Section from '@ui/Section.astro';
+import { uiText } from '@ui/text';
+import { PRESS_ROUTE } from '../routes';
+import { listPress } from '../schema';
+
+type Props = HomeSectionProps;
+
+const { locale } = Astro.props;
+const mention = (await listPress())
+  .filter((item) => isPublished.isSatisfiedBy(item))
+  .find((item) => item.quote && inLocale(item.quote, locale));
+const quote = mention?.quote ? inLocale(mention.quote, locale) : undefined;
+const pressPath = routePath(PRESS_ROUTE, locale);
+---
+
+{mention && quote && (
+  <Section id="inicio-prensa">
+    <Quote cite={{ href: mention.url, label: `${mention.outlet}, ${mention.title}` }} reveal>
+      {quote}
+    </Quote>
+    {pressPath && (
+      <Actions reveal={0.1}>
+        <Button href={pressPath} variant="ghost">
+          {uiText('ui.nav.press', locale)}
+        </Button>
+      </Actions>
+    )}
+  </Section>
+)}

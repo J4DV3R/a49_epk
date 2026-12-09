@@ -1,12 +1,14 @@
 ---
 /**
- * Iconos de trazo de main:index.html (volver arriba, cerrar) y el del menú. Decorativos: el
+ * Iconos de trazo de main:index.html (volver arriba, cerrar), el del menú y las flechas del visor. Decorativos: el
  * nombre accesible lo pone el botón que los contiene.
  */
 const paths = {
   'arrow-up': 'M12 19V5M5 12l7-7 7 7',
   close: 'M6 6l12 12M18 6L6 18',
   menu: 'M4 8h16M4 16h16',
+  'arrow-left': 'M19 12H5M12 19l-7-7 7-7',
+  'arrow-right': 'M5 12h14M12 5l7 7-7 7',
 } as const;
 
 export type IconName = keyof typeof paths;

@@ -5,7 +5,11 @@
     "concerts.ics.event": "Añadir al calendario",
     "concerts.ics.feed": "Suscribirse al calendario de conciertos",
     "concerts.calendar.google": "Google Calendar",
-    "concerts.calendar.other": "Apple, Outlook y otros"
+    "concerts.calendar.other": "Apple, Outlook y otros",
+    "concerts.home.next": "Próximo concierto",
+    "concerts.home.last": "Último concierto",
+    "concerts.home.all": "Ver todos los conciertos",
+    "concerts.detail.gallery": "Ver la galería"
   },
   "en": {}
 }

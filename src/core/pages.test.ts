@@ -5,7 +5,7 @@ import type { PageRoute } from '@core/i18n/routes';
 import { ModuleRegistry, type ModuleDefinition, type ModulePage } from '@core/modules';
 import type { Repository } from '@core/repo/Repository';
 import { registry as webRegistry } from '@modules/index';
-import { modulePages, oneLine, pageTitle, pathParam, siteNav } from './pages';
+import { homeSections, modulePages, oneLine, pageTitle, pathParam, siteNav } from './pages';
 
 type Item = { id: string };
 
@@ -84,6 +84,30 @@ describe('siteNav', () => {
 
   it('sin páginas en inglés, la navegación en inglés queda vacía', async () => {
     expect(await siteNav(webRegistry, 'en')).toEqual([]);
+  });
+});
+
+describe('homeSections', () => {
+  it('da los bloques de portada de los módulos visibles por su order', async () => {
+    const withHome = (key: string, order: number, homeOrder: number, visible = true) => ({
+      ...fakeModule(key, order, [], visible),
+      homeSection: { order: homeOrder, load: view },
+    });
+    const registry = new ModuleRegistry([
+      withHome('a', 1, 30),
+      withHome('b', 2, 10),
+      fakeModule('sin-bloque', 3, []),
+      withHome('oculto', 4, 5, false),
+    ]);
+    expect((await homeSections(registry, 'es')).map((s) => s.module)).toEqual(['b', 'a']);
+  });
+
+  it('en la web real: banda, concierto destacado y prensa (sin noticias no hay bloque)', async () => {
+    expect((await homeSections(webRegistry, 'es')).map((s) => s.module)).toEqual([
+      'members',
+      'concerts',
+      'press',
+    ]);
   });
 });
 
