@@ -1,7 +1,7 @@
 import { z } from 'astro/zod';
 import { describe, expect, it } from 'vitest';
 import { localized } from '@core/content/localized';
-import { controlValue, fieldsFromSchema, valueAt, type FieldSpec } from './fields';
+import { controlValue, FORM_LOCALES, fieldsFromSchema, valueAt, type FieldSpec } from './fields';
 
 const byName = (fields: readonly FieldSpec[]) =>
   Object.fromEntries(fields.map((field) => [field.name, field]));
@@ -75,11 +75,25 @@ describe('fieldsFromSchema()', () => {
       ['venue.name', true],
       ['venue.city', false],
     ]);
+  });
+
+  it('los campos en dos idiomas se piden solo en español (FORM_LOCALES)', () => {
+    expect(FORM_LOCALES).toEqual(['es']);
     expect(field.summary?.kind).toBe('localized');
     expect(field.summary?.fields?.map((f) => [f.name, f.locale, f.required])).toEqual([
       ['summary.es', 'es', true],
-      ['summary.en', 'en', false],
     ]);
+  });
+
+  it('punto de extensión: con `locales` se piden también otros idiomas', () => {
+    const nested = z.object({ venue: z.object({ note: localized(z.string()) }) });
+    const [venue] = fieldsFromSchema(nested, { locales: ['es', 'en'] });
+    expect(venue?.fields?.[0]?.fields?.map((f) => [f.name, f.locale, f.required])).toEqual([
+      ['venue.note.es', 'es', true],
+      ['venue.note.en', 'en', false],
+    ]);
+    const [esOnly] = fieldsFromSchema(nested);
+    expect(esOnly?.fields?.[0]?.fields?.map((f) => f.name)).toEqual(['venue.note.es']);
   });
 
   it('falla con un tipo que no sabe pintar', () => {

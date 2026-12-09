@@ -13,9 +13,7 @@
     "ui.skip": "Saltar al contenido",
     "ui.menu.label": "Menú",
     "ui.copy.action": "Copiar",
-    "ui.copy.done": "Copiado",
-    "ui.form.locale.es": "Español",
-    "ui.form.locale.en": "Inglés"
+    "ui.copy.done": "Copiado"
   },
   "en": {}
 }

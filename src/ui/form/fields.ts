@@ -12,7 +12,8 @@ import { LOCALES, type Locale } from '@core/i18n/locales';
  * - `z.email()` → `email`, `z.url()` → `url`, `z.date()` → `datetime`, `z.iso.date()` → `date`;
  * - `z.enum()` → `select`; `z.boolean()` → `checkbox`; números → `number` (entero, paso 1);
  * - listas de textos → `list` (una línea por elemento);
- * - `localized()` (`{ es, en? }`) → grupo `localized` con un campo por idioma;
+ * - `localized()` (`{ es, en? }`) → grupo `localized` con un campo por idioma editable
+ *   (`FORM_LOCALES`; por ahora solo español);
  * - otros objetos → grupo.
  * `.meta({ widget: 'hidden' })` lo deja oculto. Lo que no se sabe pintar lanza un error.
  */
@@ -55,7 +56,23 @@ export interface FieldSpec {
 export interface FieldOptions {
   /** Campos que no se piden (ids, marcas de tiempo…), por nombre de primer nivel. */
   omit?: readonly string[];
+  /** Idiomas que se editan en los campos `{ es, en }`; por defecto, `FORM_LOCALES`. */
+  locales?: readonly Locale[];
 }
+
+/**
+ * Idiomas en que se editan los campos en dos idiomas (`localized()`). Por decisión del usuario
+ * (2026-12-09), los formularios van solo en español: un campo `{ es, en }` se pide solo en `es`
+ * y se pinta como un campo normal con su etiqueta. El inglés es opcional en el esquema, así que
+ * no pedirlo no rompe la validación.
+ *
+ * Punto de extensión para editar también en inglés:
+ * 1. añadir `'en'` aquí (o pasar `locales` a `fieldsFromSchema()` para un formulario concreto);
+ * 2. dar a `<Field>` el texto de cada idioma con `FieldTexts.language` (en `FieldFactory.astro`,
+ *    desde claves i18n nuevas que se apuntan en docs/textos-pendientes.md).
+ * Con más de un idioma, `<Field>` pinta el grupo como un `<fieldset>` con un campo por idioma.
+ */
+export const FORM_LOCALES: readonly Locale[] = ['es'];
 
 /** Longitud a partir de la cual un texto se pide en un área de varias líneas. */
 export const TEXTAREA_FROM = 200;
@@ -195,12 +212,24 @@ function describeObject(node: JsonSchema, parent: string[], omit: readonly strin
     });
 }
 
+/** Deja en los grupos `localized` solo los idiomas que se editan. */
+function keepLocales(fields: readonly FieldSpec[], locales: readonly Locale[]): FieldSpec[] {
+  return fields.map((field) => {
+    if (!field.fields) return field;
+    const children =
+      field.kind === 'localized'
+        ? field.fields.filter((child) => child.locale && locales.includes(child.locale))
+        : keepLocales(field.fields, locales);
+    return { ...field, fields: children };
+  });
+}
+
 /** Campos del formulario de un esquema de objeto, en el orden del esquema. */
 export function fieldsFromSchema(
   schema: z.ZodObject,
-  { omit = [] }: FieldOptions = {},
+  { omit = [], locales = FORM_LOCALES }: FieldOptions = {},
 ): FieldSpec[] {
-  return describeObject(toJson(schema), [], omit);
+  return keepLocales(describeObject(toJson(schema), [], omit), locales);
 }
 
 /** Valor de un campo en un objeto de valores, siguiendo su ruta. */

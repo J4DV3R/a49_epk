@@ -6,6 +6,9 @@
  * - ayuda, si existe: `<labels>.<nombre>.hint`;
  * - opciones de una lista: `<labels>.<nombre>.<valor>` (si no existe, el valor).
  * Va dentro del `<form>` del módulo, que pone la acción, el antispam y el botón.
+ * Los campos en dos idiomas se piden solo en español (`FORM_LOCALES` en fields.ts). Para pedir
+ * también el inglés, además de añadirlo allí, define aquí `texts.language` con las claves i18n
+ * del nombre de cada idioma.
  */
 import type { z } from 'astro/zod';
 import { hasText, t } from '@core/i18n';

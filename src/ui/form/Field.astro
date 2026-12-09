@@ -2,18 +2,26 @@
 /**
  * Un campo de formulario accesible a partir de su `FieldSpec` (fields.ts): etiqueta asociada,
  * ayuda y error enlazados con `aria-describedby`, `aria-invalid`, `required` y límites nativos.
- * Los grupos (`group`, `localized`) son un `<fieldset>` con su `<legend>`; en `localized`, cada
- * idioma lleva su nombre como etiqueta. Los textos llegan resueltos por funciones.
+ * Los grupos (`group`) son un `<fieldset>` con su `<legend>`. Un campo en dos idiomas
+ * (`localized`) con un solo idioma editable (`FORM_LOCALES`, hoy solo `es`) se pinta como ese
+ * campo, con la etiqueta, la ayuda y el error del grupo; con varios idiomas, como un `<fieldset>`
+ * con un campo por idioma etiquetado con `texts.language`. Los textos llegan resueltos por
+ * funciones.
  */
 import type { Locale } from '@core/i18n/locales';
 import { cx } from '../attrs';
-import { resolveLocale, uiText } from '../text';
+import { resolveLocale } from '../text';
 import { controlValue, valueAt, type FieldSpec } from './fields';
 
 export interface FieldTexts {
   label: (spec: FieldSpec) => string;
   hint?: (spec: FieldSpec) => string | undefined;
   option?: (spec: FieldSpec, option: string) => string;
+  /**
+   * Nombre de cada idioma en un campo en varios idiomas. Solo hace falta al editar más de un
+   * idioma (punto de extensión: `FORM_LOCALES` en fields.ts).
+   */
+  language?: (locale: Locale) => string;
 }
 
 interface Props {
@@ -28,9 +36,22 @@ interface Props {
 const { spec, texts, values, errors = {}, idPrefix = 'f', locale: override } = Astro.props;
 const locale = resolveLocale(Astro.currentLocale, override);
 const id = `${idPrefix}-${spec.path.join('-')}`;
-const label = spec.locale ? uiText(`ui.form.locale.${spec.locale}`, locale) : texts.label(spec);
+const label = spec.locale && texts.language ? texts.language(spec.locale) : texts.label(spec);
 const hint = texts.hint?.(spec);
 const error = errors[spec.name];
+// Campo en dos idiomas con un solo idioma editable: se pinta como ese campo, con los textos y el
+// error del grupo.
+const single = spec.kind === 'localized' && spec.fields?.length === 1 ? spec.fields[0] : undefined;
+const singleTexts: FieldTexts = {
+  label: () => label,
+  hint: () => hint,
+  ...(texts.option && { option: texts.option }),
+};
+const singleErrors =
+  single && error && !errors[single.name] ? { ...errors, [single.name]: error } : errors;
+if (spec.kind === 'localized' && !single && !texts.language) {
+  throw new Error(`Field: el campo "${spec.name}" está en varios idiomas y falta texts.language`);
+}
 const hintId = hint ? `${id}-hint` : undefined;
 const errorId = error ? `${id}-error` : undefined;
 const describedBy = cx(hintId, errorId);
@@ -51,6 +72,15 @@ const isGroup = spec.kind === 'group' || spec.kind === 'localized';
 
 {spec.kind === 'hidden' ? (
   <input type="hidden" name={spec.name} value={value} />
+) : single ? (
+  <Astro.self
+    spec={single}
+    texts={singleTexts}
+    values={values}
+    errors={singleErrors}
+    idPrefix={idPrefix}
+    locale={locale}
+  />
 ) : isGroup ? (
   <fieldset class="field-group" aria-describedby={describedBy}>
     <legend>{label}</legend>

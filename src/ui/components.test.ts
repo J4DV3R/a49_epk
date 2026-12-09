@@ -201,11 +201,30 @@ describe('<Field> y <FieldFactory>', () => {
     expect(html).not.toContain('<option value=""');
   });
 
-  it('dos idiomas: un fieldset con un campo por idioma', async () => {
-    const html = await render(2);
+  it('dos idiomas: solo en español, como un campo con la etiqueta y el error del grupo', async () => {
+    const html = await container.renderToString(Field, {
+      props: { spec: fields[2], texts, errors: { summary: 'Obligatorio' } },
+    });
+    expect(html).not.toContain('<fieldset');
+    expect(html).toContain('<label for="f-summary-es">Etiqueta summary</label>');
+    expect(html).toMatch(/<input[^>]*id="f-summary-es"[^>]*name="summary.es"[^>]*required/);
+    expect(html).toContain('aria-describedby="f-summary-es-error"');
+    expect(html).not.toContain('summary.en');
+  });
+
+  it('punto de extensión: con más idiomas, un fieldset etiquetado con texts.language', async () => {
+    const [multi] = fieldsFromSchema(z.object({ summary: localized(z.string()) }), {
+      locales: ['es', 'en'],
+    });
+    const html = await container.renderToString(Field, {
+      props: { spec: multi, texts: { ...texts, language: (l: string) => `Idioma ${l}` } },
+    });
     expect(html).toContain('<legend>Etiqueta summary</legend>');
-    expect(html).toContain('<label for="f-summary-es">Español</label>');
-    expect(html).toContain('<label for="f-summary-en">Inglés</label>');
+    expect(html).toContain('<label for="f-summary-es">Idioma es</label>');
+    expect(html).toContain('<label for="f-summary-en">Idioma en</label>');
+    await expect(
+      container.renderToString(Field, { props: { spec: multi, texts } }),
+    ).rejects.toThrow(/texts.language/);
   });
 
   it('casilla obligatoria (consentimiento)', async () => {
