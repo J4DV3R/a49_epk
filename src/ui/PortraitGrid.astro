@@ -1,6 +1,7 @@
 ---
 /**
- * Rejilla de retratos (6 columnas; 3 por debajo de 1000 px; 2 en móvil). Los retratos se revelan
+ * Rejilla de retratos grandes, de dos en dos en todos los tamaños de pantalla, centrada y con un
+ * ancho máximo para que cada retrato no pase de su variante de 800 px. Los retratos se revelan
  * en cascada, 0,08 s uno tras otro, como en main:index.html.
  */
 import { cx, spaceClass } from './attrs';
@@ -15,34 +16,29 @@ interface Props {
 }
 
 const { portraits, space = '2xl', stagger = 0.08 } = Astro.props;
-const DEFAULT_SIZES = '(max-width: 560px) 45vw, (max-width: 1000px) 30vw, 180px';
+const DEFAULT_SIZES = '(max-width: 1040px) 46vw, 470px';
 // Redondeo para que la cascada dé .08, .16, .24… y no 0.24000000000000002
 const delayOf = (index: number) => Math.round(index * stagger * 100) / 100;
 ---
 
-<div class={cx('six', spaceClass(space))}>
+<div class={cx('portraits', spaceClass(space))}>
   {portraits.map((portrait, index) => (
     <Portrait sizes={DEFAULT_SIZES} {...portrait} delay={delayOf(index)} />
   ))}
 </div>
 
 <style is:global>
-  .six {
+  .portraits {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 40px clamp(20px, 2.4vw, 32px);
-  }
-
-  @media (max-width: 1000px) {
-    .six {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(40px, 5vw, 64px) clamp(20px, 4vw, 48px);
+    max-width: 1000px;
+    margin-inline: auto;
   }
 
   @media (max-width: 560px) {
-    .six {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 32px 20px;
+    .portraits {
+      gap: 32px 16px;
     }
   }
 </style>

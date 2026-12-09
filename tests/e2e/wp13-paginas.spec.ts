@@ -114,7 +114,7 @@ test.describe('WP13 · Páginas del MVP', () => {
     for (const text of ['Seis formas de', 'Un sonido', 'Del ensayo']) {
       await expect(page.getByRole('heading', { name: text })).toBeVisible();
     }
-    await expect(page.locator('.six .member')).toHaveCount(6);
+    await expect(page.locator('.portraits .member')).toHaveCount(6);
     await expect(page.locator('nav.nav a')).toHaveCount(4);
     await expect(page.getByRole('heading', { name: 'El primer paso' })).toHaveCount(0);
     expect(await jsonLdTypes(page)).toEqual(['BreadcrumbList']);
