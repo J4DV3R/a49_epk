@@ -1,0 +1,47 @@
+---
+import { site } from '@core/config/site';
+import { DEFAULT_LOCALE } from '@core/i18n/locales';
+import Actions from '@ui/Actions.astro';
+import Button from '@ui/Button.astro';
+import Section from '@ui/Section.astro';
+import { uiText } from '@ui/text';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const locale = DEFAULT_LOCALE;
+const title = uiText('ui.notFound.title', locale);
+const body = uiText('ui.notFound.body', locale);
+const back = uiText('ui.notFound.back', locale);
+---
+
+<BaseLayout
+  seo={{
+    title: `${title} · ${site.name}`,
+    description: body,
+    locale,
+    path: '/404',
+    noindex: true,
+  }}
+  footer={false}
+>
+  <Section rays="center" class="not-found">
+    <h1>404</h1>
+    <p class="lead">{title}</p>
+    <p>{body}</p>
+    <Actions>
+      <Button href="/">{back}</Button>
+    </Actions>
+  </Section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    min-height: 70svh;
+    display: grid;
+    align-items: center;
+  }
+
+  .not-found h1 {
+    font-size: clamp(72px, 12vw, 160px);
+    margin-bottom: 18px;
+  }
+</style>

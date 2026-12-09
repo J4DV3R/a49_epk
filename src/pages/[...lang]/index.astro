@@ -1,0 +1,274 @@
+---
+import { site } from '@core/config/site';
+import { content } from '@core/content';
+import { inLocale } from '@core/content/localized';
+import type { Concert } from '@core/content/schemas';
+import { splitConcerts } from '@core/domain/concertStatus';
+import { formatDate } from '@core/domain/dates';
+import type { Locale } from '@core/i18n/locales';
+import { HOME_ROUTE, localeStaticPaths, routeAlternates, routePath } from '@core/i18n/routes';
+import { homeJsonLd } from '@core/seo/home';
+import HomeSectionClosing from '@modules/concerts/components/HomeSectionClosing.astro';
+import HomeSectionConcerts from '@modules/concerts/components/HomeSectionConcerts.astro';
+import HomeSectionContact from '@modules/contact/components/HomeSectionContact.astro';
+import HomeSectionMembers from '@modules/members/components/HomeSectionMembers.astro';
+import HomeSectionPress from '@modules/press/components/HomeSectionPress.astro';
+import type { EventItem } from '@ui/EventList.astro';
+import Hero from '@ui/Hero.astro';
+import { largestPath, toStaticImage } from '@ui/media';
+import type { PortraitProps } from '@ui/Portrait.astro';
+import { uiText } from '@ui/text';
+import type { NavEntry, StaticImage } from '@ui/types';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export function getStaticPaths() {
+  return localeStaticPaths(HOME_ROUTE);
+}
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const now = new Date();
+
+const [sections, members, concerts, venues, press, media, jsonld] = await Promise.all([
+  content.sections(),
+  content.members(),
+  content.concerts(),
+  content.venues(),
+  content.press(),
+  content.media(),
+  homeJsonLd({ locale, now }),
+]);
+
+const sectionMap = new Map(sections.map((section) => [section.id, section]));
+
+function resolveMedia(
+  id: string | undefined,
+  preferredWidth?: number,
+): {
+  image: StaticImage;
+  alt: string;
+} {
+  if (!id) throw new Error('Falta el identificador de imagen de una sección de portada');
+  const asset = media.get(id);
+  if (!asset) throw new Error(`No existe la imagen "${id}"`);
+  const alt = asset.alt && inLocale(asset.alt, locale);
+  if (!alt) throw new Error(`Falta el alt de "${id}" en "${locale}"`);
+  return { image: toStaticImage(asset, preferredWidth), alt };
+}
+
+function sectionCopy(id: string) {
+  const section = sectionMap.get(id);
+  if (!section) throw new Error(`Falta la sección "${id}"`);
+  const title = inLocale(section.title, locale);
+  if (!title) throw new Error(`Falta el título de "${id}" en "${locale}"`);
+  const { image, alt } = resolveMedia(section.image_id, 1400);
+  const paragraphs = section.paragraphs.map((paragraph) => {
+    const text = inLocale(paragraph.text, locale);
+    if (!text) throw new Error(`Falta un párrafo de "${id}" en "${locale}"`);
+    return { key: paragraph.key, text, lead: paragraph.lead };
+  });
+  return { id: section.id, title, paragraphs, image, imageAlt: alt };
+}
+
+const band = sectionCopy('banda');
+const six = sectionCopy('seis');
+const sound = sectionCopy('sonido');
+const stageRaw = sectionCopy('escenario');
+const instruments = stageRaw.paragraphs.find((p) => p.key === 'instrumentos')?.text;
+if (!instruments) throw new Error('Falta el párrafo de instrumentos en "escenario"');
+const stage = {
+  ...stageRaw,
+  paragraphs: stageRaw.paragraphs.filter((p) => p.key !== 'instrumentos'),
+  instruments,
+};
+
+const portraits: PortraitProps[] = members.map((member) => {
+  const asset = member.photo_id ? media.get(member.photo_id) : undefined;
+  if (!asset) throw new Error(`Falta el retrato de "${member.name}"`);
+  const alt = asset.alt && inLocale(asset.alt, locale);
+  const role = inLocale(member.role, locale);
+  if (!alt || !role) throw new Error(`Faltan textos del miembro "${member.name}" en "${locale}"`);
+  return {
+    image: toStaticImage(asset),
+    alt,
+    name: member.name,
+    role,
+    tone: asset.bw_filter,
+  };
+});
+
+const firstStepConcert = concerts.find(
+  (c) =>
+    c.report_title && inLocale(c.report_title, locale) && c.report && inLocale(c.report, locale),
+);
+const firstStep = (() => {
+  if (!firstStepConcert) return undefined;
+  const venue = venues.get(firstStepConcert.venue_id);
+  if (!venue) throw new Error(`Falta la sala de "${firstStepConcert.id}"`);
+  const title = firstStepConcert.report_title && inLocale(firstStepConcert.report_title, locale);
+  const report = firstStepConcert.report && inLocale(firstStepConcert.report, locale);
+  if (!title || !report) return undefined;
+  const { image, alt } = resolveMedia(firstStepConcert.report_image_id, 1200);
+  const mention = press.find(
+    (p) => p.concert_id === firstStepConcert.id && p.quote && inLocale(p.quote, locale),
+  );
+  const quoteText = mention?.quote ? inLocale(mention.quote, locale) : undefined;
+  return {
+    title,
+    dateIso: firstStepConcert.date,
+    dateLabel: formatDate(firstStepConcert.date, locale, 'long'),
+    venue: venue.name,
+    city: venue.city,
+    report,
+    image,
+    imageAlt: alt,
+    quote:
+      mention && quoteText
+        ? {
+            text: quoteText,
+            citeLabel: `${mention.outlet}, ${mention.title}`,
+            citeHref: mention.url,
+          }
+        : undefined,
+  };
+})();
+
+const { upcoming: upcomingConcerts, past: pastConcerts } = splitConcerts(
+  concerts,
+  (c) => c.starts_at ?? c.date,
+  now,
+);
+
+function toEventItem(concert: Concert, isUpcoming: boolean): EventItem {
+  const venue = venues.get(concert.venue_id);
+  if (!venue) throw new Error(`Falta la sala de "${concert.id}"`);
+  const posterAsset = concert.poster_id ? media.get(concert.poster_id) : undefined;
+  const posterAlt = posterAsset?.alt ? inLocale(posterAsset.alt, locale) : undefined;
+  return {
+    date: { iso: concert.date, label: formatDate(concert.date, locale, 'short') },
+    venue: venue.name,
+    city: venue.city,
+    poster:
+      posterAsset && posterAlt
+        ? {
+            image: toStaticImage(posterAsset, 500),
+            href: largestPath(posterAsset),
+            alt: posterAlt,
+          }
+        : undefined,
+    tickets:
+      isUpcoming && concert.tickets_url
+        ? { href: concert.tickets_url, label: uiText('ui.concerts.tickets', locale) }
+        : undefined,
+  };
+}
+
+const upcoming = upcomingConcerts.map((c) => toEventItem(c, true));
+const past = pastConcerts.map((c) => toEventItem(c, false));
+const concertsSection = sectionMap.get('conciertos');
+const concertsTitle = (concertsSection && inLocale(concertsSection.title, locale)) ?? '';
+
+const contact = sectionCopy('contacto');
+// Provisional en WP5; WP6 lo moverá al módulo `contact`. Nunca aparece en el HTML ni en el JSON-LD.
+const BAND_EMAIL = ['a49rockband', 'gmail.com'].join('@');
+
+const closingSection = sectionMap.get('cierre');
+if (!closingSection) throw new Error('Falta la sección "cierre"');
+const closingTitle = inLocale(closingSection.title, locale);
+if (!closingTitle) throw new Error(`Falta el título de "cierre" en "${locale}"`);
+const closingMedia = resolveMedia(closingSection.image_id, 1400);
+const linktree = site.social.find((s) => s.network === 'linktree');
+if (!linktree) throw new Error('Falta Linktree en site.social');
+const nextConcertData = upcomingConcerts[0];
+const nextConcert = (() => {
+  if (!nextConcertData) return undefined;
+  const venue = venues.get(nextConcertData.venue_id);
+  if (!venue) throw new Error(`Falta la sala de "${nextConcertData.id}"`);
+  return {
+    dateLabel: formatDate(nextConcertData.date, locale, 'long'),
+    venue: venue.name,
+    city: venue.city,
+    ticketsUrl: nextConcertData.tickets_url,
+  };
+})();
+
+const hasAnyConcerts = upcoming.length > 0 || past.length > 0;
+const navEntries: NavEntry[] = [
+  { href: '#inicio', label: uiText('ui.nav.home', locale) },
+  { href: `#${band.id}`, label: uiText('ui.nav.band', locale) },
+  { href: `#${six.id}`, label: uiText('ui.nav.six', locale) },
+  { href: `#${sound.id}`, label: uiText('ui.nav.sound', locale) },
+  { href: `#${stage.id}`, label: uiText('ui.nav.stage', locale) },
+  ...(hasAnyConcerts ? [{ href: '#conciertos', label: uiText('ui.nav.concerts', locale) }] : []),
+  { href: `#${contact.id}`, label: uiText('ui.nav.contact', locale) },
+];
+
+const logoImage: StaticImage = {
+  src: '/img/logo-1080.webp',
+  srcset: [
+    { src: '/img/logo-600.webp', width: 600 },
+    { src: '/img/logo-1080.webp', width: 1080 },
+  ],
+  width: 1080,
+  height: 1080,
+};
+const logoSizes = '(max-width: 600px) 300px, (max-width: 900px) 100vw, 900px';
+
+const pageTitle = inLocale(site.title, locale);
+const pageDescription = inLocale(site.description, locale);
+const canonicalPath = routePath(HOME_ROUTE, locale);
+if (!pageTitle || !pageDescription || canonicalPath === undefined) {
+  throw new Error(`Faltan metadatos de portada en "${locale}"`);
+}
+---
+
+<BaseLayout
+  seo={{
+    title: pageTitle,
+    description: pageDescription,
+    locale,
+    path: canonicalPath,
+    alternates: routeAlternates(HOME_ROUTE),
+    jsonld,
+  }}
+  sections={navEntries}
+  menu={navEntries}
+  footer={false}
+>
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    type="image/webp"
+    imagesrcset="/img/logo-600.webp 600w, /img/logo-1080.webp 1080w"
+    imagesizes={logoSizes}
+    fetchpriority="high"
+  />
+  <Hero logo={logoImage} title={pageTitle} next={`#${band.id}`} sizes={logoSizes} locale={locale} />
+  <HomeSectionMembers band={band} six={six} sound={sound} stage={stage} portraits={portraits}>
+    {firstStep && <HomeSectionPress {...firstStep} />}
+  </HomeSectionMembers>
+  <HomeSectionConcerts title={concertsTitle} upcoming={upcoming} past={past} locale={locale} />
+  <HomeSectionContact
+    id={contact.id}
+    title={contact.title}
+    lead={contact.paragraphs[0]?.text ?? ''}
+    social={site.social}
+    email={BAND_EMAIL}
+    image={contact.image}
+    imageAlt={contact.imageAlt}
+    locale={locale}
+  />
+  <HomeSectionClosing
+    id={closingSection.id}
+    title={closingTitle}
+    image={closingMedia.image}
+    imageAlt={closingMedia.alt}
+    followHref={linktree.url}
+    nextConcert={nextConcert}
+    locale={locale}
+  />
+</BaseLayout>

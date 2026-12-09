@@ -1,0 +1,56 @@
+---
+/**
+ * Bloque "El primer paso" en portada: crónica del concierto de Malandar + cita de prensa.
+ * Props de vista propias (sin depender de `schema.ts`).
+ */
+import { reveal } from '@ui/attrs';
+import Eyebrow from '@ui/Eyebrow.astro';
+import Photo from '@ui/Photo.astro';
+import Quote from '@ui/Quote.astro';
+import Row from '@ui/Row.astro';
+import type { StaticImage } from '@ui/types';
+
+export interface PressQuoteCopy {
+  text: string;
+  citeLabel: string;
+  citeHref: string;
+}
+
+interface Props {
+  title: string;
+  dateIso: string;
+  dateLabel: string;
+  venue: string;
+  city: string;
+  report: string;
+  image: StaticImage;
+  imageAlt: string;
+  quote?: PressQuoteCopy;
+}
+
+const { title, dateIso, dateLabel, venue, city, report, image, imageAlt, quote } = Astro.props;
+---
+
+<Row flip space="3xl">
+  <Photo
+    image={image}
+    alt={imageAlt}
+    ratio="4:3"
+    frame
+    reveal="rise"
+    media
+    sizes="(max-width: 820px) 92vw, (max-width: 1240px) 46vw, 560px"
+  />
+  <div>
+    <h2 class="reveal">{title}</h2>
+    <Eyebrow variant="date" reveal={0.1}>
+      <time datetime={dateIso}>{dateLabel}</time> · {venue}, {city}
+    </Eyebrow>
+    <p {...reveal(0.15)}>{report}</p>
+    {quote && (
+      <Quote cite={{ href: quote.citeHref, label: quote.citeLabel }} reveal={0.2}>
+        {quote.text}
+      </Quote>
+    )}
+  </div>
+</Row>

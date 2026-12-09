@@ -1,0 +1,41 @@
+---
+/**
+ * Sección "Conciertos" en portada: próximos y anteriores. Si no hay ninguno, no se pinta nada.
+ */
+import type { Locale } from '@core/i18n/locales';
+import EventList, { type EventItem } from '@ui/EventList.astro';
+import Section from '@ui/Section.astro';
+import { resolveLocale, uiText } from '@ui/text';
+
+interface Props {
+  id?: string;
+  title: string;
+  upcoming: readonly EventItem[];
+  past: readonly EventItem[];
+  locale?: Locale;
+}
+
+const { id = 'conciertos', title, upcoming, past, locale: override } = Astro.props;
+const locale = resolveLocale(Astro.currentLocale, override);
+const hasConcerts = upcoming.length > 0 || past.length > 0;
+---
+
+{hasConcerts && (
+  <Section id={id} rays="center">
+    <h2 class="reveal">{title}</h2>
+    <EventList
+      variant="upcoming"
+      id="gigs-next"
+      label={uiText('ui.concerts.upcoming', locale)}
+      items={upcoming}
+      locale={locale}
+    />
+    <EventList
+      variant="past"
+      id="gigs-past"
+      label={uiText('ui.concerts.past', locale)}
+      items={past}
+      locale={locale}
+    />
+  </Section>
+)}
