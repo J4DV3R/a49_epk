@@ -22,7 +22,7 @@ Formato de cada sección:
 
 | Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
 |---|---|---|---|---|
-| `ui.skip` | `src/ui/i18n.json` | Saltar al contenido | Enlace de salto al contenido principal, visible solo al recibir el foco con el teclado (`SkipLink`) | pendiente |
+| `ui.skip` | `src/ui/i18n.json` | Saltar al contenido | Enlace de salto al contenido principal, visible solo al recibir el foco con el teclado (`SkipLink`) | aprobado USR 2026-12-09 |
 | `ui.menu.label` | `src/ui/i18n.json` | Menú | Nombre accesible del botón que abre el menú a pantalla completa (`Menu`) | aprobado USR 2026-12-09 |
 | `ui.copy.action` | `src/ui/i18n.json` | Copiar | Botón de copiar al portapapeles (bio del EPK, `CopyButton`) | aprobado USR 2026-12-09 |
 | `ui.copy.done` | `src/ui/i18n.json` | Copiado | Confirmación tras copiar, anunciada a los lectores de pantalla (`CopyButton`) | aprobado USR 2026-12-09 |
