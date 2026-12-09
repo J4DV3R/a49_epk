@@ -54,6 +54,9 @@ describe('BaseRepository (Repository + Template Method)', () => {
     await expect(repo.create({ ...ana, status: 'archivado' })).rejects.toBeInstanceOf(z.ZodError);
     // Campos { es, en }: el español es obligatorio y ningún idioma puede ir vacío.
     await expect(repo.create({ ...ana, role: 'Voz' })).rejects.toBeInstanceOf(z.ZodError);
+    await expect(repo.create({ ...ana, role: { es: 'Voz', fr: 'Voix' } })).rejects.toBeInstanceOf(
+      z.ZodError,
+    );
     await expect(repo.create({ ...ana, role: { en: 'Vocals' } })).rejects.toBeInstanceOf(
       z.ZodError,
     );
@@ -78,6 +81,7 @@ describe('BaseRepository (Repository + Template Method)', () => {
     const updated = await repo.update(created.id, {
       name: 'Ana B.',
       id: 'otro',
+      created_at: '2000-01-01T00:00:00Z',
       status: 'published',
     });
     expect(updated).toMatchObject({
@@ -87,6 +91,7 @@ describe('BaseRepository (Repository + Template Method)', () => {
       slug: 'ana',
     });
     expect(updated.updated_at.getTime()).toBeGreaterThanOrEqual(created.updated_at.getTime());
+    expect(updated.created_at).toEqual(created.created_at);
     expect(saved).toHaveBeenLastCalledWith({
       entity: 'members',
       id: created.id,

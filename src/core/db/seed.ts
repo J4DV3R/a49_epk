@@ -120,6 +120,8 @@ export async function seedDatabase(
     }),
   );
 
+  // Una sentencia por fila, construida para la conexión en la que se ejecuta.
+  const statements: ((target: Database) => PromiseLike<unknown>)[] = [];
   for (const { name, table, rows } of plan) {
     const columns = getTableColumns(table) as Record<string, PgColumn>;
     for (const row of rows) {
@@ -128,14 +130,60 @@ export async function seedDatabase(
         const column = columns[key];
         if (key !== 'id' && column) set[key] = sql.raw(`excluded."${column.name}"`);
       }
-      const insert = db.insert(table).values(row);
-      await (Object.keys(set).length
-        ? insert.onConflictDoUpdate({ target: table.id, set })
-        : insert.onConflictDoNothing());
+      statements.push((target) => {
+        const insert = target.insert(table).values(row);
+        return Object.keys(set).length
+          ? insert.onConflictDoUpdate({ target: table.id, set })
+          : insert.onConflictDoNothing();
+      });
     }
     report.loaded[name] = rows.length;
   }
+
+  try {
+    await runAtomically(db, statements);
+  } catch (error) {
+    throw new SeedError(`No se cargó ninguna semilla: ${describeDbError(error)}`, {
+      cause: error,
+    });
+  }
   return report;
+}
+
+/**
+ * Todo o nada: si una fila falla (p. ej., una referencia a un registro que no existe), no se
+ * carga ninguna. Con el driver HTTP de Neon, `batch()` (una transacción no interactiva); con
+ * los demás (PGlite en las pruebas), `transaction()`.
+ */
+async function runAtomically(
+  db: Database,
+  statements: readonly ((target: Database) => PromiseLike<unknown>)[],
+): Promise<void> {
+  if (statements.length === 0) return;
+  const batch = (db as { batch?: (queries: unknown[]) => Promise<unknown> }).batch;
+  if (typeof batch === 'function') {
+    await batch.call(
+      db,
+      statements.map((build) => build(db)),
+    );
+    return;
+  }
+  await db.transaction(async (tx) => {
+    for (const build of statements) await build(tx as unknown as Database);
+  });
+}
+
+/** Mensaje útil sin volcar la consulta entera (constraint y detalle de Postgres). */
+function describeDbError(error: unknown): string {
+  let current: unknown = error;
+  for (let depth = 0; depth < 5 && current && typeof current === 'object'; depth++) {
+    const { constraint, detail } = current as { constraint?: unknown; detail?: unknown };
+    if (typeof constraint === 'string' || typeof detail === 'string') {
+      return [constraint, detail].filter((part) => typeof part === 'string').join(': ');
+    }
+    current = (current as { cause?: unknown }).cause;
+  }
+  return error instanceof Error ? error.message : String(error);
 }
 
 /** Lee `<dir>/*.json` como `{ nombre: contenido }`. */

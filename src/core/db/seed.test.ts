@@ -2,7 +2,8 @@ import { existsSync } from 'node:fs';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Database } from './client';
 import { concerts, media, members, settings, venues } from './schema';
 import { DEFAULT_SEEDS_DIR, loadSeedFiles, SEED_TABLES, SeedError, seedDatabase } from './seed';
 import { createTestDatabase, type TestDatabase } from './testing';
@@ -62,6 +63,28 @@ describe('seedDatabase', () => {
     expect(row).toMatchObject(concert);
     expect((await t.db.select().from(members))[0]).toMatchObject(member);
     expect((await t.db.select().from(settings))[0]?.modules).toEqual({ news: { enabled: false } });
+  });
+
+  it('con el driver HTTP de Neon carga todo en un solo batch (transacción)', async () => {
+    const batch = vi.fn(async (queries: PromiseLike<unknown>[]) => {
+      for (const query of queries) await query;
+    });
+    const neonLike = Object.assign(Object.create(t.db) as object, { batch }) as unknown as Database;
+    await seedDatabase(neonLike, { venues: seeds.venues, concerts: seeds.concerts });
+    expect(batch).toHaveBeenCalledOnce();
+    expect(batch.mock.calls[0]?.[0]).toHaveLength(2);
+    expect(await t.db.select().from(concerts)).toHaveLength(1);
+  });
+
+  it('si una fila falla en la base de datos, no se carga ninguna y se dice cuál', async () => {
+    const bad = { venues: seeds.venues, concerts: [{ ...concert, venue_id: 'no-existe' }] };
+    await expect(seedDatabase(t.db, bad)).rejects.toThrow(/concerts_venue_id_venues_id_fk/);
+    expect(await t.db.select().from(venues)).toHaveLength(0);
+  });
+
+  it('los campos { es, en } no admiten otras claves', async () => {
+    const bad = { members: [{ ...member, role: { es: 'Voz', fr: 'Voix' } }] };
+    await expect(seedDatabase(t.db, bad)).rejects.toThrow(/members\[0\].*role/);
   });
 
   it('se puede repetir: actualiza por id sin duplicar', async () => {

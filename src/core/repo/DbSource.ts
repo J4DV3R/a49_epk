@@ -24,6 +24,10 @@ import { BaseRepository, type TableWithId } from './BaseRepository';
  * módulo.
  *
  * Las colecciones se llaman como las tablas (`concerts`, `members`, `posts`…).
+ *
+ * Las tablas sin `status` (`media`, `venues`, `gallery_items`) se devuelven enteras: no se
+ * filtran según si las enlaza contenido publicado. Eso le toca a cada módulo en WP6, que lee los
+ * medios, salas y fotos a partir de sus propios registros publicados.
  */
 export const CONTENT_COLLECTIONS: Readonly<Record<string, TableWithId>> = {
   settings,

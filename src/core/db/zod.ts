@@ -32,6 +32,18 @@ import {
  */
 const factory = createSchemaFactory({ zodInstance: z, coerce: { date: true } });
 
+/** Columnas que pone la base de datos: no se aceptan en una modificación (se descartan). */
+const MANAGED_COLUMNS = ['id', 'created_at', 'updated_at'] as const;
+type ManagedColumn = (typeof MANAGED_COLUMNS)[number];
+
+/** Esquema de modificación sin `id`, `created_at` ni `updated_at`. */
+function forUpdate<S extends z.ZodObject>(schema: S) {
+  const mask = Object.fromEntries(
+    MANAGED_COLUMNS.filter((key) => key in schema.shape).map((key) => [key, true as const]),
+  );
+  return schema.omit(mask as never) as unknown as z.ZodObject<Omit<S['shape'], ManagedColumn>>;
+}
+
 /** Esquemas de lectura, alta y modificación de una tabla, sin refinar. */
 export function baseSchemas<TTable extends Table>(table: TTable) {
   return {
@@ -40,11 +52,12 @@ export function baseSchemas<TTable extends Table>(table: TTable) {
     /** Alta: las columnas con valor por defecto son opcionales. */
     insert: factory.createInsertSchema(table),
     /** Modificación parcial. */
-    update: factory.createUpdateSchema(table),
+    update: forUpdate(factory.createUpdateSchema(table)),
   };
 }
 
-const localizedText = localized(z.string());
+/** `{ es, en }` estricto: cualquier otra clave (`fr`, una errata…) es un error, no se descarta. */
+const localizedText = z.strictObject(localized(z.string()).shape);
 const text = () => localizedText;
 const textList = () => z.array(z.string());
 const moduleSettings = () =>
@@ -53,7 +66,7 @@ const moduleSettings = () =>
 export const settingsBase = {
   select: factory.createSelectSchema(settings, { modules: moduleSettings }),
   insert: factory.createInsertSchema(settings, { modules: moduleSettings }),
-  update: factory.createUpdateSchema(settings, { modules: moduleSettings }),
+  update: forUpdate(factory.createUpdateSchema(settings, { modules: moduleSettings })),
 };
 
 /** Variantes de menor a mayor ancho, sin repetir (ADR-0003). */
@@ -75,13 +88,13 @@ const mediaRefine = { alt: text, variants: mediaVariants };
 export const mediaBase = {
   select: factory.createSelectSchema(media, mediaRefine),
   insert: factory.createInsertSchema(media, mediaRefine),
-  update: factory.createUpdateSchema(media, mediaRefine),
+  update: forUpdate(factory.createUpdateSchema(media, mediaRefine)),
 };
 
 export const membersBase = {
   select: factory.createSelectSchema(members, { role: text, bio: text }),
   insert: factory.createInsertSchema(members, { role: text, bio: text }),
-  update: factory.createUpdateSchema(members, { role: text, bio: text }),
+  update: forUpdate(factory.createUpdateSchema(members, { role: text, bio: text })),
 };
 
 export const venuesBase = baseSchemas(venues);
@@ -89,13 +102,13 @@ export const venuesBase = baseSchemas(venues);
 export const galleriesBase = {
   select: factory.createSelectSchema(galleries, { title: text, description: text }),
   insert: factory.createInsertSchema(galleries, { title: text, description: text }),
-  update: factory.createUpdateSchema(galleries, { title: text, description: text }),
+  update: forUpdate(factory.createUpdateSchema(galleries, { title: text, description: text })),
 };
 
 export const galleryItemsBase = {
   select: factory.createSelectSchema(galleryItems, { caption: text }),
   insert: factory.createInsertSchema(galleryItems, { caption: text }),
-  update: factory.createUpdateSchema(galleryItems, { caption: text }),
+  update: forUpdate(factory.createUpdateSchema(galleryItems, { caption: text })),
 };
 
 const concertsRefine = {
@@ -109,20 +122,20 @@ const concertsRefine = {
 export const concertsBase = {
   select: factory.createSelectSchema(concerts, concertsRefine),
   insert: factory.createInsertSchema(concerts, concertsRefine),
-  update: factory.createUpdateSchema(concerts, concertsRefine),
+  update: forUpdate(factory.createUpdateSchema(concerts, concertsRefine)),
 };
 
 const postsRefine = { title: text, excerpt: text, body: text };
 export const postsBase = {
   select: factory.createSelectSchema(posts, postsRefine),
   insert: factory.createInsertSchema(posts, postsRefine),
-  update: factory.createUpdateSchema(posts, postsRefine),
+  update: forUpdate(factory.createUpdateSchema(posts, postsRefine)),
 };
 
 export const pressBase = {
   select: factory.createSelectSchema(press, { quote: text }),
   insert: factory.createInsertSchema(press, { quote: text }),
-  update: factory.createUpdateSchema(press, { quote: text }),
+  update: forUpdate(factory.createUpdateSchema(press, { quote: text })),
 };
 
 const sectionsRefine = {
@@ -135,13 +148,13 @@ const sectionsRefine = {
 export const sectionsBase = {
   select: factory.createSelectSchema(sections, sectionsRefine),
   insert: factory.createInsertSchema(sections, sectionsRefine),
-  update: factory.createUpdateSchema(sections, sectionsRefine),
+  update: forUpdate(factory.createUpdateSchema(sections, sectionsRefine)),
 };
 
 export const epkAssetsBase = {
   select: factory.createSelectSchema(epkAssets, { title: text }),
   insert: factory.createInsertSchema(epkAssets, { title: text }),
-  update: factory.createUpdateSchema(epkAssets, { title: text }),
+  update: forUpdate(factory.createUpdateSchema(epkAssets, { title: text })),
 };
 
 export const rateLimitsBase = baseSchemas(rateLimits);
