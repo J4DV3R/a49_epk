@@ -385,6 +385,7 @@ Convenciones (las fija WP0):
 - **Cubre**: RF-01 (última noticia), RF-09, RF-10, RF-20, RF-21, RF-22, RF-40 (NewsArticle); CU-04, CU-05, CU-09, CU-10, CU-15 (vista), CU-16 (publicación), CU-17 (vista).
 - **Estado (2026-12-09)**: implementado en `feat/wp9-epk-galeria-noticias`, textos aprobados e integrado en `develop`. Notas:
   - Fechas visibles en español: DD-MM-AAAA en toda la web (`formatDate`, decisión del usuario 2026-12-09); el bloque de documentos del EPK se llama "Rider técnico".
+  - Rider técnico publicado en `/epk` (USR 2026-12-09, `docs/fuentes.md` §6.1): el PDF del usuario, que ya incluye el plano de escenario, en una copia sin la línea del correo y sin versión ni fecha. Con él, `/epk` aparece en el menú, el pie, el sitemap y Lighthouse. Sin bios ni kit, el título "EPK" va en el bloque del rider.
   - Portada: los bloques salen del registro (`homeSection.load`, carga perezosa como las páginas) entre el logo y el cierre; "Desliza" baja al primero. Hoy: banda, último concierto (Fun Club) y cita de Bolosur.
   - Noticias, galerías y EPK están hechos pero **ocultos** porque no hay contenido: sin rutas, menú, pie, sitemap, RSS ni ZIP. Aparecen solos al publicar contenido (`seeds/posts.json`, `galleries.json` + `gallery_items.json`, `epk_assets.json` o, más adelante, el panel).
   - Feeds: `FeedDefinition.render` + ruta genérica `src/pages/[...feed].ts` (el RSS solo existe si el módulo es visible). El `.ics` sigue con su página propia.

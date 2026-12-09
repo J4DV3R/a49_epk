@@ -9,6 +9,7 @@
         "http://localhost:4401/conciertos/",
         "http://localhost:4401/conciertos/malandar-2026-05-01/",
         "http://localhost:4401/prensa/",
+        "http://localhost:4401/epk/",
         "http://localhost:4401/contacto/"
       ],
       "numberOfRuns": 3

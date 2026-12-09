@@ -16,11 +16,19 @@ const PAGES = [
   '/conciertos/fun-club-2026-12-04/',
   '/conciertos/malandar-2026-05-01/',
   '/prensa/',
+  '/epk/',
   '/contacto/',
 ] as const;
 
-const NAV = ['Inicio', 'La banda', 'Conciertos', 'Prensa', 'Contacto'];
-const NAV_PATHS: readonly string[] = ['/', '/banda/', '/conciertos/', '/prensa/', '/contacto/'];
+const NAV = ['Inicio', 'La banda', 'Conciertos', 'Prensa', 'EPK', 'Contacto'];
+const NAV_PATHS: readonly string[] = [
+  '/',
+  '/banda/',
+  '/conciertos/',
+  '/prensa/',
+  '/epk/',
+  '/contacto/',
+];
 
 function expectedMainJsonLd(): Record<string, unknown> {
   const raw = readFileSync(

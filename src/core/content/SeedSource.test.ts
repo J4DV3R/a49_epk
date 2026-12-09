@@ -48,6 +48,7 @@ describe('SeedSource', () => {
   it('carga las semillas del repositorio por nombre de archivo', () => {
     expect(Object.keys(SEED_FILES).sort()).toEqual([
       'concerts',
+      'epk_assets',
       'media',
       'members',
       'press',
