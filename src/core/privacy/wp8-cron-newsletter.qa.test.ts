@@ -40,6 +40,7 @@ describe('QA WP8 · cron diario e invisibilidad con correo apagado', () => {
     const handler = createDailyCronHandler({
       getSecret: () => 'cron-secret-test',
       getDb: () => t.db,
+      backendEnabled: () => true,
       publish: async () => {
         publishCalls += 1;
         return { status: 'published', at: now };
