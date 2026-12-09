@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { adminRequest } from './api';
-import { CONTENT_CHANGED_EVENT } from './clientText';
+import { CONTENT_CHANGED_EVENT, formatDateTimeEs } from './clientText';
 
 export interface PublishBannerTexts {
   pending: string;
@@ -63,7 +63,7 @@ export default function PublishBanner({ csrfToken, texts }: Props) {
 
   const pending = Boolean(status?.pendingChanges);
   const formattedLast = status?.lastPublishAt
-    ? new Date(status.lastPublishAt).toLocaleString('es-ES')
+    ? formatDateTimeEs(status.lastPublishAt)
     : texts.never;
 
   return (

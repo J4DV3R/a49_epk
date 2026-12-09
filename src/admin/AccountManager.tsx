@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { adminRequest } from './api';
-import { errorTextFromCode, type PanelCommonTexts } from './clientText';
+import { errorTextFromCode, formatDateTimeEs, type PanelCommonTexts } from './clientText';
 
 interface SessionRow {
   id: string;
@@ -108,7 +108,7 @@ export default function AccountManager({ csrfToken, common, texts }: Props) {
                       {s.uaSummary}{' '}
                       {s.current && <span class="panel-muted">({texts.currentLabel})</span>}
                     </td>
-                    <td>{new Date(s.lastSeenAt).toLocaleString('es-ES')}</td>
+                    <td>{formatDateTimeEs(s.lastSeenAt)}</td>
                     <td>
                       <button
                         type="button"

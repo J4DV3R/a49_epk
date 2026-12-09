@@ -15,6 +15,30 @@ export function moduleFields(schema: z.ZodType, extraOmit: readonly string[] = [
 export type FormValue = string | boolean;
 export type FormValues = Record<string, FormValue>;
 
+const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const ES_DATE_RE = /^(\d{2})-(\d{2})-(\d{4})$/;
+
+function isDateField(spec: FieldSpec): boolean {
+  return spec.kind === 'date' || spec.name === 'date' || spec.name === 'published_on';
+}
+
+function isoToDisplayDate(raw: unknown): string {
+  if (raw instanceof Date) {
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${pad(raw.getUTCDate())}-${pad(raw.getUTCMonth() + 1)}-${raw.getUTCFullYear()}`;
+  }
+  const text = String(raw).slice(0, 10);
+  const match = ISO_DATE_RE.exec(text);
+  if (!match) return text;
+  return `${match[3]}-${match[2]}-${match[1]}`;
+}
+
+function displayDateToIso(trimmed: string): string {
+  const match = ES_DATE_RE.exec(trimmed);
+  if (!match) return trimmed;
+  return `${match[3]}-${match[2]}-${match[1]}`;
+}
+
 function formatFieldValue(spec: FieldSpec, raw: unknown): FormValue {
   const current = raw ?? spec.defaultValue;
   if (spec.kind === 'checkbox') return Boolean(current);
@@ -22,9 +46,8 @@ function formatFieldValue(spec: FieldSpec, raw: unknown): FormValue {
   if (spec.kind === 'list' && Array.isArray(current)) {
     return current.map(String).join('\n');
   }
-  if (spec.kind === 'date') {
-    if (current instanceof Date) return current.toISOString().slice(0, 10);
-    return String(current).slice(0, 10);
+  if (isDateField(spec)) {
+    return isoToDisplayDate(current);
   }
   if (spec.kind === 'datetime') {
     const date = current instanceof Date ? current : new Date(String(current));
@@ -72,6 +95,9 @@ function convertScalar(spec: FieldSpec, value: FormValue | undefined): unknown {
   }
   const trimmed = text.trim();
   if (!trimmed) return spec.required ? '' : null;
+  if (isDateField(spec)) {
+    return displayDateToIso(trimmed);
+  }
   if (spec.kind === 'number') {
     const parsed = Number(trimmed);
     return Number.isFinite(parsed) ? parsed : trimmed;

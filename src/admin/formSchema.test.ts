@@ -69,10 +69,12 @@ describe('WP7 · derivación de formularios del panel desde schema.ts', () => {
       status: 'published',
     });
 
+    expect(values['date']).toBe('04-12-2026');
     expect(values['lineup']).toBe('Mar de Plata\nA-49');
     expect(values['price_online_cents']).toBe('1000');
 
     const payload = formValuesToPayload(fields, values);
+    expect(payload.date).toBe('2026-12-04');
     expect(payload.lineup).toEqual(['Mar de Plata', 'A-49']);
     expect(payload.price_online_cents).toBe(1000);
     expect(payload.price_door_cents).toBeNull();

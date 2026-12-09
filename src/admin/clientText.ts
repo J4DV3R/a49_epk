@@ -33,3 +33,16 @@ export function errorTextFromCode(code: string, common: PanelCommonTexts): strin
   if (code === 'invalid') return common.errorInvalid;
   return common.errorGeneric;
 }
+
+/** Formatea una fecha o instante en DD-MM-AAAA HH:MM para el panel. */
+export function formatDateTimeEs(value: string | number | Date): string {
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const day = pad(date.getDate());
+  const month = pad(date.getMonth() + 1);
+  const year = date.getFullYear();
+  const hours = pad(date.getHours());
+  const minutes = pad(date.getMinutes());
+  return `${day}-${month}-${year} ${hours}:${minutes}`;
+}

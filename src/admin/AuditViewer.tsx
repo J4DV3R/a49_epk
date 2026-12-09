@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { adminRequest } from './api';
-import type { PanelCommonTexts } from './clientText';
+import { formatDateTimeEs, type PanelCommonTexts } from './clientText';
 
 interface AuditRow {
   id: string;
@@ -80,7 +80,7 @@ export default function AuditViewer({ common, texts }: Props) {
             <tbody>
               {entries.map((entry) => (
                 <tr key={entry.id}>
-                  <td>{new Date(entry.created_at).toLocaleString('es-ES')}</td>
+                  <td>{formatDateTimeEs(entry.created_at)}</td>
                   <td class="panel-mono">{entry.action}</td>
                   <td class="panel-mono">
                     {entry.entity}

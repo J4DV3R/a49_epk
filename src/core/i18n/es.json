@@ -146,7 +146,7 @@
   "panel.field.photo_id": "ID de foto",
   "panel.field.sort_order": "Orden",
   "panel.field.status": "Estado de publicación",
-  "panel.field.date": "Fecha (AAAA-MM-DD)",
+  "panel.field.date": "Fecha (DD-MM-AAAA)",
   "panel.field.starts_at": "Hora de inicio",
   "panel.field.doors_at": "Apertura de puertas",
   "panel.field.ends_at": "Hora de fin",
@@ -166,7 +166,7 @@
   "panel.field.gallery_id": "ID de galería",
   "panel.field.outlet": "Medio",
   "panel.field.author": "Autoría",
-  "panel.field.published_on": "Fecha de publicación (AAAA-MM-DD)",
+  "panel.field.published_on": "Fecha de publicación (DD-MM-AAAA)",
   "panel.field.url": "Enlace al artículo",
   "panel.field.quote": "Cita destacada",
   "panel.field.concert_id": "ID de concierto"
