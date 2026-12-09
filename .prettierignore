@@ -5,3 +5,4 @@ dist/
 public/
 docs/
 package-lock.json
+src/core/db/migrations/
