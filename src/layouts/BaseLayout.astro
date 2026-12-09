@@ -35,9 +35,19 @@ interface Props {
   legal?: readonly LinkEntry[];
   /** Pie mínimo con las redes. */
   footer?: boolean;
+  /** Páginas de la web en el pie: la navegación que funciona sin JS (ADR-0004 §3). */
+  pages?: readonly NavEntry[];
 }
 
-const { seo, sections = [], menu = [], languages = [], legal = [], footer = true } = Astro.props;
+const {
+  seo,
+  sections = [],
+  menu = [],
+  languages = [],
+  legal = [],
+  footer = true,
+  pages = [],
+} = Astro.props;
 const { locale } = seo;
 const MAIN_ID = 'contenido';
 ---
@@ -65,7 +75,7 @@ const MAIN_ID = 'contenido';
     <main id={MAIN_ID}>
       <slot />
     </main>
-    {footer && <Footer languages={languages} legal={legal} />}
+    {footer && <Footer pages={pages} languages={languages} legal={legal} locale={locale} />}
     <Lightbox locale={locale} />
     <script>
       import { initReveal } from '../client/reveal';

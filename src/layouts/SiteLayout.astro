@@ -1,0 +1,46 @@
+---
+/**
+ * Layout de las páginas públicas del MVP (WP13): `BaseLayout` con el menú a pantalla completa y el
+ * pie listando las páginas que existen (portada y módulos visibles), con la actual marcada.
+ * El pie es la navegación sin JS (ADR-0004 §3); el menú, la de siempre con JS.
+ * Añade la `BreadcrumbList` de la página al JSON-LD que reciba.
+ */
+import { siteNav } from '@core/pages';
+import { JsonLdFactory } from '@core/seo/jsonld/factory';
+import type { SeoInput } from '@core/seo/types';
+import type { LinkEntry, NavEntry } from '@ui/types';
+import { registry } from '@modules/index';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  seo: SeoInput;
+  /** Secciones de la página para las rayas laterales (`href` = `#id`). */
+  sections?: readonly LinkEntry[];
+  /**
+   * Migas de la página, sin la portada (se añade sola): `[{ name: 'Conciertos', path: '/conciertos/' }]`.
+   * En la portada, vacío: no lleva `BreadcrumbList`.
+   */
+  breadcrumbs?: readonly { name: string; path: string }[];
+}
+
+const { seo, sections = [], breadcrumbs = [] } = Astro.props;
+const { locale } = seo;
+const nav = await siteNav(registry, locale);
+const entries: NavEntry[] = nav.map((entry) => ({ ...entry, current: entry.href === seo.path }));
+
+const home = nav[0];
+const breadcrumbList =
+  home && breadcrumbs.length > 0
+    ? [
+        new JsonLdFactory({ locale }).create('BreadcrumbList', {
+          items: [{ name: home.label, path: home.href }, ...breadcrumbs],
+        }),
+      ]
+    : [];
+const jsonld = [...(seo.jsonld ?? []), ...breadcrumbList];
+---
+
+<BaseLayout seo={{ ...seo, jsonld }} sections={sections} menu={entries} pages={entries} footer>
+  <slot name="head" slot="head" />
+  <slot />
+</BaseLayout>

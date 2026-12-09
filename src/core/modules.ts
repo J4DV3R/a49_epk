@@ -2,6 +2,7 @@ import type { z } from 'astro/zod';
 import type { Localized } from '@core/content/localized';
 import type { Action, Role } from '@core/domain/types';
 import type { Locale } from '@core/i18n/locales';
+import type { PageRoute, RouteParams } from '@core/i18n/routes';
 import type { Repository } from '@core/repo/Repository';
 import type { JsonLdNode } from '@core/seo/types';
 
@@ -57,6 +58,34 @@ export interface HomeSection {
   component: HomeSectionComponent;
 }
 
+/** Props que recibe la vista de una página de módulo (`components/Page*.astro`, `Detail*.astro`). */
+export interface ModulePageProps {
+  locale: Locale;
+  /** Ruta ya rellena de la página en ese idioma (`/conciertos/fun-club-2026-12-04/`). */
+  path: string;
+  /** Datos propios de la página (por ejemplo, el concierto de una ficha). */
+  data?: unknown;
+}
+
+/** Vista de página: como `HomeSectionComponent`, tipo estructural para no depender de Astro. */
+export type ModulePageComponent = (props: ModulePageProps) => unknown;
+
+/**
+ * Página pública de un módulo (WP13). La vista se carga al generar la página (`load`), así el
+ * `index.ts` del módulo no importa componentes de Astro (lo usan también la API y los tests).
+ */
+export interface ModulePage {
+  route: PageRoute;
+  params?: RouteParams;
+  load: () => Promise<{ default: ModulePageComponent }>;
+  data?: unknown;
+  /**
+   * Entrada del menú y del pie (clave de texto `ui.nav.*`). Solo la llevan las páginas
+   * principales del módulo, no las fichas.
+   */
+  nav?: `ui.nav.${string}`;
+}
+
 export interface ModuleAdminAction {
   key: string;
   label: Localized<string>;
@@ -89,6 +118,8 @@ export interface ModuleDefinition<T> {
   isVisible(ctx: ModuleContext): Promise<boolean>;
   routes?: readonly ModuleRoute[];
   homeSection?: HomeSection;
+  /** Páginas públicas del módulo en un idioma; solo se generan si el módulo es visible. */
+  pages?(ctx: ModuleContext): Promise<readonly ModulePage[]>;
   jsonld?(ctx: ModuleContext): Promise<readonly JsonLdNode[]>;
   sitemap?(ctx: ModuleContext): Promise<readonly SitemapEntry[]>;
   feeds?: readonly FeedDefinition[];

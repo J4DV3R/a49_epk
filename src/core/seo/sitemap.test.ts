@@ -53,8 +53,18 @@ describe('sitemapEntries', () => {
     expect(await sitemapEntries(empty, 'en')).toEqual([]);
   });
 
-  it('el registro real de la web da lo mismo mientras no haya módulos con páginas', async () => {
-    expect(paths(await sitemapEntries(webRegistry, 'es'))).toEqual(['/']);
+  it('el registro real de la web lista la portada y las páginas de los módulos (WP13)', async () => {
+    expect(paths(await sitemapEntries(webRegistry, 'es'))).toEqual([
+      '/',
+      '/banda/',
+      '/conciertos/',
+      '/conciertos/fun-club-2026-12-04/',
+      '/conciertos/malandar-2026-05-01/',
+      '/prensa/',
+      '/contacto/',
+    ]);
+    // Sin textos en inglés no hay páginas en inglés.
+    expect(await sitemapEntries(webRegistry, 'en')).toEqual([]);
     expect(await sitemapLocales(webRegistry)).toEqual(['es']);
   });
 

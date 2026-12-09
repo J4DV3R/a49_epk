@@ -4,6 +4,7 @@ import { admin } from './admin';
 import { events } from './events';
 import { membersJsonLdInputs } from './jsonld';
 import { membersRepository } from './repository';
+import { BAND_ROUTE } from './routes';
 import { listMembers, memberSchema, type Member } from './schema';
 
 export default defineModule({
@@ -22,6 +23,15 @@ export default defineModule({
   async jsonld({ locale }) {
     const people = await membersJsonLdInputs(locale);
     return people.map((p) => ({ '@type': 'Person', ...p }));
+  },
+  async pages() {
+    return [
+      {
+        route: BAND_ROUTE,
+        nav: 'ui.nav.band',
+        load: () => import('./components/PageBand.astro'),
+      },
+    ];
   },
   admin,
   events,

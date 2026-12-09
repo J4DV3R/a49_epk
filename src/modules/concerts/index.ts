@@ -4,6 +4,7 @@ import { admin } from './admin';
 import { events } from './events';
 import { concertsJsonLd } from './jsonld';
 import { concertsRepository } from './repository';
+import { CONCERT_ROUTE, CONCERTS_ROUTE } from './routes';
 import { concertSchema, listConcerts, type Concert } from './schema';
 
 export default defineModule({
@@ -18,6 +19,24 @@ export default defineModule({
       items,
       item: isItemVisible<Concert>(locale, (c) => [c.name]),
     });
+  },
+  async pages({ locale }) {
+    const concerts = (await listConcerts()).filter((c) =>
+      isItemVisible<Concert>(locale, (item) => [item.name]).isSatisfiedBy(c),
+    );
+    return [
+      {
+        route: CONCERTS_ROUTE,
+        nav: 'ui.nav.concerts',
+        load: () => import('./components/PageConcerts.astro'),
+      },
+      ...concerts.map((concert) => ({
+        route: CONCERT_ROUTE,
+        params: { slug: concert.slug },
+        data: concert,
+        load: () => import('./components/DetailConcert.astro'),
+      })),
+    ];
   },
   feeds: [{ type: 'ics', path: { es: 'conciertos.ics' } }],
   jsonld: ({ locale }) => concertsJsonLd(locale),

@@ -27,6 +27,8 @@ interface Props {
   image: StaticImage;
   imageAlt: string;
   locale?: Locale;
+  /** Nivel del título: `1` en la página `/contacto` (WP13). */
+  level?: 1 | 2;
 }
 
 const {
@@ -38,7 +40,9 @@ const {
   image,
   imageAlt,
   locale: override,
+  level = 2,
 } = Astro.props;
+const Heading = level === 1 ? 'h1' : 'h2';
 const locale = resolveLocale(Astro.currentLocale, override);
 const mailEnabled = getCapabilities().mail;
 ---
@@ -46,9 +50,9 @@ const mailEnabled = getCapabilities().mail;
 <Section id={id}>
   <Row>
     <div>
-      <h2 class="reveal">
+      <Heading class="reveal">
         <Lines text={title} />
-      </h2>
+      </Heading>
       <p {...reveal(0.1, 'lead')}>{lead}</p>
       <ChipList reveal={0.3}>
         {social.map((profile) => (
@@ -59,6 +63,7 @@ const mailEnabled = getCapabilities().mail;
         </Chip>
       </ChipList>
       {mailEnabled && <ContactForm locale={locale} />}
+      <slot />
     </div>
     <Photo
       image={image}

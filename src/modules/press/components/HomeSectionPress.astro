@@ -1,7 +1,8 @@
 ---
 /**
  * Bloque "El primer paso" en portada: crónica del concierto de Malandar + cita de prensa.
- * Props de vista propias (sin depender de `schema.ts`).
+ * Props de vista propias (sin depender de `schema.ts`). En el MVP (WP13) va en la ficha del
+ * concierto; el slot final recibe el enlace a `/prensa`.
  */
 import { reveal } from '@ui/attrs';
 import Eyebrow from '@ui/Eyebrow.astro';
@@ -52,5 +53,6 @@ const { title, dateIso, dateLabel, venue, city, report, image, imageAlt, quote }
         {quote.text}
       </Quote>
     )}
+    <slot />
   </div>
 </Row>

@@ -341,6 +341,11 @@ Convenciones (las fija WP0):
 
 ### WP13 · Reparto en páginas (MVP)
 - **Responsable**: B. **Rama**: `feat/wp13-paginas`. Va en la oleada 3, antes de WP9 **[JP]**.
+- **Estado (2026-12-09)**: implementado en `feat/wp13-paginas`. Pendiente: aprobar los 5 textos de `docs/textos-pendientes.md` §WP13 e integrar en `develop`. Notas:
+  - la sala de cada concierto en `/conciertos` enlaza a su ficha; el cartel sigue abriendo el visor;
+  - sin mapa en la ficha: ninguna sala tiene dirección (ADR-0002 §5); se añadirá cuando la haya;
+  - sin fichas `/banda/<miembro>/`: ningún miembro tiene bio (R-04b);
+  - el pie lista las páginas y es la navegación sin JS (ADR-0004 §3).
 - **Requisito previo**: el usuario aprueba el mapa de ADR-0002 §3, incluida la opción para "El primer paso".
 - **Objetivo**: pasar de la portada de una página a las páginas por módulo sin cambiar ningún texto.
 - **Tareas**:

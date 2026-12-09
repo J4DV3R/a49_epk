@@ -1,0 +1,208 @@
+---
+/**
+ * Ficha de concierto `/conciertos/<slug>/` (WP13, R-19): cartel (abre en el visor), fecha, hora de
+ * puertas, sala y ciudad, bandas del cartel, Entradas solo si es futuro, y los calendarios
+ * (`.ics` del concierto y feed). Si tiene crónica ("El primer paso", opción A), va debajo con su
+ * foto, la cita de prensa y el enlace a `/prensa`. Sin precios.
+ */
+import { site } from '@core/config/site';
+import { listMedia } from '@core/content/media';
+import { inLocale } from '@core/content/localized';
+import { pageView } from '@core/content/view';
+import { formatDate } from '@core/domain/dates';
+import { t } from '@core/i18n';
+import { routeAlternates, routePath } from '@core/i18n/routes';
+import type { ModulePageProps } from '@core/modules';
+import { pageTitle } from '@core/pages';
+import { JsonLdFactory } from '@core/seo/jsonld/factory';
+import { PRESS_ROUTE } from '@modules/press/routes';
+import { listPress } from '@modules/press/schema';
+import HomeSectionPress from '@modules/press/components/HomeSectionPress.astro';
+import Actions from '@ui/Actions.astro';
+import { reveal } from '@ui/attrs';
+import Button from '@ui/Button.astro';
+import Eyebrow from '@ui/Eyebrow.astro';
+import Picture from '@ui/Picture.astro';
+import Row from '@ui/Row.astro';
+import Section from '@ui/Section.astro';
+import { uiText } from '@ui/text';
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import { concertEventInput } from '../jsonld';
+import { CONCERT_ROUTE, CONCERTS_FEED_PATH, CONCERTS_ROUTE, concertIcsPath } from '../routes';
+import { listVenues, splitPublishedConcerts, type Concert } from '../schema';
+import { concertPoster, concertReport, doorsLabel, venueOf } from '../view';
+
+type Props = ModulePageProps;
+
+const { locale, path, data } = Astro.props;
+const concert = data as Concert;
+const [view, venues, media, press] = await Promise.all([
+  pageView(locale),
+  listVenues(),
+  listMedia(),
+  listPress(),
+]);
+
+const name = inLocale(concert.name, locale);
+if (!name) throw new Error(`Falta el nombre de "${concert.id}" en "${locale}"`);
+const venue = venueOf(concert, venues);
+const isUpcoming = splitPublishedConcerts([concert]).upcoming.length > 0;
+const poster = concertPoster(concert, view, 800);
+const doors = doorsLabel(concert);
+const report = concertReport(concert, view);
+const mention = press.find(
+  (p) => p.concert_id === concert.id && p.quote && inLocale(p.quote, locale),
+);
+const quoteText = mention?.quote ? inLocale(mention.quote, locale) : undefined;
+const pressPath = mention ? routePath(PRESS_ROUTE, locale) : undefined;
+
+const description =
+  (concert.description && inLocale(concert.description, locale)) ??
+  inLocale(site.description, locale);
+if (!description) throw new Error(`Falta la descripción de "${concert.id}" en "${locale}"`);
+
+const listName = view.sectionTitle('conciertos') ?? uiText('ui.nav.concerts', locale);
+const listPath = routePath(CONCERTS_ROUTE, locale);
+const event = concertEventInput(concert, locale, venues, media);
+const jsonld = event ? [new JsonLdFactory({ locale }).create('MusicEvent', event)] : [];
+---
+
+<SiteLayout
+  seo={{
+    title: pageTitle(name, site.name),
+    description,
+    locale,
+    path,
+    alternates: routeAlternates(CONCERT_ROUTE, { slug: concert.slug }),
+    image:
+      poster?.width && poster.height
+        ? { src: poster.href, alt: poster.alt, width: poster.width, height: poster.height }
+        : undefined,
+    jsonld,
+  }}
+  breadcrumbs={[
+    ...(listPath ? [{ name: listName, path: listPath }] : []),
+    { name: venue.name, path },
+  ]}
+>
+  <Section id="concierto">
+    <Row align="start">
+      <div>
+        <h1 class="reveal">{name}</h1>
+        <Eyebrow variant="date" reveal={0.1}>
+          <time datetime={concert.date}>{formatDate(concert.date, locale, 'long')}</time> ·
+          {venue.name}, {venue.city}
+        </Eyebrow>
+        {doors && (
+          <p {...reveal(0.15, 'lead')}>{t('concerts.detail.doors', locale, { time: doors })}</p>
+        )}
+        {concert.lineup.length > 0 && (
+          <div {...reveal(0.2)}>
+            <p class="eyebrow">{t('concerts.detail.lineup', locale)}</p>
+            <ul class="lineup">
+              {concert.lineup.map((band) => (
+                <li>{band}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <Actions reveal={0.25}>
+          {isUpcoming && concert.tickets_url && (
+            <Button href={concert.tickets_url} external>
+              {uiText('ui.concerts.tickets', locale)}
+            </Button>
+          )}
+          <Button href={concertIcsPath(concert.slug)} variant="ghost">
+            {t('concerts.ics.event', locale)}
+          </Button>
+          <Button href={CONCERTS_FEED_PATH} variant="ghost">
+            {t('concerts.ics.feed', locale)}
+          </Button>
+        </Actions>
+      </div>
+      {poster && (
+        <a
+          class="poster detail-poster"
+          href={poster.href}
+          target="_blank"
+          rel="noopener"
+          aria-label={uiText('ui.event.poster', locale, { venue: venue.name })}
+          data-lightbox
+        >
+          <Picture
+            image={poster.image}
+            alt={poster.alt}
+            sizes="(max-width: 820px) 280px, 460px"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </a>
+      )}
+    </Row>
+  </Section>
+
+  {report && (
+    <Section id="cronica">
+      <HomeSectionPress
+        title={report.title}
+        dateIso={concert.date}
+        dateLabel={formatDate(concert.date, locale, 'long')}
+        venue={venue.name}
+        city={venue.city}
+        report={report.report}
+        image={report.image}
+        imageAlt={report.imageAlt}
+        quote={
+          mention && quoteText
+            ? {
+                text: quoteText,
+                citeLabel: `${mention.outlet}, ${mention.title}`,
+                citeHref: mention.url,
+              }
+            : undefined
+        }
+      >
+        {pressPath && (
+          <Actions reveal={0.25}>
+            <Button href={pressPath} variant="ghost">
+              {uiText('ui.nav.press', locale)}
+            </Button>
+          </Actions>
+        )}
+      </HomeSectionPress>
+    </Section>
+  )}
+</SiteLayout>
+
+<style>
+  .lineup {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    font-family: var(--font-display);
+    font-size: clamp(24px, 2.6vw, 32px);
+    letter-spacing: 0.04em;
+  }
+
+  .detail-poster {
+    display: block;
+    max-width: 460px;
+    border: 1px solid var(--line);
+  }
+
+  /* En móvil, un cartel más pequeño carga la variante de 500 px (LCP < 2,5 s en 4G) */
+  @media (max-width: 820px) {
+    .detail-poster {
+      max-width: 280px;
+    }
+  }
+
+  .detail-poster :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

@@ -1,21 +1,39 @@
 ---
 /**
- * Pie mínimo: redes (de `site.ts`, con su nombre propio `label`, que no se traduce), idiomas y
+ * Pie mínimo: páginas de la web (navegación sin JS, ADR-0004 §3), redes (de `site.ts`, con su nombre propio `label`, que no se traduce), idiomas y
  * enlaces legales. Idiomas y legal solo aparecen cuando existan sus páginas (WP10, WP11): sin
  * ellos no se pinta su lista. Los textos llegan ya en el idioma de la página.
  */
 import { site } from '@core/config/site';
-import type { LanguageEntry, LinkEntry } from './types';
+import type { Locale } from '@core/i18n/locales';
+import { resolveLocale, uiText } from './text';
+import type { LanguageEntry, LinkEntry, NavEntry } from './types';
 
 interface Props {
+  pages?: readonly NavEntry[];
   languages?: readonly LanguageEntry[];
   legal?: readonly LinkEntry[];
+  locale?: Locale;
 }
 
-const { languages = [], legal = [] } = Astro.props;
+const { pages = [], languages = [], legal = [], locale: override } = Astro.props;
+const locale = resolveLocale(Astro.currentLocale, override);
 ---
 
 <footer class="site-footer">
+  {pages.length > 1 && (
+    <nav aria-label={uiText('ui.menu.label', locale)}>
+      <ul class="footer-links footer-pages">
+        {pages.map(({ href, label, current }) => (
+          <li>
+            <a href={href} aria-current={current ? 'page' : undefined}>
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
   <ul class="footer-links">
     {site.social.map(({ label, url }) => (
       <li>
@@ -74,6 +92,14 @@ const { languages = [], legal = [] } = Astro.props;
     text-transform: uppercase;
     color: var(--muted);
     text-decoration: none;
+  }
+
+  .site-footer nav {
+    flex-basis: 100%;
+  }
+
+  .footer-pages a {
+    color: var(--fg);
   }
 
   .footer-links a:hover,

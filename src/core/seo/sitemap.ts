@@ -3,6 +3,7 @@ import { dateInZone } from '@core/domain/dates';
 import { LOCALES, type Locale } from '@core/i18n/locales';
 import { HOME_ROUTE, localeFromPath, routePath, type PageRoute } from '@core/i18n/routes';
 import type { ModuleRegistry, SitemapEntry } from '@core/modules';
+import { modulePages } from '@core/pages';
 import { absoluteUrl, isInternalPath, pagePath } from './url';
 
 /**
@@ -47,8 +48,12 @@ export async function sitemapEntries(
       });
     }),
   );
+  // Las páginas de los módulos (WP13) entran solas; `sitemap()` añade lo que no sea una página.
+  const pages = (await modulePages(registry, locale)).map(({ path }) => ({ path }));
   const seen = new Set<string>();
-  return [...core, ...fromModules.flat()].filter(({ path }) => !seen.has(path) && seen.add(path));
+  return [...core, ...pages, ...fromModules.flat()].filter(
+    ({ path }) => !seen.has(path) && seen.add(path),
+  );
 }
 
 /** Idiomas que tienen al menos una página (y, por tanto, sitemap). */

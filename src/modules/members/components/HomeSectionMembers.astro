@@ -37,18 +37,21 @@ interface Props {
   sound: SectionCopy;
   stage: StageSectionCopy;
   portraits: readonly PortraitProps[];
+  /** Nivel del primer título: `1` cuando las secciones son su propia página (`/banda`, WP13). */
+  level?: 1 | 2;
 }
 
-const { band, six, sound, stage, portraits } = Astro.props;
+const { band, six, sound, stage, portraits, level = 2 } = Astro.props;
+const BandHeading = level === 1 ? 'h1' : 'h2';
 const delay = (step: number) => Math.round(step * 100) / 100;
 const soundLeft = sound.paragraphs.slice(0, 2);
 const soundRight = sound.paragraphs[2];
 ---
 
 <Section id={band.id} rays="below">
-  <h2 class="reveal">
+  <BandHeading class="reveal">
     <Lines text={band.title} />
-  </h2>
+  </BandHeading>
   <Row align="start" space="sm">
     {band.paragraphs.map((paragraph, index) => (
       <p {...reveal(delay((index + 1) * 0.1), paragraph.lead ? 'lead' : undefined)}>
