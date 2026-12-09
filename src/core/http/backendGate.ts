@@ -5,12 +5,17 @@ import { API_HEADERS, withApiHeaders } from './responses';
  * Protecciones del servidor que se aplican en `src/middleware.ts`:
  * - Interruptor del backend (ADR-0002 §1.4): mientras `BACKEND_ENABLED` no sea `true`, `/api/*`
  *   y `/admin/*` responden 404 como si no existieran. Así el Hito 1 publica solo la parte
- *   estática aunque el código del backend esté integrado.
+ *   estática aunque el código del backend esté integrado. Única excepción: el cron diario
+ *   (`ALWAYS_ON_PATHS`), que con el backend apagado solo relanza la publicación para que los
+ *   conciertos pasen a "anteriores" (Hito 2); exige igualmente `CRON_SECRET`.
  * - `no-store` en toda respuesta de `/api` y `/admin` (también 403, 404 y redirecciones).
  * - Comprobación de origen de las peticiones que modifican datos (sustituye a
  *   `security.checkOrigin` de Astro, que responde antes del middleware y sin `no-store`).
  */
 export const BACKEND_PREFIXES = ['/api', '/admin'] as const;
+
+/** Rutas del backend que responden aunque esté apagado (ruta exacta, ya normalizada). */
+export const ALWAYS_ON_PATHS = ['/api/cron/daily'] as const;
 
 /**
  * Normaliza la ruta para que `/API`, `//api`, `/%61pi` o `/admin;x` no se salten el
@@ -69,10 +74,16 @@ export function forbidden(): Response {
   return textResponse(403, 'Forbidden');
 }
 
-/** Middleware de Astro que corta el backend si `isEnabled()` es `false`. */
+export function isAlwaysOnPath(pathname: string): boolean {
+  const path = normalizePath(pathname);
+  return (ALWAYS_ON_PATHS as readonly string[]).includes(path);
+}
+
+/** Middleware de Astro que corta el backend si `isEnabled()` es `false` (salvo `ALWAYS_ON_PATHS`). */
 export function backendGate(isEnabled: () => boolean): MiddlewareHandler {
   return (context, next) => {
-    if (isBackendPath(context.url.pathname) && !isEnabled()) return notFound();
+    const { pathname } = context.url;
+    if (isBackendPath(pathname) && !isAlwaysOnPath(pathname) && !isEnabled()) return notFound();
     return next();
   };
 }

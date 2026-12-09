@@ -1,6 +1,6 @@
 import type { APIContext } from 'astro';
 import { describe, expect, it, vi } from 'vitest';
-import { backendGate, isBackendPath, normalizePath } from './backendGate';
+import { backendGate, isAlwaysOnPath, isBackendPath, normalizePath } from './backendGate';
 
 describe('interruptor del backend (BACKEND_ENABLED)', () => {
   it.each([
@@ -57,6 +57,22 @@ describe('interruptor del backend (BACKEND_ENABLED)', () => {
     const next = vi.fn(async () => new Response('portada'));
     const response = await backendGate(() => false)(context('/'), next);
     expect(await response?.text()).toBe('portada');
+  });
+
+  it('apagado: solo el cron diario pasa (ruta exacta), para relanzar la publicación', async () => {
+    const next = vi.fn(async () => new Response('cron'));
+    const gate = backendGate(() => false);
+    expect(await (await gate(context('/api/cron/daily'), next))?.text()).toBe('cron');
+    expect(await (await gate(context('/API//cron/daily'), next))?.text()).toBe('cron');
+    for (const path of [
+      '/api/cron',
+      '/api/cron/daily/x',
+      '/api/cron/dailyx',
+      '/api/cron/daily.json',
+    ]) {
+      expect(isAlwaysOnPath(path), path).toBe(false);
+      expect((await gate(context(path), next))?.status, path).toBe(404);
+    }
   });
 
   it('encendido: deja pasar el backend', async () => {
