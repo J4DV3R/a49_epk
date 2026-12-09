@@ -1,6 +1,6 @@
 import type { APIContext, APIRoute } from 'astro';
 import { BadRequestError, PayloadTooLargeError, UnsupportedMediaTypeError } from './errors';
-import { API_HEADERS, errorResponse, type ErrorLogger } from './responses';
+import { errorResponse, withApiHeaders, type ErrorLogger } from './responses';
 
 /**
  * Pipeline HTTP (Chain of Responsibility, diseño 4.4). Cada endpoint compone sus pasos:
@@ -81,16 +81,49 @@ function readClientAddress(astro: APIContext): string {
   }
 }
 
+/**
+ * Lee el cuerpo con un tope de bytes: corta con 413 en cuanto lo supera, también sin
+ * Content-Length (streaming) y antes de interpretar formularios, para no cargar en memoria un
+ * cuerpo enorme.
+ */
+async function readLimited(request: Request, maxBytes: number): Promise<Uint8Array<ArrayBuffer>> {
+  if (!request.body) return new Uint8Array();
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel().catch(() => undefined);
+      throw new PayloadTooLargeError();
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return bytes;
+}
+
 async function parseBody(request: Request, maxBytes: number): Promise<unknown> {
   const declared = Number(request.headers.get('content-length') ?? '0');
   if (declared > maxBytes) throw new PayloadTooLargeError();
 
-  const type =
-    (request.headers.get('content-type') ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
+  const contentType = request.headers.get('content-type') ?? '';
+  const type = contentType.split(';')[0]?.trim().toLowerCase() ?? '';
+  const bytes = await readLimited(request, maxBytes);
+
   if (type === 'multipart/form-data' || type === 'application/x-www-form-urlencoded') {
-    const form = await request.formData().catch((cause: unknown) => {
-      throw new BadRequestError('bad_request', { cause });
-    });
+    const form = await new Response(bytes, { headers: { 'content-type': contentType } })
+      .formData()
+      .catch((cause: unknown) => {
+        throw new BadRequestError('bad_request', { cause });
+      });
     const data: Record<string, FormDataEntryValue | FormDataEntryValue[]> = {};
     for (const [key, value] of form) {
       const previous = data[key];
@@ -100,8 +133,6 @@ async function parseBody(request: Request, maxBytes: number): Promise<unknown> {
     return data;
   }
 
-  const bytes = await request.arrayBuffer();
-  if (bytes.byteLength > maxBytes) throw new PayloadTooLargeError();
   if (bytes.byteLength === 0) return undefined;
   if (type !== 'application/json') throw new UnsupportedMediaTypeError();
   try {
@@ -146,19 +177,6 @@ export function runChain(
     });
   };
   return dispatch(0);
-}
-
-function withApiHeaders(response: Response): Response {
-  for (const [name, value] of Object.entries(API_HEADERS)) {
-    if (!response.headers.has(name)) {
-      try {
-        response.headers.set(name, value);
-      } catch {
-        // Cabeceras inmutables (p. ej., Response.redirect): se deja la respuesta tal cual.
-      }
-    }
-  }
-  return response;
 }
 
 /** Ejecuta pasos + handler y convierte cualquier error en una respuesta genérica. */

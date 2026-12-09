@@ -24,6 +24,37 @@ export function noContent(init: ResponseInit = {}): Response {
   return new Response(null, { ...init, status: 204, headers });
 }
 
+/**
+ * Añade las cabeceras de la API (`no-store`). Si la respuesta tiene las cabeceras inmutables
+ * (p. ej., `Response.redirect`), se copia en una nueva: ninguna respuesta sale sin ellas.
+ */
+export function withApiHeaders(response: Response): Response {
+  const missing = Object.entries(API_HEADERS).filter(([name]) => !response.headers.has(name));
+  if (missing.length === 0) return response;
+  try {
+    for (const [name, value] of missing) response.headers.set(name, value);
+    return response;
+  } catch {
+    const headers = new Headers(response.headers);
+    for (const [name, value] of missing) headers.set(name, value);
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  }
+}
+
+/** Redirección de la API (con `no-store`; `Response.redirect` no deja añadir cabeceras). */
+export function redirect(
+  location: string | URL,
+  status: 301 | 302 | 303 | 307 | 308 = 303,
+): Response {
+  const headers = new Headers({ Location: String(location) });
+  for (const [name, value] of Object.entries(API_HEADERS)) headers.set(name, value);
+  return new Response(null, { status, headers });
+}
+
 /** Rutas de los campos con error, sin mensajes ni valores. */
 export function issuePaths(error: z.ZodError): string[] {
   return [...new Set(error.issues.map((issue) => issue.path.map(String).join('.') || '(root)'))];

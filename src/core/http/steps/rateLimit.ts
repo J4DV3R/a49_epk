@@ -1,5 +1,5 @@
 import { TooManyRequestsError } from '../errors';
-import type { IpHasher } from '../ipHash';
+import { networkKey, type IpHasher } from '../ipHash';
 import { slot, type PipelineContext, type Step } from '../pipeline';
 
 /**
@@ -44,13 +44,16 @@ export class MemoryRateLimitStore implements RateLimitStore {
   }
 }
 
-/** Hash de la IP de la petición, calculado una vez y compartido con otros pasos (auditoría). */
+/**
+ * Hash de la red de la petición (la IPv4, o el /64 de una IPv6: `networkKey`), calculado una vez
+ * y compartido con otros pasos (auditoría).
+ */
 export const ipHashSlot = slot<string>('ipHash');
 
 export function ipHashOf(ctx: PipelineContext, hasher: IpHasher): string {
   const known = ipHashSlot.peek(ctx);
   if (known) return known;
-  const hash = hasher(ctx.clientAddress, ctx.now);
+  const hash = hasher(networkKey(ctx.clientAddress), ctx.now);
   ipHashSlot.set(ctx, hash);
   return hash;
 }
