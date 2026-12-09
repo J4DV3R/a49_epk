@@ -42,7 +42,7 @@ export interface SitemapEntry {
  */
 export interface FeedDefinition {
   type: 'rss' | 'ics';
-  /** Ruta sin barra inicial (`noticias/rss.xml`). */
+  /** Ruta sin barra inicial ni prefijo de idioma (`noticias/rss.xml`, `news/rss.xml`). */
   path: Localized<string>;
   render?(ctx: ModuleContext): Promise<string>;
 }

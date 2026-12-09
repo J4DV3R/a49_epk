@@ -1,5 +1,6 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { LOCALES } from '@core/i18n/locales';
+import { langParam } from '@core/i18n/routes';
 import type { ModuleContext } from '@core/modules';
 import { registry } from '@modules/index';
 
@@ -20,7 +21,13 @@ export const getStaticPaths = (async () => {
           const path = feed.path[locale];
           const render = feed.render;
           return path && render
-            ? [{ params: { feed: path }, props: { locale, type: feed.type, render } }]
+            ? [
+                {
+                  // Con el prefijo del idioma: `noticias/rss.xml`, `en/news/rss.xml`.
+                  params: { feed: [langParam(locale), path].filter(Boolean).join('/') },
+                  props: { locale, type: feed.type, render },
+                },
+              ]
             : [];
         }),
       ),

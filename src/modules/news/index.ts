@@ -36,7 +36,7 @@ export default defineModule({
   feeds: [
     {
       type: 'rss',
-      path: { es: 'noticias/rss.xml' },
+      path: { es: 'noticias/rss.xml', en: 'news/rss.xml' },
       render: async ({ locale }) => (await import('./feed')).newsRss(locale),
     },
   ],

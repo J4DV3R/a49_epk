@@ -407,6 +407,11 @@ Convenciones (las fija WP0):
   - QA: e2e de CU-08; `hreflang`; OG por concierto.
   - VC: todo el inglés procede de la banda.
 - **Cubre**: RF-15 (EN), RF-41 (OG por concierto), RNF-13; CU-08, CU-21.
+- **Estado (2026-12-09)**: hecho lo que no depende de los textos de la banda; integrado en `develop`. Notas:
+  - Slugs en inglés en todas las rutas (`band`, `concerts`, `news`, `gallery`, `press`, `epk`, `contact`; RSS en `/en/news/rss.xml`). Son una propuesta técnica y se pueden cambiar sin coste mientras no haya páginas en inglés. No generan nada: una ruta solo existe en inglés si declara `content` y ese contenido está escrito en inglés (`src/core/i18n/routes.ts`).
+  - El selector de idioma, `hreflang` recíproco y sitemap por idioma ya existían (WP2/WP13) y siguen ocultos sin inglés.
+  - Imagen OG por concierto: `src/core/seo/og-image.ts` (sharp, 1200×630 JPEG: cartel con marco rojo + logo, sin texto) servida en `/og/conciertos/<slug>.jpg` y usada como `og:image` de la ficha.
+  - **Pendiente para cuando la banda escriba el inglés** (WP10b): cargar los textos en `en.json` y los `i18n.json`, declarar `content` en cada ruta con lo que necesita en inglés, y repasar la visibilidad por idioma de prensa (hoy `press.isVisible` no mira el idioma). Probar CU-08 completo.
 
 ### WP11 · Legal y endurecimiento de la CSP
 - **Responsable**: C. **Rama**: `feat/wp11-legal-csp`.

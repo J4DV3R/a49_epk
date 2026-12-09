@@ -1,0 +1,59 @@
+import { expect, test } from '@playwright/test';
+
+/**
+ * QA WP10 · Inglés y OG. Sin textos en inglés de la banda no existe ninguna página `/en/` ni
+ * selector de idioma (CU-08 queda latente). Cada concierto con cartel tiene su imagen OG.
+ */
+
+test.describe('WP10 · Sin inglés no hay /en/', () => {
+  for (const path of ['/en/', '/en/band/', '/en/concerts/', '/en/press/', '/en/epk/']) {
+    test(`${path} no existe`, async ({ request }) => {
+      expect((await request.get(path)).status()).toBe(404);
+    });
+  }
+
+  test('sin selector de idioma ni hreflang en inglés', async ({ page }) => {
+    await page.goto('/conciertos/');
+    await expect(page.locator('a[hreflang="en"], link[hreflang="en"]')).toHaveCount(0);
+    await expect(page.locator('.menu-langs')).toHaveCount(0);
+  });
+});
+
+test.describe('WP10 · Imagen OG por concierto (RF-41)', () => {
+  for (const slug of ['fun-club-2026-12-04', 'malandar-2026-05-01']) {
+    test(`${slug}: og:image propia, JPEG de 1200×630`, async ({ page, request }) => {
+      await page.goto(`/conciertos/${slug}/`);
+      const og = page.locator('meta[property="og:image"]');
+      await expect(og).toHaveAttribute(
+        'content',
+        `https://a49epk.vercel.app/og/conciertos/${slug}.jpg`,
+      );
+      await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute(
+        'content',
+        '1200',
+      );
+      await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute(
+        'content',
+        '630',
+      );
+      await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute(
+        'content',
+        /^Cartel del concierto en /,
+      );
+
+      const image = await request.get(`/og/conciertos/${slug}.jpg`);
+      expect(image.status()).toBe(200);
+      expect(image.headers()['content-type']).toContain('image/jpeg');
+      const bytes = await image.body();
+      expect([...bytes.subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff]);
+    });
+  }
+
+  test('el resto de páginas sigue con la imagen OG de la web', async ({ page }) => {
+    await page.goto('/prensa/');
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      'content',
+      'https://a49epk.vercel.app/og-image.jpg',
+    );
+  });
+});

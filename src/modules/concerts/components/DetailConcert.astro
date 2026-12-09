@@ -2,7 +2,7 @@
 /**
  * Ficha de concierto `/conciertos/<slug>/` (WP13, R-19): cartel (abre en el visor), fecha, hora de
  * puertas, sala y ciudad, bandas del cartel, Entradas solo si es futuro, y los calendarios
- * (`.ics` del concierto y feed), y el enlace a su galería si está publicada (WP9). Sin precios. La crónica de un concierto ("El primer paso") no va
+ * (`.ics` del concierto y feed), y el enlace a su galería si está publicada (WP9). Sin precios. Su imagen OG es la generada con el cartel y el logo (WP10, RF-41). La crónica de un concierto ("El primer paso") no va
  * aquí sino al final de `/banda` (decisión del usuario, 2026-12-09).
  */
 import { site } from '@core/config/site';
@@ -15,6 +15,7 @@ import { routeAlternates, routePath } from '@core/i18n/routes';
 import type { ModulePageProps } from '@core/modules';
 import { pageTitle } from '@core/pages';
 import { JsonLdFactory } from '@core/seo/jsonld/factory';
+import { OG_HEIGHT, OG_WIDTH } from '@core/seo/og-size';
 import { listGalleries, listGalleryItems } from '@modules/gallery/schema';
 import { galleryPath, visibleGalleries } from '@modules/gallery/view';
 import Actions from '@ui/Actions.astro';
@@ -29,7 +30,7 @@ import SiteLayout from '../../../layouts/SiteLayout.astro';
 import CalendarLinks from './CalendarLinks.astro';
 import { googleCalendarEventUrl } from '../ics';
 import { concertEventInput } from '../jsonld';
-import { CONCERT_ROUTE, CONCERTS_ROUTE, concertIcsPath } from '../routes';
+import { CONCERT_ROUTE, CONCERTS_ROUTE, concertIcsPath, concertOgPath } from '../routes';
 import { listVenues, splitPublishedConcerts, type Concert } from '../schema';
 import { concertPoster, doorsLabel, venueOf } from '../view';
 
@@ -74,10 +75,9 @@ const jsonld = event ? [new JsonLdFactory({ locale }).create('MusicEvent', event
     locale,
     path,
     alternates: routeAlternates(CONCERT_ROUTE, { slug: concert.slug }),
-    image:
-      poster?.width && poster.height
-        ? { src: poster.href, alt: poster.alt, width: poster.width, height: poster.height }
-        : undefined,
+    image: poster
+      ? { src: concertOgPath(concert.slug), alt: poster.alt, width: OG_WIDTH, height: OG_HEIGHT }
+      : undefined,
     jsonld,
   }}
   breadcrumbs={[

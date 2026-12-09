@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'astro/zod';
 import type { Locale } from '@core/i18n/locales';
-import type { PageRoute } from '@core/i18n/routes';
+import { HOME_ROUTE, routePath, type PageRoute } from '@core/i18n/routes';
 import { ModuleRegistry, type ModuleDefinition, type ModulePage } from '@core/modules';
 import type { Repository } from '@core/repo/Repository';
 import { registry as webRegistry } from '@modules/index';
@@ -85,6 +85,15 @@ describe('siteNav', () => {
 
   it('sin páginas en inglés, la navegación en inglés queda vacía', async () => {
     expect(await siteNav(webRegistry, 'en')).toEqual([]);
+  });
+
+  it('WP10: cada página tiene slug en inglés, pero sin textos en inglés no hay ninguna /en/', async () => {
+    const spanish = await modulePages(webRegistry, 'es');
+    expect(spanish.length).toBeGreaterThan(0);
+    for (const { page } of spanish) expect(page.route.path.en, page.route.name).toBeDefined();
+    expect(await modulePages(webRegistry, 'en')).toEqual([]);
+    // Ni portada: el título y la descripción de la web no están escritos en inglés.
+    expect(routePath(HOME_ROUTE, 'en')).toBeUndefined();
   });
 });
 
