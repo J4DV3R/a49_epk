@@ -55,6 +55,28 @@ El backend está integrado pero apagado: mientras `BACKEND_ENABLED` no valga `tr
   responden 503.
 - **Pruebas**: la base de datos se prueba con PGlite (Postgres en memoria) y la API de GitHub con
   respuestas simuladas; no hace falta cuenta de Neon ni tokens.
+- **Comprobación de origen**: la hace `src/middleware.ts` (`originCheck`), no Astro
+  (`security.checkOrigin: false`): rechaza con 403 cualquier petición de otro sitio que modifique
+  datos, también en JSON, y todas las respuestas de `/api` y `/admin` llevan `no-store`.
+- **Contenido sin estado de publicación** (`media`, `venues`, `gallery_items`): `DbSource` los
+  devuelve todos. Que solo se use lo que enlaza contenido publicado le toca a cada módulo en WP6
+  (lee los medios, salas o fotos a partir de sus registros publicados).
+
+### Publicación y commits de media
+
+Cada cambio de contenido lanza el deploy hook de Vercel (como mucho una vez cada 60 s). Las fotos y
+documentos que sube el panel se guardan con un commit `media: …` en `GITHUB_BRANCH`, y ese commit
+también despliega la web.
+
+- **No se usa `ignoreCommand`** (ADR-0002 §1.2 lo preveía para no desplegar dos veces): la regla de
+  "ignored build step" de Vercel también cancela los despliegues lanzados por un deploy hook, y no
+  hay ninguna variable que distinga un hook de un push. Con ella, publicar contenido dejaría de
+  funcionar.
+- **Alternativa**: el commit de media cuenta como publicación. Al subir un archivo se emite
+  `media.committed`, que anota la publicación en `settings.last_publish_at`; así el deploy hook no
+  se lanza otra vez en los 60 s siguientes y no hay dos despliegues seguidos.
+- **Pendiente**: validarlo en una vista previa de Vercel antes del Hito 2 (subir un archivo, guardar
+  contenido y comprobar que hay un solo despliegue). El ADR lo actualiza el JP.
 
 ## Scripts
 
