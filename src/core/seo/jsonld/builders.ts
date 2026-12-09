@@ -4,7 +4,7 @@ import { concertStatus, isUpcoming } from '@core/domain/concertStatus';
 import { toSchemaDate } from '@core/domain/dates';
 import type { Locale } from '@core/i18n/locales';
 import type { JsonLdNode } from '../types';
-import { absoluteUrl } from '../url';
+import { absoluteUrl, pageUrl, resourceUrl } from '../url';
 import type {
   BreadcrumbListInput,
   CreativeWorkInput,
@@ -45,8 +45,13 @@ function required<T>(value: Localized<T>, locale: Locale, field: string): T {
   return found;
 }
 
-const url = (path: string | undefined, site: SiteConfig) =>
-  path === undefined ? undefined : absoluteUrl(path, site.url);
+/** URL de una página de la web (ruta interna, con su barra final). */
+const page = (path: string | undefined, site: SiteConfig) =>
+  path === undefined ? undefined : pageUrl(path, site.url);
+
+/** URL de un recurso: ruta interna o URL `https:` externa (entradas, prensa, redes). */
+const resource = (pathOrUrl: string | undefined, site: SiteConfig) =>
+  pathOrUrl === undefined ? undefined : resourceUrl(pathOrUrl, site.url);
 
 const oneOrMany = <T>(items: readonly T[]): T | T[] =>
   items.length === 1 ? (items[0] as T) : [...items];
@@ -70,17 +75,17 @@ function personNode(input: PersonInput, site: SiteConfig): JsonLdNode {
   return compact({
     '@type': 'Person',
     name: input.name,
-    url: url(input.path, site),
-    image: url(input.image, site),
+    url: page(input.path, site),
+    image: resource(input.image, site),
     description: input.description,
   });
 }
 
-function creativeWork(input: CreativeWorkInput): JsonLdNode {
+function creativeWork(input: CreativeWorkInput, site: SiteConfig): JsonLdNode {
   return compact({
     '@type': 'CreativeWork',
     headline: input.headline,
-    url: input.url,
+    url: resource(input.url, site),
     datePublished:
       input.datePublished === undefined ? undefined : toSchemaDate(input.datePublished),
     publisher: { '@type': 'Organization', name: input.publisher },
@@ -93,7 +98,7 @@ function offer(input: OfferInput, site: SiteConfig) {
     name: input.name,
     price: input.price,
     priceCurrency: input.price === undefined ? undefined : (input.currency ?? 'EUR'),
-    url: url(input.url, site),
+    url: resource(input.url, site),
   });
 }
 
@@ -116,8 +121,8 @@ export const musicEvent: JsonLdBuilder<MusicEventInput> = (input, { site, now })
     '@type': 'MusicEvent',
     name: input.name,
     description: input.description,
-    image: url(input.image, site),
-    url: url(input.path, site),
+    image: resource(input.image, site),
+    url: page(input.path, site),
     startDate: toSchemaDate(input.startDate),
     doorTime: input.doorTime === undefined ? undefined : toSchemaDate(input.doorTime),
     endDate: input.endDate === undefined ? undefined : toSchemaDate(input.endDate),
@@ -157,9 +162,9 @@ export const musicGroup: JsonLdBuilder<MusicGroupInput> = (input, ctx) => {
       address: postalAddress({ name: locality, locality, region, country }),
     },
     location: { '@type': 'Place', name: locality },
-    sameAs: site.social.map((profile) => profile.url),
+    sameAs: site.social.map((profile) => resourceUrl(profile.url, site.url)),
     member: members.length > 0 ? members.map((m) => personNode(m, site)) : undefined,
-    subjectOf: works.length > 0 ? oneOrMany(works.map(creativeWork)) : undefined,
+    subjectOf: works.length > 0 ? oneOrMany(works.map((w) => creativeWork(w, site))) : undefined,
     event: events.length > 0 ? events.map((e) => musicEvent(e, ctx)) : undefined,
   });
 };
@@ -182,14 +187,14 @@ export const webSite: JsonLdBuilder<WebSiteInput> = (_input, { site, locale }) =
 
 export const newsArticle: JsonLdBuilder<NewsArticleInput> = (input, { site, locale }) => {
   const band = { '@type': 'MusicGroup', '@id': bandId(site), name: site.name, url: site.url };
-  const page = absoluteUrl(input.path, site.url);
+  const url = pageUrl(input.path, site.url);
   return compact({
     '@type': 'NewsArticle',
     headline: input.headline,
     description: input.description,
-    url: page,
-    mainEntityOfPage: page,
-    image: input.images?.length ? input.images.map((i) => absoluteUrl(i, site.url)) : undefined,
+    url,
+    mainEntityOfPage: url,
+    image: input.images?.length ? input.images.map((i) => resourceUrl(i, site.url)) : undefined,
     datePublished: toSchemaDate(input.datePublished),
     dateModified: input.dateModified === undefined ? undefined : toSchemaDate(input.dateModified),
     inLanguage: locale,
@@ -206,7 +211,7 @@ export const breadcrumbList: JsonLdBuilder<BreadcrumbListInput> = ({ items }, { 
       '@type': 'ListItem',
       position: i + 1,
       name: item.name,
-      item: absoluteUrl(item.path, site.url),
+      item: pageUrl(item.path, site.url),
     })),
   };
 };

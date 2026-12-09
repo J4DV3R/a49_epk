@@ -96,6 +96,19 @@ describe('sitemapEntries', () => {
 
     const relative = new ModuleRegistry([fakeModule('press', { es: [{ path: 'prensa/' }] })]);
     await expect(sitemapEntries(relative, 'es')).rejects.toThrow(/ajena a "es": prensa\//);
+
+    for (const path of ['//otro.example/', '//otro.example/en/', '/\\otro.example', 'https://x/']) {
+      const outside = new ModuleRegistry([fakeModule('press', { es: [{ path }], en: [{ path }] })]);
+      await expect(sitemapEntries(outside, 'es'), path).rejects.toThrow(/ajena/);
+      await expect(sitemapEntries(outside, 'en'), path).rejects.toThrow(/ajena/);
+    }
+  });
+
+  it('pone la barra final de routes.ts y quita las repetidas por ella', async () => {
+    const registry = new ModuleRegistry([
+      fakeModule('concerts', { es: [{ path: '/conciertos' }, { path: '/conciertos/' }] }),
+    ]);
+    expect(paths(await sitemapEntries(registry, 'es'))).toEqual(['/', '/conciertos/']);
   });
 
   it('quita las rutas repetidas y se queda con la primera', async () => {

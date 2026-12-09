@@ -83,7 +83,9 @@ describe('MusicGroup', () => {
   });
 
   it('varias menciones de prensa van en lista', () => {
-    const node = factory.create('MusicGroup', { subjectOf: [bolosur, { ...bolosur, url: 'x:y' }] });
+    const node = factory.create('MusicGroup', {
+      subjectOf: [bolosur, { ...bolosur, url: 'https://otro.example/nota' }],
+    });
     expect(Array.isArray(node.subjectOf)).toBe(true);
   });
 

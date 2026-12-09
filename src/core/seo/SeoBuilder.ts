@@ -4,7 +4,7 @@ import { DEFAULT_LOCALE, LOCALE_TAGS, LOCALES, type Locale } from '@core/i18n/lo
 import { assertPublishable } from './guards';
 import { jsonLdDocument, serializeJsonLd } from './jsonld/factory';
 import type { JsonLdNode, SeoImage, SeoInput } from './types';
-import { absoluteUrl } from './url';
+import { absoluteUrl, pagePath, resourceUrl } from './url';
 
 /** Etiqueta del head: `<meta>` o `<link>` con sus atributos. */
 export type HeadTag =
@@ -118,22 +118,28 @@ export class SeoBuilder {
   }
 
   #languages(path: string): Partial<Record<Locale, string>> {
-    const own = this.#alternates[this.#locale];
+    const alternates: Partial<Record<Locale, string>> = {};
+    for (const l of LOCALES) {
+      const p = this.#alternates[l];
+      if (p !== undefined) alternates[l] = pagePath(p, `SEO: la alternate de "${l}"`);
+    }
+    const own = alternates[this.#locale];
     if (own !== undefined && own !== path) {
       throw new Error(
         `La alternate de "${this.#locale}" (${own}) no es la ruta de la página (${path})`,
       );
     }
-    return { ...this.#alternates, [this.#locale]: path };
+    return { ...alternates, [this.#locale]: path };
   }
 
   build(): SeoHead {
     const title = this.#title?.trim();
     const description = this.#description?.trim();
-    const path = this.#path;
     if (!title) throw new Error('SEO: falta el título');
     if (!description) throw new Error('SEO: falta la descripción');
-    if (!path?.startsWith('/')) throw new Error(`SEO: la ruta debe empezar por "/": ${path}`);
+    if (this.#path === undefined) throw new Error('SEO: falta la ruta de la página');
+    // Solo rutas internas (nada de `//otro.example`), con la barra final de routes.ts.
+    const path = pagePath(this.#path, 'SEO: la ruta');
 
     const url = (p: string) => absoluteUrl(p, this.#site.url);
     const canonical = url(path);
@@ -156,7 +162,7 @@ export class SeoBuilder {
       meta('property', 'og:description', description),
       { tag: 'link', attrs: { rel: 'canonical', href: canonical } },
       meta('property', 'og:url', canonical),
-      meta('property', 'og:image', url(image.src)),
+      meta('property', 'og:image', resourceUrl(image.src, this.#site.url)),
       meta('property', 'og:image:width', String(image.width)),
       meta('property', 'og:image:height', String(image.height)),
       meta('property', 'og:image:alt', image.alt),
@@ -181,7 +187,11 @@ export class SeoBuilder {
       }
     }
 
-    for (const text of [title, description, image.alt]) assertPublishable(text, 'El head SEO');
+    // Nada de correos, "A-49 Sevilla" ni "a49rockband" en ninguna parte del head.
+    assertPublishable(title, 'El título');
+    for (const { attrs } of tags) {
+      for (const value of Object.values(attrs)) assertPublishable(value, 'El head SEO');
+    }
     const document = jsonLdDocument(this.#jsonld);
     return document ? { title, tags, jsonld: serializeJsonLd(document) } : { title, tags };
   }

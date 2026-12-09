@@ -3,7 +3,7 @@ import { dateInZone } from '@core/domain/dates';
 import { LOCALES, type Locale } from '@core/i18n/locales';
 import { HOME_ROUTE, localeFromPath, routePath, type PageRoute } from '@core/i18n/routes';
 import type { ModuleRegistry, SitemapEntry } from '@core/modules';
-import { absoluteUrl } from './url';
+import { absoluteUrl, isInternalPath, pagePath } from './url';
 
 /**
  * Sitemap por idioma, índice de sitemaps y robots.txt (RNF-04, CU-21), generados en el build
@@ -36,14 +36,15 @@ export async function sitemapEntries(
   const fromModules = await Promise.all(
     modules.map(async (m) => {
       const entries = (await m.sitemap?.({ locale })) ?? [];
-      for (const { path } of entries) {
-        if (!path.startsWith('/') || localeFromPath(path) !== locale) {
+      return entries.map((entry) => {
+        // Solo rutas internas de ese idioma (nada de `//otro.example`), con su barra final.
+        if (!isInternalPath(entry.path) || localeFromPath(entry.path) !== locale) {
           throw new Error(
-            `El módulo "${m.key}" da una ruta de sitemap ajena a "${locale}": ${path}`,
+            `El módulo "${m.key}" da una ruta de sitemap ajena a "${locale}": ${entry.path}`,
           );
         }
-      }
-      return entries;
+        return { ...entry, path: pagePath(entry.path, `Sitemap de "${m.key}"`) };
+      });
     }),
   );
   const seen = new Set<string>();

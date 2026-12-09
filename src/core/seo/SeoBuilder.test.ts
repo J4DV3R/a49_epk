@@ -126,6 +126,44 @@ describe('SeoBuilder', () => {
       /correo/,
     );
     expect(() => SeoBuilder.from({ ...home, title: 'A-49 Sevilla' }).build()).toThrow(/autovía/);
+    expect(() => SeoBuilder.from({ ...home, title: 'A–49 Sevilla' }).build()).toThrow(/autovía/);
+    expect(() =>
+      SeoBuilder.from({
+        ...home,
+        image: { src: '/img/a49rockband.jpg', alt: 'A-49', width: 1, height: 1 },
+      }).build(),
+    ).toThrow(/otra banda/);
+  });
+
+  it('solo rutas internas: nada de protocol-relative ni URL de otra web', () => {
+    for (const path of ['//otro.example', '//otro.example/', 'https://otro.example/', '/\\x']) {
+      expect(() => SeoBuilder.from({ ...home, path }).build(), path).toThrow(/ruta interna/);
+    }
+    expect(() =>
+      SeoBuilder.from({ ...home, alternates: { es: '/', en: '//otro.example/en/' } }).build(),
+    ).toThrow(/alternate de "en"/);
+    expect(() =>
+      SeoBuilder.from({
+        ...home,
+        image: { src: '//otro.example/x.jpg', alt: 'A-49', width: 1, height: 1 },
+      }).build(),
+    ).toThrow(/ruta interna/);
+  });
+
+  it('pone la barra final de routes.ts en la ruta y en las alternates', () => {
+    const head = SeoBuilder.from({
+      ...home,
+      path: '/conciertos',
+      alternates: { es: '/conciertos/', en: '/en/gigs' },
+      image: { src: '/og-image.jpg', alt: 'A-49', width: 1200, height: 630 },
+    }).build();
+    const hrefs = head.tags.flatMap((t) => (t.tag === 'link' ? [t.attrs.href] : []));
+    expect(hrefs).toEqual([
+      'https://a49epk.vercel.app/conciertos/',
+      'https://a49epk.vercel.app/conciertos/',
+      'https://a49epk.vercel.app/en/gigs/',
+      'https://a49epk.vercel.app/conciertos/',
+    ]);
   });
 
   it('serializa el JSON-LD de la página', () => {
