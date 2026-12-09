@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { cx, reveal, revealDelay, spaceClass } from './attrs';
 import dictionary from './i18n.json';
 import { raySegments, raysPath } from './rays';
-import { fill, resolveLocale, uiText } from './text';
+import { resolveLocale, uiText } from './text';
 
 describe('raySegments()', () => {
   // Líneas del símbolo `#rayos` de main:index.html (posición 1, 2, 23, 46, 68 y 90).
@@ -30,18 +30,6 @@ describe('raySegments()', () => {
   });
 });
 
-describe('fill()', () => {
-  it('sustituye los valores', () => {
-    expect(fill('Ver el cartel del concierto en {venue}', { venue: 'Sala X' })).toBe(
-      'Ver el cartel del concierto en Sala X',
-    );
-  });
-
-  it('falla si falta un valor', () => {
-    expect(() => fill('Hola {nombre}', {})).toThrow(/\{nombre\}/);
-  });
-});
-
 describe('uiText()', () => {
   it('lee los textos de src/ui/i18n.json', () => {
     expect(uiText('ui.mail.reveal', 'es')).toBe('Ver correo');
@@ -50,8 +38,9 @@ describe('uiText()', () => {
     );
   });
 
-  it('falla con una clave que no existe', () => {
+  it('falla con una clave que no existe o si falta un hueco', () => {
     expect(() => uiText('ui.no.existe', 'es')).toThrow();
+    expect(() => uiText('ui.event.poster', 'es')).toThrow(/\{venue\}/);
   });
 });
 
