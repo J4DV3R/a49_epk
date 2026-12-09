@@ -371,6 +371,11 @@ Convenciones (las fija WP0):
      - rider, stage plot y hospitality con versión y fecha, solo los aprobados. Archivos en `public/media/docs/`.
   2. `src/modules/gallery/`: `/galeria` y `/galeria/[slug]`, con `<Picture>` sobre `src/assets/media/`, el visor de `ui/`, crédito y alt; enlace desde la ficha de concierto.
   3. `src/modules/news/`: `/noticias` y `/noticias/[slug]` (NewsArticle), RSS por idioma, sección "última noticia" en portada; emite `news.published`.
+  4. Portada (petición del usuario, 2026-12-09): tres bloques con contenido que ya existe, cada uno con enlace a su página:
+     - presentación breve de la banda → `/banda`;
+     - concierto destacado: el próximo con Entradas o, si no hay, el último con su cartel → su ficha;
+     - la cita de Bolosur → `/prensa`.
+     Rótulos y botones nuevos, a aprobar (`docs/textos-pendientes.md` §WP9). Imágenes con carga diferida, sin empeorar el LCP de la portada.
 - **Dependencias**: WP2, WP3, WP13 (ficha de concierto), WP1 (visor).
 - **Aceptación**:
   - Unitarios: visibilidad de módulo y recurso, RSS válido, NewsArticle, versión y fecha de los riders, contenido del ZIP.
@@ -425,6 +430,15 @@ Convenciones (las fija WP0):
   - capturas.
 - VC: informe completo y todos los textos nuevos aprobados (el test de aprobación con `RELEASE=1` pasa).
 - JP: revisión final. Usuario: aprobación. En producción se activan `BACKEND_ENABLED` y las variables del backend.
+
+### Ampliaciones para el final (si da tiempo)
+Peticiones del usuario (2026-12-09) que no entran en el MVP. Se hacen al final, después del Hito 2 y solo si da tiempo; no bloquean ningún WP.
+- **AMP-1 · Redes de cada miembro**: un enlace a sus redes bajo cada retrato de `/banda` y en el JSON-LD de cada `Person` (`sameAs`).
+  - Necesita: los perfiles de cada miembro, dados por el usuario (§6).
+  - Toca: el esquema de `members` (lista de redes), el retrato de `ui/`, el JSON-LD de miembros y el panel.
+- **AMP-2 · Ficha de cada miembro**: `/banda/[miembro]`, como ya prevé la ruta de WP13. Solo se genera para quien tenga bio (R-04b).
+  - Necesita: la bio de cada miembro, escrita o aprobada por la banda.
+  - Toca: `routes.ts` y `components/` de `members`, el enlace desde el retrato, el sitemap y BreadcrumbList.
 
 ---
 
@@ -624,3 +638,4 @@ R-01 (WP12), R-02, R-03 (Hito 1 de una página + WP13), R-04, R-04b, R-05, R-06,
 | Titular del aviso legal (nombre o asociación, NIF si lo hay, correo de contacto) | WP11 | 4 |
 | Textos en inglés (contenido e interfaz) | WP10 | 4 |
 | Dominio propio y correo de destino de contacto y contrataciones (activan `capabilities.mail`) | Activación del correo | Cuando lo haya |
+| Perfiles de redes de cada miembro y, si se quieren fichas, su bio individual | AMP-1, AMP-2 | Al final, si da tiempo |
