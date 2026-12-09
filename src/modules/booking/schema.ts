@@ -46,7 +46,7 @@ export function normalizeBookingDate(raw: string): string | null {
 /** Validación de envío para `POST /api/booking` (WP8, RF-33, RNF-08). */
 export const bookingFormSchema = z.strictObject({
   name: z.string().trim().min(2).max(120),
-  email: z.string().trim().email().max(254),
+  email: z.email().max(254),
   organization: z.string().trim().min(2).max(120).optional(),
   event_date: z
     .string()
