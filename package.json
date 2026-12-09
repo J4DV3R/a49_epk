@@ -19,7 +19,8 @@
     "lhci": "lhci autorun",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:seed": "tsx src/core/db/seed.ts"
+    "db:seed": "tsx src/core/db/seed.ts",
+    "admin:bootstrap": "tsx scripts/admin-bootstrap.ts"
   },
   "dependencies": {
     "@astrojs/preact": "^6.1.6",

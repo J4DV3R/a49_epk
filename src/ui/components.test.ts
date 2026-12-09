@@ -254,7 +254,7 @@ describe('<BaseLayout>', () => {
     expect(html).toContain(
       "if (window.innerHeight <= 2000) document.documentElement.classList.add('js');",
     );
-    expect(html).toMatch(/<a class="skip-link" href="#contenido">Saltar al contenido<\/a>/);
+    expect(html).toMatch(/<a class="skip-link" href="#contenido">Ir al contenido<\/a>/);
     expect(html).toMatch(/<main id="contenido">\s*<p>Contenido<\/p>\s*<\/main>/);
     expect(html).toContain('class="site-footer"');
     expect(html).toContain('id="poster-view"');

@@ -1,0 +1,98 @@
+---
+import '@core/auth/admin.css';
+import { t } from '@core/i18n';
+import { DEFAULT_LOCALE } from '@core/i18n/locales';
+import Actions from '@ui/Actions.astro';
+import Button from '@ui/Button.astro';
+import Eyebrow from '@ui/Eyebrow.astro';
+import Section from '@ui/Section.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export const prerender = false;
+
+const principal = Astro.locals.principal;
+if (!principal) return Astro.redirect('/admin/login');
+if (principal.state === 'active') return Astro.redirect('/admin');
+
+const locale = DEFAULT_LOCALE;
+const title = t('auth.twoFactor.title', locale);
+---
+
+<BaseLayout
+  seo={{
+    title: `${title} · ${t('auth.brandLabel', locale)}`,
+    description: title,
+    locale,
+    path: '/admin/2fa',
+    noindex: true,
+  }}
+  footer={false}
+>
+  <Section class="admin-auth">
+    <Eyebrow>{t('auth.brandLabel', locale)}</Eyebrow>
+    <h1>{title}</h1>
+    <p class="admin-lead">{t('auth.twoFactor.intro', locale)}</p>
+    <form
+      id="twofa-form"
+      class="admin-form"
+      data-csrf={principal.csrfToken}
+      data-err-invalid={t('auth.error.invalidCredentials', locale)}
+      data-err-rate={t('auth.error.rateLimited', locale)}
+      data-err-generic={t('auth.error.generic', locale)}
+    >
+      <p class="admin-error" id="twofa-error" hidden role="alert"></p>
+      <div class="admin-field">
+        <label for="twofa-code">{t('auth.twoFactor.code', locale)}</label>
+        <input
+          id="twofa-code"
+          name="code"
+          type="text"
+          required
+          autocomplete="one-time-code"
+          inputmode="text"
+        />
+      </div>
+      <label class="admin-check">
+        <input id="twofa-recovery" name="recovery" type="checkbox" />
+        <span>{t('auth.twoFactor.useRecovery', locale)}</span>
+      </label>
+      <Actions>
+        <Button type="submit">{t('auth.twoFactor.submit', locale)}</Button>
+      </Actions>
+    </form>
+  </Section>
+
+  <script>
+    import {
+      clearError,
+      postJson,
+      readErrorMessages,
+      resolveErrorMessage,
+      showError,
+    } from '@core/auth/adminClient';
+
+    const form = document.getElementById('twofa-form') as HTMLFormElement | null;
+    const errorBox = document.getElementById('twofa-error');
+    if (form) {
+      const messages = readErrorMessages(form);
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        clearError(errorBox);
+        const data = new FormData(form);
+        const res = await postJson(
+          '/api/auth/2fa',
+          {
+            code: String(data.get('code') ?? ''),
+            recovery: data.get('recovery') === 'on',
+          },
+          form.dataset.csrf,
+        );
+        if (res.ok) {
+          window.location.href = '/admin';
+          return;
+        }
+        showError(errorBox, resolveErrorMessage(res.code, messages));
+      });
+    }
+  </script>
+</BaseLayout>

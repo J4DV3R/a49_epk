@@ -4,3 +4,4 @@
  */
 export * from './content';
 export * from './technical';
+export * from './accounts';

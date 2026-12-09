@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mediaSchema } from './media';
+import { mediaCreateSchema, mediaSchema } from './media';
 
 const validImage = {
   id: 'retrato-marina',
@@ -58,5 +58,38 @@ describe('mediaSchema · variantes', () => {
         variants: [{ path: '/img/retrato-marina-400.webp', width: 400, height: 500 }],
       }),
     ).toThrow(/variante más grande/);
+  });
+});
+
+describe('mediaCreateSchema · rutas del panel (ADR-0002 §1.2)', () => {
+  it('acepta rutas de repo de imagen/documento y rechaza rutas relativas arbitrarias', () => {
+    expect(() =>
+      mediaCreateSchema.parse({
+        kind: 'image',
+        path: 'src/assets/media/2026/a1b2c3d4e5f6-ensayo.png',
+        content_type: 'image/png',
+        width: 800,
+        height: 600,
+        alt: { es: 'Ensayo en Sevilla' },
+      }),
+    ).not.toThrow();
+
+    expect(() =>
+      mediaCreateSchema.parse({
+        kind: 'document',
+        path: 'public/media/docs/rider-tecnico-v1.pdf',
+        content_type: 'application/pdf',
+      }),
+    ).not.toThrow();
+
+    for (const badPath of ['../etc/passwd', 'src/pages/x.ts', 'img/sin-barra.jpg']) {
+      expect(() =>
+        mediaCreateSchema.parse({
+          kind: 'document',
+          path: badPath,
+          content_type: 'application/pdf',
+        }),
+      ).toThrow();
+    }
   });
 });

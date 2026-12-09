@@ -15,6 +15,13 @@
       "when": 1796807167860,
       "tag": "0001_variantes_de_media",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796822767437,
+      "tag": "0002_cuentas_y_auditoria",
+      "breakpoints": true
     }
   ]
 }
