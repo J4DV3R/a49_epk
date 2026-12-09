@@ -1,3 +1,4 @@
+import { isBlank } from '@core/content/localized';
 import en from './en.json';
 import es from './es.json';
 import { LOCALES, type Locale } from './locales';
@@ -9,6 +10,8 @@ import { LOCALES, type Locale } from './locales';
  * - `src/modules/<m>/i18n.json`: textos de cada módulo, con claves `<m>.*`.
  * Los dos últimos tienen la forma `{ "es": { "clave": "texto" }, "en": { … } }`.
  * Sin texto en un idioma no hay recurso al otro: el inglés lo escribe la banda.
+ * Los textos pueden llevar huecos `{nombre}` que rellena `t(clave, idioma, { nombre })`.
+ * Todo texto nuevo se registra en `docs/textos-pendientes.md` (ver `approval.ts`).
  */
 
 export type Dictionary = Readonly<Record<string, string>>;
@@ -72,13 +75,50 @@ const dictionaries = mergeDictionaries([
   }),
 ]);
 
-/** ¿Existe el texto en ese idioma? Sirve para no generar páginas sin traducir. */
-export function hasText(key: string, locale: Locale): boolean {
-  return Object.hasOwn(dictionaries[locale], key);
+/** Valores de los huecos `{nombre}` de un texto. */
+export type TextParams = Readonly<Record<string, string | number>>;
+
+const PLACEHOLDER = /\{([a-zA-Z]\w*)\}/g;
+
+/** Rellena los huecos `{nombre}` de un texto. Falla si falta alguno: no se publica un hueco vacío. */
+export function interpolate(text: string, params: TextParams = {}, key = text): string {
+  return text.replace(PLACEHOLDER, (_, name: string) => {
+    if (!Object.hasOwn(params, name)) throw new Error(`Falta "{${name}}" en el texto "${key}"`);
+    return String(params[name]);
+  });
 }
 
-/** Texto de una clave en un idioma. Falla si no existe: nunca recurre a otro idioma. */
-export function t(key: string, locale: Locale): string {
-  if (!hasText(key, locale)) throw new Error(`Falta el texto "${key}" en "${locale}"`);
-  return dictionaries[locale][key] as string;
+export interface Translations {
+  /** ¿Existe el texto en ese idioma? Sirve para no generar páginas sin traducir. */
+  hasText(key: string, locale: Locale): boolean;
+  /** ¿Existen todos esos textos en ese idioma? (R-21: la interfaz en inglés también la escribe la banda). */
+  hasTexts(keys: Iterable<string>, locale: Locale): boolean;
+  /** Texto de una clave con sus huecos rellenos. Falla si no existe: nunca recurre a otro idioma. */
+  t(key: string, locale: Locale, params?: TextParams): string;
+  /** `t` atado a un idioma: `const tr = translator(locale); tr('ui.menu')`. */
+  translator(locale: Locale): (key: string, params?: TextParams) => string;
 }
+
+/** Traducciones sobre unos diccionarios ya fusionados. La web usa las de sus archivos (abajo). */
+export function createTranslations(dicts: Readonly<Record<Locale, Dictionary>>): Translations {
+  // Un texto vacío o de solo espacios no existe (igual que `hasLocale`): no se publica en blanco.
+  const hasText = (key: string, locale: Locale) =>
+    Object.hasOwn(dicts[locale], key) && !isBlank(dicts[locale][key]);
+  const t = (key: string, locale: Locale, params?: TextParams) => {
+    if (!hasText(key, locale)) throw new Error(`Falta el texto "${key}" en "${locale}"`);
+    return interpolate(dicts[locale][key] as string, params, key);
+  };
+  return {
+    hasText,
+    hasTexts: (keys, locale) => [...keys].every((key) => hasText(key, locale)),
+    t,
+    translator: (locale) => (key, params) => t(key, locale, params),
+  };
+}
+
+/** Todas las claves y textos de la web por idioma, para el test de aprobación. */
+export function allTexts(): Readonly<Record<Locale, Dictionary>> {
+  return dictionaries;
+}
+
+export const { hasText, hasTexts, t, translator } = createTranslations(dictionaries);

@@ -1,0 +1,209 @@
+[
+  {
+    "id": "banda-directo",
+    "kind": "image",
+    "path": "/img/banda-directo-2000.webp",
+    "content_type": "image/webp",
+    "width": 2000,
+    "height": 1125,
+    "alt": { "es": "A-49 en directo en la sala Malandar" },
+    "variants": [
+      { "path": "/img/banda-directo-800.webp", "width": 800, "height": 450 },
+      { "path": "/img/banda-directo-1400.webp", "width": 1400, "height": 788 },
+      { "path": "/img/banda-directo-2000.webp", "width": 2000, "height": 1125 }
+    ]
+  },
+  {
+    "id": "directo-escenario",
+    "kind": "image",
+    "path": "/img/directo-escenario-1800.webp",
+    "content_type": "image/webp",
+    "width": 1800,
+    "height": 1012,
+    "alt": { "es": "A-49 tocando en el escenario de Malandar" },
+    "variants": [
+      { "path": "/img/directo-escenario-800.webp", "width": 800, "height": 450 },
+      { "path": "/img/directo-escenario-1400.webp", "width": 1400, "height": 787 },
+      { "path": "/img/directo-escenario-1800.webp", "width": 1800, "height": 1012 }
+    ]
+  },
+  {
+    "id": "grupo-bosque-sentados",
+    "kind": "image",
+    "path": "/img/grupo-bosque-sentados-2000.webp",
+    "content_type": "image/webp",
+    "width": 2000,
+    "height": 1333,
+    "alt": { "es": "Los seis integrantes de A-49 sentados en el bosque" },
+    "variants": [
+      { "path": "/img/grupo-bosque-sentados-800.webp", "width": 800, "height": 533 },
+      { "path": "/img/grupo-bosque-sentados-1400.webp", "width": 1400, "height": 933 },
+      { "path": "/img/grupo-bosque-sentados-2000.webp", "width": 2000, "height": 1333 }
+    ]
+  },
+  {
+    "id": "directo-banda",
+    "kind": "image",
+    "path": "/img/directo-banda-1800.webp",
+    "content_type": "image/webp",
+    "width": 1800,
+    "height": 1013,
+    "alt": { "es": "A-49 en directo sobre el escenario" },
+    "variants": [
+      { "path": "/img/directo-banda-800.webp", "width": 800, "height": 450 },
+      { "path": "/img/directo-banda-1400.webp", "width": 1400, "height": 788 },
+      { "path": "/img/directo-banda-1800.webp", "width": 1800, "height": 1013 }
+    ]
+  },
+  {
+    "id": "retrato-marina",
+    "kind": "image",
+    "path": "/img/retrato-marina-800.webp",
+    "content_type": "image/webp",
+    "width": 800,
+    "height": 1000,
+    "alt": { "es": "Marina, voz de A-49" },
+    "bw_filter": "brightness(1.02) contrast(1)",
+    "variants": [
+      { "path": "/img/retrato-marina-400.webp", "width": 400, "height": 500 },
+      { "path": "/img/retrato-marina-800.webp", "width": 800, "height": 1000 }
+    ]
+  },
+  {
+    "id": "retrato-javi",
+    "kind": "image",
+    "path": "/img/retrato-javi-800.webp",
+    "content_type": "image/webp",
+    "width": 800,
+    "height": 1000,
+    "alt": { "es": "Javi, guitarra de A-49" },
+    "bw_filter": "brightness(1.14) contrast(1.1)",
+    "variants": [
+      { "path": "/img/retrato-javi-400.webp", "width": 400, "height": 500 },
+      { "path": "/img/retrato-javi-800.webp", "width": 800, "height": 1000 }
+    ]
+  },
+  {
+    "id": "retrato-carlos",
+    "kind": "image",
+    "path": "/img/retrato-carlos-800.webp",
+    "content_type": "image/webp",
+    "width": 800,
+    "height": 1000,
+    "alt": { "es": "Carlos, guitarra de A-49" },
+    "bw_filter": "brightness(1.24) contrast(.96)",
+    "variants": [
+      { "path": "/img/retrato-carlos-400.webp", "width": 400, "height": 500 },
+      { "path": "/img/retrato-carlos-800.webp", "width": 800, "height": 1000 }
+    ]
+  },
+  {
+    "id": "retrato-jesus",
+    "kind": "image",
+    "path": "/img/retrato-jesus-800.webp",
+    "content_type": "image/webp",
+    "width": 800,
+    "height": 1000,
+    "alt": { "es": "Jesús, bajo de A-49" },
+    "bw_filter": "brightness(1.04) contrast(.9)",
+    "variants": [
+      { "path": "/img/retrato-jesus-400.webp", "width": 400, "height": 500 },
+      { "path": "/img/retrato-jesus-800.webp", "width": 800, "height": 1000 }
+    ]
+  },
+  {
+    "id": "retrato-guille",
+    "kind": "image",
+    "path": "/img/retrato-guille-800.webp",
+    "content_type": "image/webp",
+    "width": 800,
+    "height": 1000,
+    "alt": { "es": "Guille, batería de A-49" },
+    "bw_filter": "brightness(1.02) contrast(.92)",
+    "variants": [
+      { "path": "/img/retrato-guille-400.webp", "width": 400, "height": 500 },
+      { "path": "/img/retrato-guille-800.webp", "width": 800, "height": 1000 }
+    ]
+  },
+  {
+    "id": "retrato-nico",
+    "kind": "image",
+    "path": "/img/retrato-nico-800.webp",
+    "content_type": "image/webp",
+    "width": 800,
+    "height": 1000,
+    "alt": { "es": "Nico, teclados de A-49" },
+    "bw_filter": "brightness(.94) contrast(1.1)",
+    "variants": [
+      { "path": "/img/retrato-nico-400.webp", "width": 400, "height": 500 },
+      { "path": "/img/retrato-nico-800.webp", "width": 800, "height": 1000 }
+    ]
+  },
+  {
+    "id": "primer-paso-malandar",
+    "kind": "image",
+    "path": "/img/primer-paso-malandar-1600.webp",
+    "content_type": "image/webp",
+    "width": 1600,
+    "height": 901,
+    "alt": { "es": "Primer concierto de A-49, en la sala Malandar" },
+    "variants": [
+      { "path": "/img/primer-paso-malandar-800.webp", "width": 800, "height": 450 },
+      { "path": "/img/primer-paso-malandar-1200.webp", "width": 1200, "height": 676 },
+      { "path": "/img/primer-paso-malandar-1600.webp", "width": 1600, "height": 901 }
+    ]
+  },
+  {
+    "id": "cartel-funclub",
+    "kind": "image",
+    "path": "/img/cartel-funclub-1000.webp",
+    "content_type": "image/webp",
+    "width": 1000,
+    "height": 1414,
+    "alt": { "es": "Cartel del concierto en Fun Club" },
+    "variants": [
+      { "path": "/img/cartel-funclub-500.webp", "width": 500, "height": 707 },
+      { "path": "/img/cartel-funclub-1000.webp", "width": 1000, "height": 1414 }
+    ]
+  },
+  {
+    "id": "cartel-malandar",
+    "kind": "image",
+    "path": "/img/cartel-malandar-1000.webp",
+    "content_type": "image/webp",
+    "width": 1000,
+    "height": 1414,
+    "alt": { "es": "Cartel del concierto en Sala Malandar" },
+    "variants": [
+      { "path": "/img/cartel-malandar-500.webp", "width": 500, "height": 707 },
+      { "path": "/img/cartel-malandar-1000.webp", "width": 1000, "height": 1414 }
+    ]
+  },
+  {
+    "id": "grupo-bosque-bn",
+    "kind": "image",
+    "path": "/img/grupo-bosque-bn-1100.webp",
+    "content_type": "image/webp",
+    "width": 1100,
+    "height": 1440,
+    "alt": { "es": "A-49 en el bosque, en blanco y negro" },
+    "variants": [
+      { "path": "/img/grupo-bosque-bn-600.webp", "width": 600, "height": 786 },
+      { "path": "/img/grupo-bosque-bn-1100.webp", "width": 1100, "height": 1440 }
+    ]
+  },
+  {
+    "id": "grupo-bosque-gracias",
+    "kind": "image",
+    "path": "/img/grupo-bosque-gracias-2000.webp",
+    "content_type": "image/webp",
+    "width": 2000,
+    "height": 1345,
+    "alt": { "es": "Los integrantes de A-49 de pie en el bosque" },
+    "variants": [
+      { "path": "/img/grupo-bosque-gracias-800.webp", "width": 800, "height": 538 },
+      { "path": "/img/grupo-bosque-gracias-1400.webp", "width": 1400, "height": 941 },
+      { "path": "/img/grupo-bosque-gracias-2000.webp", "width": 2000, "height": 1345 }
+    ]
+  }
+]
