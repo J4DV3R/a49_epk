@@ -106,6 +106,19 @@ describe('createTranslations()', () => {
     expect(tr.hasTexts([], 'en')).toBe(true);
   });
 
+  it('un texto vacío o de solo espacios no existe (igual que hasLocale)', () => {
+    const blank = createTranslations({
+      es: { 'ui.a': 'A', 'ui.empty': '', 'ui.spaces': ' \n\t ' },
+      en: { 'ui.a': '  ', 'ui.empty': 'Empty' },
+    });
+    expect(blank.hasText('ui.empty', 'es')).toBe(false);
+    expect(blank.hasText('ui.spaces', 'es')).toBe(false);
+    expect(blank.hasText('ui.a', 'en')).toBe(false);
+    expect(blank.hasTexts(['ui.a', 'ui.empty'], 'es')).toBe(false);
+    expect(blank.hasTexts(['ui.empty'], 'en')).toBe(true);
+    expect(() => blank.t('ui.empty', 'es')).toThrow(/Falta el texto "ui.empty" en "es"/);
+  });
+
   it('translator() ata t() a un idioma', () => {
     expect(tr.translator('en')('ui.close')).toBe('Close');
   });

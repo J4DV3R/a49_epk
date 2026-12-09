@@ -1,3 +1,4 @@
+import { isBlank } from '@core/content/localized';
 import en from './en.json';
 import es from './es.json';
 import { LOCALES, type Locale } from './locales';
@@ -100,7 +101,9 @@ export interface Translations {
 
 /** Traducciones sobre unos diccionarios ya fusionados. La web usa las de sus archivos (abajo). */
 export function createTranslations(dicts: Readonly<Record<Locale, Dictionary>>): Translations {
-  const hasText = (key: string, locale: Locale) => Object.hasOwn(dicts[locale], key);
+  // Un texto vacío o de solo espacios no existe (igual que `hasLocale`): no se publica en blanco.
+  const hasText = (key: string, locale: Locale) =>
+    Object.hasOwn(dicts[locale], key) && !isBlank(dicts[locale][key]);
   const t = (key: string, locale: Locale, params?: TextParams) => {
     if (!hasText(key, locale)) throw new Error(`Falta el texto "${key}" en "${locale}"`);
     return interpolate(dicts[locale][key] as string, params, key);
