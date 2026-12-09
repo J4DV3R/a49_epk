@@ -5,6 +5,7 @@ import {
   compareDates,
   dateInZone,
   formatDate,
+  formatTime,
   hasTime,
   isDateValue,
   isIsoDate,
@@ -145,5 +146,17 @@ describe('formatDate()', () => {
   it('formatea en inglés con su propio formato, sin traducir textos', () => {
     expect(formatDate('2026-12-04', 'en', 'short')).toBe('4 Dec 2026');
     expect(formatDate('2026-05-01', 'en', 'long')).toBe('1 May 2026');
+  });
+});
+
+describe('formatTime', () => {
+  it('da la hora local de Sevilla en 24 h, en verano y en invierno', () => {
+    expect(formatTime('2026-12-04T20:30+01:00')).toBe('20:30');
+    expect(formatTime('2026-05-01T19:30+02:00')).toBe('19:30');
+    expect(formatTime('2026-05-01T17:30Z')).toBe('19:30');
+  });
+
+  it('falla con una fecha sin hora', () => {
+    expect(() => formatTime('2026-05-01')).toThrow(/no lleva hora/);
   });
 });
