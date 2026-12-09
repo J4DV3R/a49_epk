@@ -1,0 +1,60 @@
+---
+/**
+ * Sección de cierre en portada ("Nos vemos en directo"): foto a sangre, línea del próximo
+ * concierto (si existe) y botones "Entradas" (si hay enlace) y "Síguenos".
+ */
+import type { Locale } from '@core/i18n/locales';
+import Actions from '@ui/Actions.astro';
+import { reveal } from '@ui/attrs';
+import Button from '@ui/Button.astro';
+import Closing from '@ui/Closing.astro';
+import { resolveLocale, uiText } from '@ui/text';
+import type { StaticImage } from '@ui/types';
+
+export interface NextConcertClosing {
+  dateLabel: string;
+  venue: string;
+  city: string;
+  ticketsUrl?: string;
+}
+
+interface Props {
+  id?: string;
+  title: string;
+  image: StaticImage;
+  imageAlt: string;
+  followHref: string;
+  nextConcert?: NextConcertClosing;
+  locale?: Locale;
+}
+
+const {
+  id = 'cierre',
+  title,
+  image,
+  imageAlt,
+  followHref,
+  nextConcert,
+  locale: override,
+} = Astro.props;
+const locale = resolveLocale(Astro.currentLocale, override);
+---
+
+<Closing id={id} image={image} alt={imageAlt}>
+  <h2 class="reveal">{title}</h2>
+  {nextConcert && (
+    <p {...reveal(0.1)}>
+      {nextConcert.dateLabel} · {nextConcert.venue} · {nextConcert.city}
+    </p>
+  )}
+  <Actions reveal={0.2}>
+    {nextConcert?.ticketsUrl && (
+      <Button href={nextConcert.ticketsUrl} external>
+        {uiText('ui.concerts.tickets', locale)}
+      </Button>
+    )}
+    <Button href={followHref} variant="overlay" external>
+      {uiText('ui.closing.follow', locale)}
+    </Button>
+  </Actions>
+</Closing>
