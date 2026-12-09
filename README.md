@@ -13,8 +13,6 @@ public/               Archivos que se sirven tal cual
   favicon.png         Icono de la pestaña
   apple-touch-icon.png  Icono al guardar la web en el móvil
   og-image.jpg        Imagen al compartir el enlace (WhatsApp, redes…)
-  robots.txt          Permiso para buscadores y dirección del sitemap
-  sitemap.xml         Provisional: se generará en el build
 tests/e2e/            Pruebas de extremo a extremo (Playwright)
 astro.config.ts       Configuración de Astro (Vercel, Preact, prefetch, idiomas y variables de entorno)
 drizzle.config.ts     Esquema y migraciones de la base de datos
@@ -94,5 +92,5 @@ El correo no va escrito en el HTML ni en los datos estructurados para Google (la
 ## Dominio propio (opcional)
 
 1. Compra el dominio (por ejemplo `a49banda.com`) y añádelo en Vercel: **Project → Settings → Domains**. Vercel te dice qué registros DNS poner en tu proveedor y activa HTTPS solo.
-2. Cambia `url` en `src/core/config/site.ts` por la nueva dirección. Es la única fuente de la URL canónica: de ahí la toman la configuración de Astro y todas las URL completas (canonical, Open Graph, datos para Google y sitemap). Mientras `robots.txt` y `sitemap.xml` sigan en `public/`, cámbiala también en ellos.
+2. Cambia `url` en `src/core/config/site.ts` por la nueva dirección. Es la única fuente de la URL canónica: de ahí la toman la configuración de Astro y todas las URL completas (canonical, Open Graph, datos para Google y sitemap). `robots.txt` y los sitemaps (`/sitemap.xml`, uno por idioma) se generan en el build con ella.
 3. En Google Search Console, añade el dominio nuevo y vuelve a enviar el sitemap.
