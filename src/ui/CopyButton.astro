@@ -1,0 +1,32 @@
+---
+/**
+ * Botón de copiar al portapapeles el texto de otro elemento (bio del EPK). Llega oculto y el
+ * cliente lo muestra solo si el navegador puede copiar; al copiar anuncia "Copiado"
+ * (client/copy.ts).
+ */
+import type { Locale } from '@core/i18n/locales';
+import Button from './Button.astro';
+import { resolveLocale, uiText } from './text';
+
+interface Props {
+  /** `id` del elemento cuyo texto se copia. */
+  target: string;
+  variant?: 'solid' | 'ghost';
+  locale?: Locale;
+}
+
+const { target, variant = 'ghost', locale: override } = Astro.props;
+const locale = resolveLocale(Astro.currentLocale, override);
+---
+
+<Button variant={variant} data-copy={target} data-copied={uiText('ui.copy.done', locale)} hidden>
+  <span data-status aria-live="polite">
+    {uiText('ui.copy.action', locale)}
+  </span>
+</Button>
+
+<script>
+  import { initCopy } from '../client/copy';
+
+  initCopy();
+</script>

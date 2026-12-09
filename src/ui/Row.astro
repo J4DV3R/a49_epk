@@ -1,0 +1,54 @@
+---
+/**
+ * Fila de dos columnas (foto + texto o dos textos) que pasa a una columna en pantallas
+ * estrechas. `flip` pone la columna de foto (`<Photo media>`) a la derecha.
+ */
+import { cx, spaceClass } from './attrs';
+import type { Space } from './types';
+
+interface Props {
+  flip?: boolean;
+  align?: 'center' | 'start';
+  space?: Space;
+  class?: string;
+}
+
+const { flip = false, align = 'center', space, class: className } = Astro.props;
+---
+
+<div
+  class={cx('row', flip && 'flip', align === 'start' && 'row-start', spaceClass(space), className)}
+>
+  <slot />
+</div>
+
+<style is:global>
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(32px, 6vw, 96px);
+    align-items: center;
+  }
+
+  .row.row-start {
+    align-items: start;
+  }
+
+  .row.flip .media {
+    order: 2;
+  }
+
+  .row > * {
+    min-width: 0;
+  }
+
+  @media (max-width: 820px) {
+    .row {
+      grid-template-columns: 1fr;
+    }
+
+    .row.flip .media {
+      order: 0;
+    }
+  }
+</style>

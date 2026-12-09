@@ -1,0 +1,83 @@
+---
+/**
+ * Círculo de rayos completo que gira con el scroll, detrás del contenido y dentro del ancho de la
+ * página (nunca recortado ni tapado por fotos). Va dentro de una sección (`<Section rays>`).
+ * Posición respecto a la sección, como en main:index.html:
+ * - 'below': cuelga del final de la sección hacia la siguiente (r1);
+ * - 'above': sube por encima del inicio de la sección (r2);
+ * - 'center': a media altura; en móvil, en el borde inferior (r3).
+ */
+import { cx } from './attrs';
+import { RAYS_VIEWBOX, raysPath } from './rays';
+
+export type RaysPlacement = 'below' | 'above' | 'center';
+
+interface Props {
+  placement: RaysPlacement;
+}
+
+const { placement } = Astro.props;
+const d = raysPath();
+---
+
+<div class={cx('rays', `rays-${placement}`)} aria-hidden="true">
+  <svg viewBox={RAYS_VIEWBOX} focusable="false">
+    <path d={d}></path>
+  </svg>
+</div>
+
+<script>
+  import { initRays } from '../client/parallax';
+
+  initRays();
+</script>
+
+<style is:global>
+  .rays {
+    --rs: min(36vw, 380px);
+    position: absolute;
+    z-index: 0;
+    right: 0;
+    width: var(--rs);
+    aspect-ratio: 1;
+    pointer-events: none;
+    opacity: 0.8;
+    transform: rotate(calc(var(--s, 0) * 0.25deg));
+  }
+
+  .rays svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    fill: none;
+    stroke: var(--red);
+    stroke-width: 0.7;
+  }
+
+  .rays-below {
+    top: calc(100% - 40px);
+  }
+
+  .rays-above {
+    top: -40px;
+  }
+
+  .rays-center {
+    top: 50%;
+    margin-top: calc(var(--rs) / -2);
+  }
+
+  @media (max-width: 640px) {
+    .rays-center {
+      top: auto;
+      bottom: calc(var(--rs) / -2);
+      margin-top: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rays {
+      transform: none !important;
+    }
+  }
+</style>

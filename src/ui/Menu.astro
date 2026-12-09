@@ -1,0 +1,223 @@
+---
+/**
+ * Menú a pantalla completa: botón fijo arriba a la derecha que abre un `<dialog>` modal con las
+ * entradas (anclas de las secciones en el Hito 1, páginas de los módulos visibles en el MVP) y,
+ * si los hay, los enlaces a la misma página en otros idiomas. El foco queda dentro, Escape
+ * cierra y el foco vuelve al botón (client/menu.ts). Sin JS el botón no aparece.
+ * Si las entradas son anclas, marca la sección visible igual que las rayas laterales.
+ */
+import type { Locale } from '@core/i18n/locales';
+import Icon from './Icon.astro';
+import { resolveLocale, uiText } from './text';
+import type { LanguageEntry, NavEntry } from './types';
+
+interface Props {
+  entries: readonly NavEntry[];
+  languages?: readonly LanguageEntry[];
+  locale?: Locale;
+}
+
+const { entries, languages = [], locale: override } = Astro.props;
+const locale = resolveLocale(Astro.currentLocale, override);
+const label = uiText('ui.menu.label', locale);
+const anchors = entries.length > 0 && entries.every(({ href }) => href.startsWith('#'));
+---
+
+{entries.length > 0 && (
+  <>
+    <button
+      type="button"
+      class="menu-toggle"
+      id="menu-toggle"
+      aria-label={label}
+      aria-haspopup="dialog"
+      aria-controls="menu"
+      hidden
+    >
+      <Icon name="menu" />
+    </button>
+    <dialog class="menu" id="menu" aria-label={label}>
+      <button type="button" class="menu-close" aria-label={uiText('ui.close', locale)} data-close>
+        <Icon name="close" />
+      </button>
+      <nav aria-label={label} data-spy={anchors ? '' : undefined}>
+        <ul class="menu-list">
+          {entries.map(({ href, label: text, current }) => (
+            <li>
+              <a href={href} aria-current={current ? 'page' : undefined}>
+                {text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      {languages.length > 0 && (
+        <ul class="menu-langs">
+          {languages.map(({ href, label: text, lang, current }) => (
+            <li>
+              <a
+                href={href}
+                lang={lang}
+                hreflang={lang}
+                aria-current={current ? 'page' : undefined}
+              >
+                {text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </dialog>
+  </>
+)}
+
+<script>
+  import { initMenu } from '../client/menu';
+  import { initScrollSpy } from '../client/scroll-spy';
+
+  initMenu(
+    document.getElementById('menu-toggle'),
+    document.querySelector<HTMLDialogElement>('#menu'),
+  );
+  initScrollSpy();
+</script>
+
+<style is:global>
+  .menu-toggle,
+  .menu-close {
+    position: fixed;
+    top: var(--edge-top);
+    right: var(--edge-right);
+    z-index: var(--z-fixed);
+    width: var(--control);
+    height: var(--control);
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--red);
+    background: var(--bg);
+    color: var(--fg);
+    cursor: pointer;
+    transition: background 0.25s;
+  }
+
+  .menu-toggle:hover,
+  .menu-close:hover {
+    background: var(--red);
+  }
+
+  .menu-toggle svg,
+  .menu-close svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* El diálogo ocupa toda la pantalla, sobre negro */
+  .menu {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: var(--edge-top) var(--gutter-right) var(--edge-bottom) var(--gutter-left);
+    border: 0;
+    background: var(--bg);
+    color: var(--fg);
+  }
+
+  .menu[open] {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .menu::backdrop {
+    background: var(--bg);
+  }
+
+  .menu nav,
+  .menu-langs {
+    width: 100%;
+    max-width: var(--wrap);
+    margin: 0 auto;
+  }
+
+  .menu-list,
+  .menu-langs {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .menu-list a {
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+    padding-block: 4px;
+    font-family: var(--font-display);
+    font-size: clamp(40px, 7vw, 88px);
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+  }
+
+  /* La misma raya de las rayas laterales, delante de cada entrada */
+  .menu-list a::before {
+    content: '';
+    width: 32px;
+    height: 2px;
+    background: var(--stripe);
+    transform: scaleX(0.4375);
+    transform-origin: 0 50%;
+    transition:
+      transform 0.35s var(--ease),
+      background 0.35s;
+  }
+
+  .menu-list a:hover::before,
+  .menu-list a:focus-visible::before {
+    background: var(--fg);
+  }
+
+  .menu-list a[aria-current]::before {
+    transform: none;
+    background: var(--red);
+  }
+
+  .menu-langs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-top: var(--space-lg);
+  }
+
+  .menu-langs a {
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .menu-langs a[aria-current] {
+    color: var(--red-soft);
+  }
+
+  /* Entrada del menú: aparece y sube un poco */
+  .js .menu[open] {
+    transition:
+      opacity 0.35s var(--ease),
+      transform 0.35s var(--ease);
+  }
+
+  @starting-style {
+    .js .menu[open] {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .js .menu[open] {
+      transition: none;
+    }
+  }
+</style>

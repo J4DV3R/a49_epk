@@ -1,0 +1,21 @@
+{
+  "es": {
+    "ui.hero.cue": "Desliza",
+    "ui.nav.sections": "Secciones",
+    "ui.top": "Volver al principio",
+    "ui.close": "Cerrar",
+    "ui.lightbox.label": "Cartel",
+    "ui.event.poster": "Ver el cartel del concierto en {venue}",
+    "ui.mail.reveal": "Ver correo",
+    "ui.social.instagram": "Instagram",
+    "ui.social.tiktok": "TikTok",
+    "ui.social.linktree": "Linktree",
+    "ui.skip": "Saltar al contenido",
+    "ui.menu.label": "Menú",
+    "ui.copy.action": "Copiar",
+    "ui.copy.done": "Copiado",
+    "ui.form.locale.es": "Español",
+    "ui.form.locale.en": "Inglés"
+  },
+  "en": {}
+}

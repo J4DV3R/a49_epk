@@ -1,0 +1,31 @@
+---
+/**
+ * Iconos de trazo de main:index.html (volver arriba, cerrar) y el del menú. Decorativos: el
+ * nombre accesible lo pone el botón que los contiene.
+ */
+const paths = {
+  'arrow-up': 'M12 19V5M5 12l7-7 7 7',
+  close: 'M6 6l12 12M18 6L6 18',
+  menu: 'M4 8h16M4 16h16',
+} as const;
+
+export type IconName = keyof typeof paths;
+
+interface Props {
+  name: IconName;
+}
+
+const { name } = Astro.props;
+---
+
+<svg
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="square"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d={paths[name]}></path>
+</svg>
