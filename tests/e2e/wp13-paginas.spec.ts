@@ -240,6 +240,7 @@ test.describe('WP13 · Páginas del MVP', () => {
     if ((page.viewportSize()?.height ?? 0) > 2000) return; // sin la clase .js no hay menú
     const toggle = page.locator('#menu-toggle');
     const menu = page.locator('#menu');
+    await expect(page.locator('#menu-fallback')).toHaveCount(0);
     await toggle.click();
     await expect(menu).toHaveAttribute('open', '');
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
@@ -279,5 +280,17 @@ test.describe('WP13 · Navegación sin JS (ADR-0004 §3)', () => {
       }
     }
     expect([...seen].sort()).toEqual([...PAGES].sort());
+  });
+
+  test('el botón del menú lleva a la navegación del pie', async ({ page }) => {
+    await page.goto('/conciertos/');
+    const fallback = page.locator('#menu-fallback');
+    await expect(fallback).toBeVisible();
+    await expect(fallback).toHaveAttribute('href', '#paginas');
+    await expect(fallback).toHaveAccessibleName('Menú');
+    await fallback.click();
+    await expect(page).toHaveURL(/#paginas$/);
+    await expect(page.locator('#paginas')).toBeInViewport();
+    await expect(page.locator('#paginas a')).toHaveText(NAV);
   });
 });

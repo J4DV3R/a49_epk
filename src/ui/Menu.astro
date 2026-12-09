@@ -3,7 +3,8 @@
  * Menú a pantalla completa: botón fijo arriba a la derecha que abre un `<dialog>` modal con las
  * entradas (anclas de las secciones en el Hito 1, páginas de los módulos visibles en el MVP) y,
  * si los hay, los enlaces a la misma página en otros idiomas. El foco queda dentro, Escape
- * cierra y el foco vuelve al botón (client/menu.ts). Sin JS el botón no aparece.
+ * cierra y el foco vuelve al botón (client/menu.ts). Sin JS, en su lugar y con el mismo aspecto,
+ * hay un enlace a la navegación del pie (`fallbackHref`); el script lo quita al activar el botón.
  * Si las entradas son anclas, marca la sección visible igual que las rayas laterales.
  */
 import type { Locale } from '@core/i18n/locales';
@@ -15,9 +16,11 @@ interface Props {
   entries: readonly NavEntry[];
   languages?: readonly LanguageEntry[];
   locale?: Locale;
+  /** Ancla de la navegación del pie, a la que lleva el botón cuando no hay JS. */
+  fallbackHref?: string | undefined;
 }
 
-const { entries, languages = [], locale: override } = Astro.props;
+const { entries, languages = [], locale: override, fallbackHref } = Astro.props;
 const locale = resolveLocale(Astro.currentLocale, override);
 const label = uiText('ui.menu.label', locale);
 const anchors = entries.length > 0 && entries.every(({ href }) => href.startsWith('#'));
@@ -25,6 +28,11 @@ const anchors = entries.length > 0 && entries.every(({ href }) => href.startsWit
 
 {entries.length > 0 && (
   <>
+    {fallbackHref && (
+      <a class="menu-toggle" id="menu-fallback" href={fallbackHref} aria-label={label}>
+        <Icon name="menu" />
+      </a>
+    )}
     <button
       type="button"
       class="menu-toggle"
@@ -79,6 +87,7 @@ const anchors = entries.length > 0 && entries.every(({ href }) => href.startsWit
   initMenu(
     document.getElementById('menu-toggle'),
     document.querySelector<HTMLDialogElement>('#menu'),
+    document.getElementById('menu-fallback'),
   );
   initScrollSpy();
 </script>
