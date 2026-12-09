@@ -1,11 +1,27 @@
-import { solveChallenge, type Challenge } from 'altcha-lib';
-import { deriveKey } from 'altcha-lib/algorithms/pbkdf2';
+import { solveChallenge, type Challenge, type ChallengeParameters } from 'altcha-lib';
 
 /**
  * Envío progresivo para los formularios públicos (contacto, contratación y newsletter).
  * Solo se carga cuando `capabilities.mail` está activo; no usa cookies y resuelve el reto
- * ALTCHA PBKDF2 localmente antes de enviar JSON al endpoint correspondiente.
+ * ALTCHA PBKDF2 con WebCrypto antes de enviar JSON al endpoint correspondiente.
  */
+
+async function deriveKeyWebCrypto(
+  parameters: ChallengeParameters,
+  salt: Uint8Array,
+  password: Uint8Array,
+) {
+  const hash = parameters.algorithm.replace('PBKDF2/', '');
+  const key = await crypto.subtle.importKey('raw', password as BufferSource, 'PBKDF2', false, [
+    'deriveBits',
+  ]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt: salt as BufferSource, iterations: parameters.cost, hash },
+    key,
+    parameters.keyLength * 8,
+  );
+  return { parameters: {}, derivedKey: new Uint8Array(bits) };
+}
 
 function serializeForm(form: HTMLFormElement): Record<string, unknown> {
   const payload: Record<string, unknown> = {};
@@ -36,7 +52,7 @@ async function solveAltchaToken(): Promise<string> {
   const res = await fetch('/api/altcha/challenge', { credentials: 'same-origin' });
   if (!res.ok) throw new Error('challenge_unavailable');
   const challenge = (await res.json()) as Challenge;
-  const solution = await solveChallenge({ challenge, deriveKey });
+  const solution = await solveChallenge({ challenge, deriveKey: deriveKeyWebCrypto });
   if (!solution) throw new Error('challenge_failed');
   return btoa(JSON.stringify({ challenge, solution }));
 }
