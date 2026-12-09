@@ -308,5 +308,5 @@ Formato de cada sección:
 
 | Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
 |---|---|---|---|---|
-| `concerts.calendar.google` | `src/modules/concerts/i18n.json` | Google Calendar | Botón para añadir el concierto o suscribirse al feed en Google Calendar (ficha y `/conciertos`) | pendiente |
-| `concerts.calendar.other` | `src/modules/concerts/i18n.json` | Apple, Outlook y otros | Botón con el `.ics` del concierto o la suscripción `webcal://` al feed, para el resto de aplicaciones de calendario | pendiente |
+| `concerts.calendar.google` | `src/modules/concerts/i18n.json` | Google Calendar | Botón para añadir el concierto o suscribirse al feed en Google Calendar (ficha y `/conciertos`) | aprobado USR 2026-12-09 |
+| `concerts.calendar.other` | `src/modules/concerts/i18n.json` | Apple, Outlook y otros | Botón con el `.ics` del concierto o la suscripción `webcal://` al feed, para el resto de aplicaciones de calendario | aprobado USR 2026-12-09 |
