@@ -1,0 +1,78 @@
+---
+/**
+ * Botón de llamada a la acción (main:index.html: Entradas, Síguenos).
+ * - `solid`: fondo rojo; al pasar, transparente.
+ * - `ghost`: transparente; al pasar, rojo.
+ * - `overlay`: como `ghost`, con un velo oscuro para leerse sobre una foto (cierre).
+ * Con `href` es un enlace (`external` lo abre en otra pestaña); sin él, un `<button>`.
+ * Los demás atributos (id, hidden, data-*, aria-*) pasan tal cual.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import { cx } from './attrs';
+
+type Props = Omit<HTMLAttributes<'a'> & HTMLAttributes<'button'>, 'class'> & {
+  href?: string;
+  variant?: 'solid' | 'ghost' | 'overlay';
+  external?: boolean;
+  class?: string;
+};
+
+const {
+  href,
+  variant = 'solid',
+  external = false,
+  class: className,
+  type = 'button',
+  ...attrs
+} = Astro.props;
+const classes = cx('btn', variant !== 'solid' && `btn-${variant}`, className);
+const newTab = external ? { target: '_blank', rel: 'noopener' } : {};
+---
+
+{href ? (
+  <a href={href} class={classes} {...newTab} {...attrs}>
+    <slot />
+  </a>
+) : (
+  <button type={type} class={classes} {...attrs}>
+    <slot />
+  </button>
+)}
+
+<style is:global>
+  .btn {
+    display: inline-block;
+    padding: 12px 22px;
+    border: 1px solid var(--red-btn);
+    background: var(--red-btn);
+    color: var(--fg);
+    font: inherit;
+    font-size: 14px;
+    letter-spacing: 0.14em;
+    text-decoration: none;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background 0.3s,
+      color 0.3s;
+  }
+
+  .btn:hover {
+    background: transparent;
+    color: var(--fg);
+  }
+
+  .btn-ghost {
+    background: transparent;
+  }
+
+  .btn-overlay {
+    background: var(--veil);
+  }
+
+  .btn-ghost:hover,
+  .btn-overlay:hover {
+    background: var(--red-btn);
+  }
+</style>

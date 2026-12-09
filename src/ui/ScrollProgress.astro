@@ -1,0 +1,25 @@
+---
+/** Barra roja fina arriba que crece con lo recorrido de la página (client/progress.ts). */
+---
+
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<script>
+  import { initProgress } from '../client/progress';
+
+  initProgress(document.getElementById('progress'));
+</script>
+
+<style is:global>
+  .progress {
+    position: fixed;
+    top: env(safe-area-inset-top, 0px);
+    left: 0;
+    height: 3px;
+    width: 100%;
+    background: var(--red);
+    transform-origin: 0 50%;
+    transform: scaleX(var(--p, 0));
+    z-index: var(--z-fixed);
+  }
+</style>

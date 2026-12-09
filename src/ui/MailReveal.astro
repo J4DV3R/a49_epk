@@ -1,0 +1,31 @@
+---
+/**
+ * Botón "Ver correo": la dirección no se escribe en el HTML (contiene el usuario de la otra
+ * banda A-49). El build la guarda codificada en `data-mail` y el cliente la compone al pulsar,
+ * sustituyendo el botón por el enlace `mailto:` (client/mail.ts). Dentro de un `<Chip>` toma su
+ * estilo.
+ */
+import type { Locale } from '@core/i18n/locales';
+import { encodeMail } from '../client/mail-codec';
+import { resolveLocale, uiText } from './text';
+
+interface Props {
+  /** Dirección completa; solo se usa en el build y no sale en el HTML. */
+  address: string;
+  id?: string;
+  locale?: Locale;
+}
+
+const { address, id, locale: override } = Astro.props;
+const locale = resolveLocale(Astro.currentLocale, override);
+---
+
+<button type="button" id={id} data-mail={encodeMail(address)}>
+  {uiText('ui.mail.reveal', locale)}
+</button>
+
+<script>
+  import { initMail } from '../client/mail';
+
+  initMail();
+</script>

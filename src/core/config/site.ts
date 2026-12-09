@@ -9,6 +9,11 @@ import type { Localized } from '@core/content/localized';
 
 export interface SocialProfile {
   network: 'instagram' | 'tiktok' | 'linktree';
+  /**
+   * Nombre de la red tal como se muestra. Es un nombre propio y no se traduce (ADR-0004): así la
+   * página en inglés no depende de un texto de la banda (ADR-0003 §5).
+   */
+  label: string;
   handle: string;
   url: string;
 }
@@ -44,12 +49,19 @@ export const site = {
   social: [
     {
       network: 'instagram',
+      label: 'Instagram',
       handle: '@what.the.a49',
       url: 'https://www.instagram.com/what.the.a49/',
     },
-    { network: 'tiktok', handle: '@what.the.a49', url: 'https://www.tiktok.com/@what.the.a49' },
+    {
+      network: 'tiktok',
+      label: 'TikTok',
+      handle: '@what.the.a49',
+      url: 'https://www.tiktok.com/@what.the.a49',
+    },
     {
       network: 'linktree',
+      label: 'Linktree',
       handle: 'linktr.ee/what.the.a49',
       url: 'https://linktr.ee/what.the.a49',
     },

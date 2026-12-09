@@ -9,13 +9,17 @@ core/
   modules.ts          Registro de módulos y contrato ModuleDefinition
   capabilities.ts     Capacidades del despliegue (hoy mail = false)
   env.ts              Esquema de las variables de entorno (astro:env)
-  domain/             Tipos base; lógica pura: fechas, estado de conciertos, visibilidad (WP2)
-  i18n/               Idiomas (locales.ts), t() y textos del núcleo; rutas (WP2)
-  seo/                SeoInput y <Seo>; SeoBuilder, JSON-LD, imagen OG (WP2)
-  content/            localized() para campos { es, en } y ContentSource; semillas (WP2)
+  domain/             Tipos base; lógica pura: fechas en Europe/Madrid, slugs, Specification,
+                      visibilidad y estado de conciertos; enums.ts (valores únicos, ADR-0003)
+  i18n/               Idiomas, t() y textos del núcleo; rutas por idioma (routes.ts);
+                      test de aprobación de textos (approval.ts, RELEASE=1)
+  seo/                <Seo> y SeoBuilder; JsonLdFactory (jsonld/); sitemap y robots.txt
+  content/            localized(), esquemas, ContentService y SeedSource; semillas en seeds/
+                      (solo datos con fuente en docs/fuentes.md)
   events/             EventBus, publicación limitada (una cada 60 s) y deploy hook (WP3)
   http/               Pipeline de la API y sus pasos: rateLimit, validate, altcha, csrf, audit;
-                      auth y rbac como puntos de extensión (WP3, WP4); interruptor del backend
+                      auth y rbac como puntos de extensión (WP3, WP4); protecciones del
+                      middleware (interruptor, no-store, comprobación de origen)
   auth/               Contraseñas, TOTP, sesiones, invitaciones, recuperación (WP4)
   adapters/           mail/ (nulo hasta tener dominio), storage/ (archivos en el repo de GitHub),
                       captcha/ (ALTCHA, sin cookies), embeds/ (solo interfaz) (WP3)
@@ -28,8 +32,9 @@ core/
 modules/              Un módulo por carpeta; se registra solo (ver modules/README.md)
 ui/  client/  styles/ Componentes, scripts de cliente y estilos (WP1)
 layouts/              BaseLayout
-middleware.ts         Interruptor del backend (BACKEND_ENABLED); sesión en WP4
-pages/                [...lang]/ (WP5), api/ (WP3+: altcha/challenge), admin/ (WP4, WP7)
+middleware.ts         Interruptor del backend (BACKEND_ENABLED), no-store y origen; sesión en WP4
+pages/                [...lang]/ (WP5), api/ (WP3+: altcha/challenge), admin/ (WP4, WP7);
+                      robots.txt y sitemaps
 ```
 
 Las rutas de `pages/api` y `pages/admin` llevan `export const prerender = false`; el resto es

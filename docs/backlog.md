@@ -1,6 +1,6 @@
 # Backlog de la web de A-49
 
-Documento de trabajo del equipo de agentes. La fuente de verdad es el diseño aprobado, con los cambios de `docs/adr/0001-arquitectura.md` y `docs/adr/0002-decisiones-usuario-y-riesgos.md`; si se contradicen, manda el ADR más reciente. Este backlog reparte el trabajo en paquetes (WP) sin añadir requisitos. Las marcas **[JP]** son concreciones del jefe de proyecto.
+Documento de trabajo del equipo de agentes. La fuente de verdad es el diseño aprobado, con los cambios de `docs/adr/0001-arquitectura.md` y `docs/adr/0002-decisiones-usuario-y-riesgos.md` `docs/adr/0003-modelo-de-contenido-unico.md` y `docs/adr/0004-frontend-csp-y-desviaciones-de-wp1.md`; si se contradicen, manda el ADR más reciente. Este backlog reparte el trabajo en paquetes (WP) sin añadir requisitos. Las marcas **[JP]** son concreciones del jefe de proyecto.
 
 - Roles: **A** = frontend/UI, **B** = contenido, SEO e i18n, **C** = backend y seguridad, **QA**, **VC** = verificador de contenido, **JP** = jefe de proyecto.
 - Ramas: `main` (producción, no se toca), `develop` (integración, solo el orquestador), `feat/wpN-nombre` (una por WP, creada desde `develop`).
@@ -95,7 +95,7 @@ Convenciones (las fija WP0):
      - copiar al portapapeles.
      - Respeta `prefers-reduced-motion`; anima solo `transform` y `opacity`; sin `localStorage`, `sessionStorage` ni cookies.
   6. `src/layouts/BaseLayout.astro` con `<Seo>` (contrato `SeoInput`), skip link y foco visible.
-  7. Prueba de concepto de View Transitions compatible con CSP (ADR-0002, R-15): nativas entre documentos (CSS) o `ClientRouter` si `security.csp` lo admite. Se documenta el resultado.
+  7. Prueba de concepto de View Transitions compatible con CSP (ADR-0002, R-15). **Resuelto en ADR-0004 §1**: nativas entre documentos (CSS), sin `ClientRouter`.
 - **Dependencias**: WP0.
 - **Aceptación**:
   - Tests de componentes con el contenedor de Astro (sin páginas de prueba) y unitarios de `client/`.
@@ -119,7 +119,8 @@ Convenciones (las fija WP0):
   6. `src/core/seo/jsonld/`: factory + builders `WebSite`, `MusicGroup` (`alternateName`, sin correo, `subjectOf` de prensa), `Person`, `MusicEvent`, `NewsArticle`, `BreadcrumbList`. Los builders reciben interfaces de entrada propias; los módulos traducen sus datos a ellas.
   7. Sitemap por idioma e índice, y `robots.txt` generados desde el registro; se retiran `public/sitemap.xml` y `public/robots.txt`.
   8. `ContentService` (fachada) + `SeedSource` sobre `src/core/content/seeds/*.json`.
-  9. Semillas de `settings`, miembros, conciertos y salas, prensa y contacto, a partir de `docs/fuentes.md`, con los nombres de columna del modelo de datos. WP6 las valida contra las tablas.
+  9. Semillas de `settings`, miembros, conciertos y salas, prensa y contacto, a partir de `docs/fuentes.md`, con los nombres finales de ADR-0003 §2. Deben cargar con el `db:seed` de WP3.
+  10. `src/core/domain/enums.ts` con los valores enumerados (ADR-0003 §3).
 - **Dependencias**: WP0.
 - **Aceptación**:
   - Unitarios:
@@ -135,7 +136,7 @@ Convenciones (las fija WP0):
 - **Cubre**: RF-15, RF-40, RF-41 (salvo la imagen OG por concierto), RF-34 (generadores), RNF-04, RNF-13, RNF-14; CU-08, CU-21.
 
 ### WP3 · Datos, repositorios, pipeline, adaptadores y EventBus
-- **Responsable**: C. **Rama**: `feat/wp3-datos`.
+- **Responsable**: C. **Rama**: `feat/wp3-backend` (nombre real de la rama).
 - **Objetivo**: la capa de servidor común.
 - **Tareas**:
   1. `src/core/db/`:
@@ -232,6 +233,7 @@ Convenciones (las fija WP0):
      - portada: logo completo y grande + "Desliza", fundido de entrada, zoom y desvanecido al hacer scroll, altura máxima 950 px y todo visible sin animar por encima de 2000 px de alto;
      - después, las secciones de portada de los módulos visibles en su orden (Composite): La banda, Seis formas, Sonido, Del ensayo al escenario (con El primer paso), Conciertos, Contacto, Cierre.
      - Borra `src/pages/index.astro` provisional.
+     - Al empezar, si WP2 ya está en `develop`: `uiText()` usa `t(key, locale, params)` y se borra `fill()` (ADR-0004).
   2. Vistas de las secciones de portada en `src/modules/{members,concerts,press,contact}/components/` (`HomeSection*.astro`), con props de vista propias (no dependen de `schema.ts`) **[JP]**.
   3. Rayas laterales actuales + menú a pantalla completa con las secciones como anclas, pie mínimo, volver arriba, visor de carteles, "Ver correo" y la línea del próximo concierto en el cierre.
   4. `src/pages/[...lang]/[...path].astro`: página única que resuelve las rutas de los módulos. En el Hito 1 no genera ninguna (WP13 las activa).
@@ -246,7 +248,9 @@ Convenciones (las fija WP0):
     - el HTML no contiene el correo;
     - Lighthouse ≥ 95 y JS < 30 KB gzip;
     - ningún bloque vacío (Próximos conciertos se oculta sin conciertos futuros);
-    - `/api/*` y `/admin/*` dan 404 en el build del Hito 1.
+    - `/api/*` y `/admin/*` dan 404 en el build del Hito 1;
+    - el `<script type="application/ld+json">` de `dist/index.html` equivale a `src/core/seo/jsonld/__fixtures__/main-d8abd88.jsonld.json`, salvo las diferencias que apruebe el VC (por ejemplo, `startDate` sin la hora de puertas). Además, la prueba de resultados enriquecidos de la vista previa da cero errores antes del Hito 1.
+  - La portada pinta el JSON-LD con `<Seo>` a partir de los nodos de `homeJsonLd()` (o de los `jsonld.ts` de los módulos tras WP6), sin escribirlo a mano.
   - VC: textos idénticos a `docs/fuentes.md` §2; títulos sin números; nada de formato diapositiva.
 - **Cubre**: RF-01 (portada), RF-13 (parte estática), RF-43, RNF-01, RNF-02, RNF-03, RNF-04 (viewport alto), RNF-15; CU-01 (vista).
 
@@ -262,7 +266,13 @@ Convenciones (las fija WP0):
   3. `src/modules/members/`: lo mismo, con la bio de la banda y los retratos. `isVisible` por miembro: sin bio individual no hay ficha (R-04b).
   4. `src/modules/press/`: Bolosur; alimenta "El primer paso" y el `subjectOf` del JSON-LD.
   5. `src/modules/contact/`: datos (redes, Linktree) e `index.ts`; la sección la pinta A en WP5.
-  6. Validar las semillas de WP2 contra las bases de `drizzle-zod`.
+  6. Unificar el modelo según ADR-0003 §4:
+     - borrar `src/core/content/schemas.ts`;
+     - un `schema.ts` por módulo refinando la base de `drizzle-zod`;
+     - `sections.ts` y `media.ts` en `src/core/content/`;
+     - `ContentService` solo con `list` y `get`;
+     - repartir `src/core/seo/home.ts` entre los `jsonld.ts` de los módulos;
+     - un test de que cada semilla valida con la base `insert` de su tabla.
 - **Dependencias**: WP2, WP3.
 - **Aceptación**:
   - Unitarios: próximo / anterior, ICS (RFC 5545, zona horaria), `isVisible` de módulo y elemento, JSON-LD.
@@ -339,9 +349,10 @@ Convenciones (las fija WP0):
   3. Ficha de concierto según R-19: cartel, fecha, hora de puertas, sala y ciudad (con mapa si hay dirección), bandas del cartel y Entradas si es futuro; setlist, crónica y galería solo si existen; sin precios. Enlace al ICS del concierto y al feed.
   4. La portada se queda en el logo, el cierre con el próximo concierto y la última noticia (cuando exista). El menú pasa a listar páginas; rayas laterales por página.
   5. BreadcrumbList, sitemap e `hreflang` de las páginas nuevas.
+  6. Navegación sin JS entre las páginas (ADR-0004 §3). Si hay que cambiar el menú o el pie de `ui/`, se le pide a A.
 - **Dependencias**: WP5, WP6.
 - **Aceptación**:
-  - QA: e2e de CU-01 (portada → conciertos → ficha → Entradas) y CU-02 (desde la ficha); axe; capturas; 1024×6000 en cada página; módulos sin contenido ausentes.
+  - QA: e2e de CU-01 (portada → conciertos → ficha → Entradas) y CU-02 (desde la ficha); axe; capturas; 1024×6000 en cada página; módulos sin contenido ausentes; con JS desactivado se llega a todas las páginas visibles.
   - VC: cada texto está en la página que marca el mapa aprobado, idéntico, sin duplicar fuera de lo aprobado.
 - **Cubre**: RF-01 (portada del MVP), RF-02, RF-04, RF-11, RF-40 (BreadcrumbList); CU-01, CU-02.
 
@@ -381,7 +392,12 @@ Convenciones (las fija WP0):
 - **Responsable**: C. **Rama**: `feat/wp11-legal-csp`.
 - **Tareas**:
   1. `src/modules/legal/`: `/aviso-legal`, `/privacidad` y `/cookies`. Claude redacta los textos en `docs/textos-pendientes.md` §WP11 con los datos del titular, y el usuario los aprueba. Enlaces en el pie.
-  2. CSP con hashes mediante `security.csp` de Astro, o el compromiso documentado en WP1 (R-15). Sin `unsafe-inline` en scripts; `form-action` limitado a los formularios propios; HSTS.
+  2. CSP según ADR-0004 §2:
+     - `script-src` con hashes de `security.csp`, sin `unsafe-inline`;
+     - `style-src-elem 'self'` + hashes;
+     - `style-src-attr 'unsafe-inline'`;
+     - `form-action` limitado a los formularios propios;
+     - HSTS.
   3. C aporta la lista técnica de tratamientos, plazos y proveedores (Neon, Vercel, GitHub; Resend cuando haya dominio). El JP redacta en `docs/` el registro de actividades de tratamiento y el procedimiento de brechas.
 - **Dependencias**: WP7, WP8, WP9.
 - **Aceptación**:
@@ -506,6 +522,7 @@ Fuera del MVP: RF-06/07/08 (latentes), RF-36 y RF-38 (futuro), adaptador de Rese
 | `docs/fuentes.md` | VC | — |
 | Resto de `docs/` | JP | — |
 | `tests/e2e/` | QA | Los programadores no lo editan. |
+| `README.md` (raíz) y `src/README.md` | C | Un WP puede corregir las líneas que su propio cambio deja obsoletas (rutas, archivos retirados), y lo indica en su informe. Las secciones nuevas o los cambios de contenido, solo el dueño. |
 
 ### 3.2 Archivos por WP
 
@@ -564,7 +581,7 @@ Dentro de cada oleada no hay choques. Las dos ramas de B en la oleada 3 (WP13 y 
 ## 5. Riesgos y decisiones abiertas
 
 ### 5.1 Resueltos (ADR-0002)
-R-01 (WP12), R-02, R-03 (Hito 1 de una página + WP13), R-04, R-04b, R-05, R-06, R-07, R-08, R-09, R-10 y R-11 (correo nulo, media en el repo), R-12, R-13, R-14, R-15 (con prueba en WP1), R-16, R-17, R-18, R-19 y R-21.
+R-01 (WP12), R-02, R-03 (Hito 1 de una página + WP13), R-04, R-04b, R-05, R-06, R-07, R-08, R-09, R-10 y R-11 (correo nulo, media en el repo), R-12, R-13, R-14, R-15 (ADR-0004), R-16, R-17, R-18, R-19 y R-21.
 
 ### 5.2 Siguen abiertos
 - **R-20** El plan Hobby de Vercel es para uso no comercial, y las contrataciones lo rozan. La salida es Cloudflare Pages.

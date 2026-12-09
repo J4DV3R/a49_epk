@@ -1,0 +1,78 @@
+---
+/**
+ * Cierre de página: foto a sangre con velo degradado y parallax suave, y el contenido abajo
+ * (título grande, línea y botones). main:index.html, "Nos vemos en directo".
+ */
+import Photo from './Photo.astro';
+import type { ImageSource } from './types';
+
+interface Props {
+  image: ImageSource;
+  alt: string;
+  id?: string;
+  sizes?: string;
+}
+
+const { image, alt, id, sizes = '100vw' } = Astro.props;
+---
+
+<section class="closing" id={id} data-parallax="0.08" data-parallax-var="--cy">
+  <div class="bg">
+    <Photo image={image} alt={alt} sizes={sizes} />
+  </div>
+  <div class="inner">
+    <div class="wrap">
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .closing {
+    overflow: clip;
+    margin-inline: calc(-1 * var(--gutter-left)) calc(-1 * var(--gutter-right));
+    padding-block: 0;
+    min-height: min(70vh, 700px);
+    display: grid;
+    align-items: end;
+  }
+
+  .closing .bg {
+    position: absolute;
+    inset: 0;
+  }
+
+  .closing .bg .ph {
+    width: 100%;
+    height: 100%;
+  }
+
+  .closing .bg .ph img {
+    object-position: 50% 40%;
+    transform: scale(1.08) translateY(calc(var(--cy, 0) * 1px));
+  }
+
+  .closing .bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--scrim);
+  }
+
+  .closing .inner {
+    position: relative;
+    padding-block: 56px;
+    padding-left: var(--gutter-left);
+    padding-right: var(--gutter-right);
+  }
+
+  .closing h2 {
+    font-size: clamp(56px, 9vw, 130px);
+    margin-bottom: 14px;
+  }
+
+  .closing p {
+    color: var(--fg);
+    margin: 0;
+  }
+</style>

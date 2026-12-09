@@ -1,0 +1,311 @@
+// Semillas de contenido (WP2): válidas, coherentes entre sí y con fuente en docs/fuentes.md.
+// El verificador de contenido revisa cada dato; este test impide que llegue uno sin fuente.
+import { existsSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { formatDate, isIsoDate, isIsoDateTime, toInstant, toZonedIso } from '@core/domain/dates';
+import { EVENT_STATUSES, type EventStatus } from '@core/domain/enums';
+import { hasSource, normalizeText, sourceLiterals } from '@core/i18n/approval';
+import { isLocale } from '@core/i18n/locales';
+import { SCHEMA_EVENT_STATUS } from '@core/seo/jsonld/builders';
+import { publishingProblem } from '@core/seo/guards';
+import { content } from './index';
+import { COLLECTIONS, type CollectionName, type Media } from './schemas';
+import { SEED_FILES } from './SeedSource';
+
+const fuentes = readFileSync(new URL('../../../docs/fuentes.md', import.meta.url), 'utf8');
+const literals = sourceLiterals(fuentes);
+const publicFile = (path: string) => new URL(`../../../public${path}`, import.meta.url);
+
+/** Texto de un apartado de fuentes.md (`'4'`, `'2.6'`) hasta el siguiente de su nivel o superior. */
+function fuentesSection(id: string): string {
+  const lines = fuentes.split(/\r?\n/);
+  const escaped = id.replace(/\./g, '\\.');
+  const start = lines.findIndex((l) => new RegExp(`^#{2,3} ${escaped}(?:\\.|\\s)`).test(l));
+  if (start < 0) throw new Error(`fuentes.md no tiene el apartado ${id}`);
+  const level = /^#+/.exec(lines[start] as string)?.[0].length ?? 2;
+  const end = lines.findIndex((l, i) => i > start && new RegExp(`^#{1,${level}} `).test(l));
+  return lines.slice(start, end < 0 ? undefined : end).join('\n');
+}
+
+/**
+ * Dónde debe estar la fuente de cada colección: su apartado de fuentes.md y no cualquier parte del
+ * documento. §1 (banda) da el país; §2.6 la crónica y la cita; §2, §3 y §4 los alt de las fotos.
+ */
+const SCOPES: Record<CollectionName, readonly string[]> = {
+  media: ['2', '3', '4', '6'],
+  venues: ['1', '4'],
+  members: ['3'],
+  concerts: ['4', '2.6'],
+  press: ['5', '2.6'],
+  sections: ['2'],
+};
+
+/**
+ * Campos técnicos, sin fuente que citar: identificadores, slugs, referencias, orden, estado de
+ * publicación, tipo y ruta de los archivos y sus medidas. `bw_filter` es el ajuste de cada retrato
+ * en main (WEB:406-411, atributo `style`), no un texto. `lead` y `key` marcan el formato de main.
+ */
+const TECHNICAL = new Set([
+  'id',
+  'slug',
+  'status',
+  'sort_order',
+  'key',
+  'lead',
+  'kind',
+  'content_type',
+  'path',
+  'width',
+  'height',
+  'variants',
+  'venue_id',
+  'poster_id',
+  'photo_id',
+  'image_id',
+  'report_image_id',
+  'concert_id',
+  'bw_filter',
+]);
+
+const isLocalized = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' &&
+  value !== null &&
+  !Array.isArray(value) &&
+  Object.keys(value).length > 0 &&
+  Object.keys(value).every(isLocale);
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** La palabra o frase entera (no "ES" dentro de "ESPAÑA" ni "Voz" dentro de "Voznesensk"). */
+const containsWord = (scope: string, value: string) =>
+  new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(value)}(?![\\p{L}\\p{N}])`, 'u').test(scope);
+
+/** ¿Consta el valor en su apartado? Fechas e instantes, en cualquiera de sus formas escritas. */
+function inScope(field: string, value: string, scope: string): boolean {
+  if (field === 'event_status' && (EVENT_STATUSES as readonly string[]).includes(value)) {
+    return containsWord(scope, SCHEMA_EVENT_STATUS[value as EventStatus]);
+  }
+  if (isIsoDateTime(value)) {
+    // Un instante: su día y su hora local tienen que constar.
+    const local = toZonedIso(toInstant(value));
+    return inScope('', local.slice(0, 10), scope) && containsWord(scope, local.slice(11, 16));
+  }
+  if (isIsoDate(value)) {
+    return containsWord(scope, value) || scope.includes(formatDate(value, 'es', 'long'));
+  }
+  return containsWord(scope, value);
+}
+
+/**
+ * Datos sin fuente en su apartado. Los textos localizados deben ser literales de fuentes.md (en
+ * inglés, de los textos en inglés de la banda) y estar en el apartado; el resto, escritos en él.
+ */
+function withoutSource(value: unknown, path: string, scope: string, field = ''): string[] {
+  if (value === null || typeof value === 'number' || typeof value === 'boolean') return [];
+  if (Array.isArray(value)) {
+    return value.flatMap((v, i) => withoutSource(v, `${path}[${i}]`, scope, field));
+  }
+  if (isLocalized(value)) {
+    const normalizedScope = normalizeText(scope);
+    return Object.entries(value).flatMap(([locale, text]) =>
+      typeof text === 'string' &&
+      isLocale(locale) &&
+      hasSource(text, literals[locale]) &&
+      normalizedScope.includes(normalizeText(text))
+        ? []
+        : [`${path}.${locale}: ${JSON.stringify(text)}`],
+    );
+  }
+  if (typeof value === 'object') {
+    return Object.entries(value).flatMap(([key, v]) =>
+      TECHNICAL.has(key) ? [] : withoutSource(v, `${path}.${key}`, scope, key),
+    );
+  }
+  if (typeof value === 'string' && inScope(field, value, scope)) return [];
+  return [`${path}: ${String(value)}`];
+}
+
+const scopeOf = (collection: CollectionName) => SCOPES[collection].map(fuentesSection).join('\n');
+
+/** Ancho y alto de un WebP (VP8, VP8L o VP8X) leyendo su cabecera. */
+function webpSize(file: URL): { width: number; height: number } {
+  const b = readFileSync(file);
+  const chunk = b.toString('ascii', 12, 16);
+  if (chunk === 'VP8X') return { width: b.readUIntLE(24, 3) + 1, height: b.readUIntLE(27, 3) + 1 };
+  if (chunk === 'VP8 ')
+    return { width: b.readUInt16LE(26) & 0x3fff, height: b.readUInt16LE(28) & 0x3fff };
+  if (chunk === 'VP8L') {
+    const bits = b.readUInt32LE(21);
+    return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
+  }
+  throw new Error(`No es un WebP conocido: ${file.pathname}`);
+}
+
+describe('semillas', () => {
+  it('cumplen su esquema y no tienen borradores', async () => {
+    const [media, venues, members, concerts, press, sections] = await Promise.all([
+      content.media(),
+      content.venues(),
+      content.members(),
+      content.concerts(),
+      content.press(),
+      content.sections(),
+    ]);
+    expect([
+      media.size,
+      venues.size,
+      members.length,
+      concerts.length,
+      press.length,
+      sections.length,
+    ]).toEqual([15, 2, 6, 2, 1, 7]);
+  });
+
+  it('ids únicos en cada colección', () => {
+    for (const [collection, rows] of Object.entries(SEED_FILES)) {
+      const ids = (rows as { id: string }[]).map((r) => r.id);
+      expect(new Set(ids).size, collection).toBe(ids.length);
+    }
+  });
+
+  it('miembros en el orden de los retratos y del JSON-LD de main (ADR 0002 §5)', async () => {
+    const members = await content.members();
+    expect(members.map((m) => `${m.name} · ${m.role.es}`)).toEqual([
+      'Marina · Voz',
+      'Javi · Guitarra',
+      'Carlos · Guitarra',
+      'Jesús · Bajo',
+      'Guille · Batería',
+      'Nico · Teclados',
+    ]);
+    expect(members.every((m) => m.bio === undefined)).toBe(true);
+  });
+
+  it('conciertos: día obligatorio, sin hora de inicio, sin precios ni entradas (duda 9)', async () => {
+    for (const concert of await content.concerts()) {
+      expect(concert.date, concert.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      // ADR-0003: sin hora de inicio conocida, `starts_at` es null (nunca la hora de puertas).
+      expect(concert.starts_at, concert.id).toBeNull();
+      expect(concert.doors_at, concert.id).toMatch(new RegExp(`^${concert.date}T`));
+      expect(concert.tickets_url, concert.id).toBeUndefined();
+      expect(concert.price_online_cents, concert.id).toBeUndefined();
+      expect(concert.price_door_cents, concert.id).toBeUndefined();
+    }
+  });
+
+  it('con los nombres finales de ADR-0003 y sin campos de más (como db:seed)', () => {
+    for (const [collection, rows] of Object.entries(SEED_FILES)) {
+      const schema = COLLECTIONS[collection as CollectionName];
+      for (const row of rows as Record<string, unknown>[]) {
+        expect(() => schema.parse(row), `${collection}/${String(row.id)}`).not.toThrow();
+        for (const old of ['order', 'portrait_id', 'src', 'prices']) {
+          expect(row, `${collection}/${String(row.id)}`).not.toHaveProperty(old);
+        }
+      }
+    }
+    const [concert] = SEED_FILES.concerts as Record<string, unknown>[];
+    expect(() => COLLECTIONS.concerts.parse({ ...concert, extra: 1 })).toThrow(/extra/);
+    expect(() =>
+      COLLECTIONS.concerts.parse({ ...concert, event_status: 'EventScheduled' }),
+    ).toThrow();
+  });
+
+  it('todas las referencias apuntan a registros que existen', async () => {
+    const [media, venues, concerts] = await Promise.all([
+      content.media(),
+      content.venues(),
+      content.concerts(),
+    ]);
+    const concertIds = new Set(concerts.map((c) => c.id));
+    type Ref = readonly [
+      owner: string,
+      ref: string | undefined,
+      target: { has(id: string): boolean },
+    ];
+    const refs: Ref[] = [
+      ...(await content.members()).map((m): Ref => [m.id, m.photo_id, media]),
+      ...concerts.flatMap((c): Ref[] => [
+        [c.id, c.venue_id, venues],
+        [c.id, c.poster_id, media],
+        [c.id, c.report_image_id, media],
+      ]),
+      ...(await content.press()).map((p): Ref => [p.id, p.concert_id, concertIds]),
+      ...(await content.sections()).map((s): Ref => [s.id, s.image_id, media]),
+    ];
+    for (const [owner, ref, target] of refs) {
+      if (ref !== undefined) expect(target.has(ref), `${owner} → ${ref}`).toBe(true);
+    }
+  });
+
+  it('cada imagen existe en public/ con las medidas declaradas; path único', async () => {
+    const media: Media[] = [...(await content.media()).values()];
+    const paths = media.map((m) => m.path);
+    expect(new Set(paths).size).toBe(paths.length);
+    for (const m of media) {
+      expect(m.kind, m.id).toBe('image');
+      expect(m.content_type, m.id).toBe('image/webp');
+      const files = [{ path: m.path, width: m.width, height: m.height }, ...(m.variants ?? [])];
+      for (const { path, width, height } of files) {
+        const file = publicFile(path);
+        expect(existsSync(file), `${m.id}: ${path}`).toBe(true);
+        expect(webpSize(file), path).toEqual({ width, height });
+      }
+    }
+  });
+
+  it('el control de fuentes detecta un dato inventado o fuera de su apartado', () => {
+    expect(
+      withoutSource(
+        {
+          id: 'x',
+          city: 'Villa Inventada',
+          name: { es: 'Nos vemos en directo' },
+          role: { es: 'Bajista estrella' },
+          country: 'ESP',
+        },
+        'prueba',
+        scopeOf('venues'),
+      ),
+    ).toEqual([
+      'prueba.city: Villa Inventada',
+      // "Nos vemos en directo" es un literal de §2, pero no está en §1 ni en §4.
+      'prueba.name.es: "Nos vemos en directo"',
+      'prueba.role.es: "Bajista estrella"',
+      'prueba.country: ESP',
+    ]);
+    // Un valor corto no vale por aparecer dentro de otra palabra ni en otro apartado.
+    expect(withoutSource({ role: { es: 'Voz' } }, 'm', scopeOf('members'))).toEqual([]);
+    expect(withoutSource({ name: 'Marina' }, 'c', scopeOf('concerts'))).toEqual(['c.name: Marina']);
+    expect(withoutSource({ organizer: 'Club Fun' }, 'c', scopeOf('concerts'))).toEqual([
+      'c.organizer: Club Fun',
+    ]);
+    // Fechas e instantes: el día y la hora deben constar en el apartado.
+    expect(withoutSource({ date: '2026-12-04' }, 'c', scopeOf('concerts'))).toEqual([]);
+    expect(withoutSource({ published_on: '2026-05-20' }, 'p', scopeOf('press'))).toEqual([]);
+    expect(withoutSource({ date: '2026-12-05' }, 'c', scopeOf('concerts'))).toEqual([
+      'c.date: 2026-12-05',
+    ]);
+    expect(withoutSource({ doors_at: '2026-12-04T21:00+01:00' }, 'c', scopeOf('concerts'))).toEqual(
+      ['c.doors_at: 2026-12-04T21:00+01:00'],
+    );
+    // En inglés solo valen los textos en inglés de la banda (hoy no hay ninguno).
+    expect(withoutSource({ role: { es: 'Voz', en: 'Voz' } }, 'm', scopeOf('members'))).toEqual([
+      'm.role.en: "Voz"',
+    ]);
+  });
+
+  it('cada dato tiene fuente en su apartado de docs/fuentes.md (los textos, literales)', () => {
+    const missing = Object.entries(SEED_FILES).flatMap(([collection, rows]) =>
+      withoutSource(rows, collection, scopeOf(collection as CollectionName)),
+    );
+    expect(missing).toEqual([]);
+  });
+
+  it('nunca un correo, "a49rockband" ni "A-49 Sevilla"', () => {
+    expect(publishingProblem(JSON.stringify(SEED_FILES))).toBeUndefined();
+  });
+
+  it('los datos de la banda no se duplican en las semillas: salen de site.ts', () => {
+    expect(SEED_FILES).not.toHaveProperty('settings');
+    expect(JSON.stringify(SEED_FILES)).not.toContain('instagram.com');
+  });
+});

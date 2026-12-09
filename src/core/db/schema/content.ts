@@ -13,6 +13,7 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import type { Localized } from '../../content/localized';
+import { EVENT_STATUSES, MEDIA_KINDS, PUBLICATION_STATUSES } from '../../domain/enums';
 import type { ModuleSettings } from '../../modules';
 
 /**
@@ -50,10 +51,10 @@ const timestamps = {
 /** Campo `{ es, en }`. */
 const localized = <T = string>(name: string) => jsonb(name).$type<Localized<T>>();
 
+// Los valores de los enums se definen una vez en `domain/enums.ts` (ADR-0003 §3).
+
 /** Publicado o borrador: solo lo publicado llega a la web (y a `DbSource`). */
-export const contentStatus = pgEnum('content_status', ['draft', 'published']);
-export const CONTENT_STATUSES = contentStatus.enumValues;
-export type ContentStatus = (typeof CONTENT_STATUSES)[number];
+export const contentStatus = pgEnum('content_status', PUBLICATION_STATUSES);
 
 const status = () => contentStatus('status').notNull().default('draft');
 
@@ -84,7 +85,7 @@ export const settings = pgTable(
 // ---------------------------------------------------------------------------
 // Media: archivos del repositorio (ADR-0002 §1.2) y sus metadatos
 
-export const mediaKind = pgEnum('media_kind', ['image', 'document']);
+export const mediaKind = pgEnum('media_kind', MEDIA_KINDS);
 
 /** Variante ya generada de una imagen (`public/img/…`), de menor a mayor ancho. */
 export interface MediaVariant {
@@ -181,14 +182,8 @@ export const galleryItems = pgTable(
   ],
 );
 
-/** Valores de schema.org `EventStatusType`. */
-export const eventStatus = pgEnum('event_status', [
-  'scheduled',
-  'cancelled',
-  'postponed',
-  'rescheduled',
-  'moved_online',
-]);
+/** Estado del concierto; el JSON-LD lo traduce a `EventStatusType` de schema.org. */
+export const eventStatus = pgEnum('event_status', EVENT_STATUSES);
 
 export const concerts = pgTable(
   'concerts',

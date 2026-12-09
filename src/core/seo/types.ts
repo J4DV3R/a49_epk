@@ -21,8 +21,12 @@ export interface SeoInput {
   locale: Locale;
   /** Ruta de la página dentro de la web, por ejemplo `/` o `/conciertos/`. */
   path: string;
-  /** Ruta de la misma página en cada idioma en que existe (para `hreflang`). */
+  /**
+   * Ruta de la misma página en cada idioma en que existe (`routeAlternates()` de
+   * `@core/i18n/routes`). `hreflang` solo se publica si existe en más de un idioma.
+   */
   alternates?: Partial<Record<Locale, string>>;
+  /** Imagen OG; por defecto, la de la web (`site.ogImage`). */
   image?: SeoImage;
   type?: 'website' | 'article' | 'profile';
   noindex?: boolean;

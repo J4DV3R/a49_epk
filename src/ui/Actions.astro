@@ -1,0 +1,24 @@
+---
+/** Grupo de botones en línea, que pasan a la línea siguiente si no caben (cierre). */
+import { cx, revealDelay } from './attrs';
+import type { Reveal } from './types';
+
+interface Props {
+  reveal?: Reveal;
+}
+
+const { reveal = false } = Astro.props;
+---
+
+<div class={cx('actions', reveal !== false && 'reveal')} style={revealDelay(reveal)}>
+  <slot />
+</div>
+
+<style is:global>
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 26px;
+  }
+</style>

@@ -10,9 +10,9 @@ import {
   type SQL,
 } from 'drizzle-orm';
 import type { PgColumn, PgInsertValue, PgTable, PgUpdateSetSource } from 'drizzle-orm/pg-core';
+import type { PublicationStatus } from '@core/domain/enums';
 import type { Id } from '@core/domain/types';
 import type { DatabaseProvider } from '../db/client';
-import type { ContentStatus } from '../db/schema';
 import { baseSchemas, CONTENT_BASES } from '../db/zod';
 import type { EventBus } from '../events/bus';
 import type { DomainEvents } from '../events/types';
@@ -38,7 +38,7 @@ export type TableWithId = PgTable & { id: PgColumn };
 
 export interface ListOptions<Row> {
   /** Solo los registros con ese estado (tablas con `status`). */
-  status?: ContentStatus;
+  status?: PublicationStatus;
   /** Igualdad por columna (`{ venue_id: 'v1' }`). */
   where?: Partial<Row>;
   limit?: number;
@@ -239,7 +239,7 @@ export class BaseRepository<
     return column;
   }
 
-  #statusIs(status: ContentStatus): SQL {
+  #statusIs(status: PublicationStatus): SQL {
     return eq(this.#column('status'), status);
   }
 
