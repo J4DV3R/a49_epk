@@ -305,6 +305,7 @@ Formato de cada sección:
 | `ui.lightbox.prev` | `src/ui/i18n.json` | Foto anterior | Botón del visor para ir a la foto anterior de la galería (también flecha izquierda) | aprobado USR 2026-12-09 |
 | `ui.lightbox.next` | `src/ui/i18n.json` | Foto siguiente | Botón del visor para ir a la foto siguiente de la galería (también flecha derecha) | aprobado USR 2026-12-09 |
 | `ui.nav.epk` | `src/ui/i18n.json` | EPK | Entrada del menú y del pie, título de `/epk` y migas de pan | aprobado USR 2026-12-09 |
+| `epk.title` | `src/modules/epk/i18n.json` | Electronic Press Kit | Título de `/epk` (h1, `<title>` y miga de pan); el menú y el pie siguen diciendo "EPK". Texto dado por el usuario | aprobado USR 2026-12-09 |
 | `epk.kit.title` | `src/modules/epk/i18n.json` | Kit de prensa | Título del bloque de fotos, logo y dossier de `/epk` | aprobado USR 2026-12-09 |
 | `epk.kit.zip` | `src/modules/epk/i18n.json` | Descargar todo (ZIP) | Botón del ZIP del kit de prensa (solo con más de un archivo) | aprobado USR 2026-12-09 |
 | `epk.docs.title` | `src/modules/epk/i18n.json` | Rider técnico | Título del bloque de rider, stage plot y hospitality de `/epk` (el usuario cambió "Documentación técnica" por este) | aprobado USR 2026-12-09 |
