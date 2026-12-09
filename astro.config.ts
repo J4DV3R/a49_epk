@@ -11,6 +11,8 @@ export default defineConfig({
   site: site.url,
   output: 'static',
   adapter: vercel(),
+  // Elimina CSS externo bloqueante en 4G (paridad con main:index.html; compatible con hashes de style-src-elem en ADR-0004).
+  build: { inlineStylesheets: 'always' },
   // Preact solo para las islas del panel (/admin); la web pública no lleva framework de cliente.
   integrations: [preact()],
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },

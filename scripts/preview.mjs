@@ -12,6 +12,7 @@ import { stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
+import { createBrotliCompress, createGzip } from 'node:zlib';
 
 const ROOT = resolve('.vercel/output/static');
 
@@ -34,6 +35,18 @@ const TYPES = {
   '.woff2': 'font/woff2',
   '.pdf': 'application/pdf',
 };
+
+const COMPRESSIBLE = new Set([
+  '.html',
+  '.css',
+  '.js',
+  '.mjs',
+  '.json',
+  '.xml',
+  '.txt',
+  '.svg',
+  '.webmanifest',
+]);
 
 const { values } = parseArgs({
   options: {
@@ -70,12 +83,28 @@ async function resolveFile(pathname) {
   return null;
 }
 
-function send(response, method, status, file) {
+function encodingFor(ext, acceptEncoding) {
+  if (!COMPRESSIBLE.has(ext)) return null;
+  if (/\bbr\b/.test(acceptEncoding)) return 'br';
+  if (/\bgzip\b/.test(acceptEncoding)) return 'gzip';
+  return null;
+}
+
+function send(request, response, method, status, file) {
+  const ext = extname(file).toLowerCase();
+  const encoding = encodingFor(ext, String(request.headers['accept-encoding'] ?? ''));
   response.writeHead(status, {
-    'Content-Type': TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream',
+    'Content-Type': TYPES[ext] ?? 'application/octet-stream',
+    ...(encoding ? { 'Content-Encoding': encoding, Vary: 'Accept-Encoding' } : {}),
   });
-  if (method === 'HEAD') response.end();
-  else createReadStream(file).pipe(response);
+  if (method === 'HEAD') {
+    response.end();
+    return;
+  }
+  const stream = createReadStream(file);
+  if (encoding === 'br') stream.pipe(createBrotliCompress()).pipe(response);
+  else if (encoding === 'gzip') stream.pipe(createGzip()).pipe(response);
+  else stream.pipe(response);
 }
 
 if (!(await isFile(join(ROOT, 'index.html')))) {
@@ -91,9 +120,9 @@ const server = createServer(async (request, response) => {
   }
   const { pathname } = new URL(request.url ?? '/', 'http://localhost');
   const file = await resolveFile(pathname);
-  if (file) return send(response, method, 200, file);
+  if (file) return send(request, response, method, 200, file);
   const notFoundPage = join(ROOT, '404.html');
-  if (await isFile(notFoundPage)) return send(response, method, 404, notFoundPage);
+  if (await isFile(notFoundPage)) return send(request, response, method, 404, notFoundPage);
   response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Not Found');
 });
 

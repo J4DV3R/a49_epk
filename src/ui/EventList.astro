@@ -57,7 +57,11 @@ const past = variant === 'past';
               aria-label={uiText('ui.event.poster', locale, { venue })}
               data-lightbox
             >
-              <Picture image={poster.image} alt={poster.alt} />
+              <Picture
+                image={poster.image}
+                alt={poster.alt}
+                sizes={past ? '(max-width: 640px) 48vw, 240px' : '92px'}
+              />
             </a>
           )}
           <time datetime={date.iso}>{date.label}</time>

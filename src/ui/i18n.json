@@ -10,7 +10,22 @@
     "ui.skip": "Saltar al contenido",
     "ui.menu.label": "Menú",
     "ui.copy.action": "Copiar",
-    "ui.copy.done": "Copiado"
+    "ui.copy.done": "Copiado",
+    "ui.nav.home": "Inicio",
+    "ui.nav.band": "La banda",
+    "ui.nav.six": "Seis formas",
+    "ui.nav.sound": "Sonido",
+    "ui.nav.stage": "Del ensayo al escenario",
+    "ui.nav.concerts": "Conciertos",
+    "ui.nav.contact": "Contacto",
+    "ui.concerts.upcoming": "Próximos conciertos",
+    "ui.concerts.past": "Anteriores",
+    "ui.concerts.tickets": "Entradas",
+    "ui.contact.email": "Correo electrónico",
+    "ui.closing.follow": "Síguenos",
+    "ui.notFound.title": "Página no encontrada",
+    "ui.notFound.body": "La página que buscas no existe o ha cambiado de dirección.",
+    "ui.notFound.back": "Volver al inicio"
   },
   "en": {}
 }

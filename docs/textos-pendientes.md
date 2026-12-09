@@ -36,6 +36,9 @@ Formato de cada sección:
 
 | Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
 |---|---|---|---|---|
+| `ui.notFound.title` | `src/ui/i18n.json` | Página no encontrada | Título de la página de error 404 (`404.astro`) | pendiente |
+| `ui.notFound.body` | `src/ui/i18n.json` | La página que buscas no existe o ha cambiado de dirección. | Mensaje explicativo de la página de error 404 (`404.astro`) | pendiente |
+| `ui.notFound.back` | `src/ui/i18n.json` | Volver al inicio | Botón de regreso a la portada en la página 404 (`404.astro`) | pendiente |
 
 ## WP7 · Panel
 

@@ -1,0 +1,16 @@
+---
+/** Pinta un texto con saltos `\n` separando cada línea con `<br />` (sin usar `set:html`). */
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+const lines = text.split('\n');
+---
+
+{lines.map((line, index) => (
+  <>
+    {index > 0 && <br />}
+    {line}
+  </>
+))}
