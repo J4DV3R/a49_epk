@@ -2,15 +2,37 @@
 // El verificador de contenido revisa cada dato; este test impide que llegue uno sin fuente.
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { formatDate, isIsoDate, isIsoDateTime, toInstant, toZonedIso } from '@core/domain/dates';
+import {
+  formatDate,
+  isIsoDate,
+  isIsoDateTime,
+  toInstant,
+  toSchemaDate,
+  toZonedIso,
+} from '@core/domain/dates';
+import { SEED_TABLES } from '@core/db/seed';
 import { EVENT_STATUSES, type EventStatus } from '@core/domain/enums';
 import { hasSource, normalizeText, sourceLiterals } from '@core/i18n/approval';
 import { isLocale } from '@core/i18n/locales';
 import { SCHEMA_EVENT_STATUS } from '@core/seo/jsonld/builders';
 import { publishingProblem } from '@core/seo/guards';
-import { content } from './index';
-import { COLLECTIONS, type CollectionName, type Media } from './schemas';
+import { concertSchema, listConcerts, listVenues, venueSchema } from '@modules/concerts/schema';
+import { listMembers, memberSchema } from '@modules/members/schema';
+import { listPress, pressSchema } from '@modules/press/schema';
+import { listMedia, mediaSchema, type Media } from './media';
+import { listSections, sectionSchema } from './sections';
 import { SEED_FILES } from './SeedSource';
+
+const COLLECTIONS = {
+  media: mediaSchema,
+  venues: venueSchema,
+  members: memberSchema,
+  concerts: concertSchema,
+  press: pressSchema,
+  sections: sectionSchema,
+} as const;
+
+type CollectionName = keyof typeof COLLECTIONS;
 
 const fuentes = readFileSync(new URL('../../../docs/fuentes.md', import.meta.url), 'utf8');
 const literals = sourceLiterals(fuentes);
@@ -143,12 +165,12 @@ function webpSize(file: URL): { width: number; height: number } {
 describe('semillas', () => {
   it('cumplen su esquema y no tienen borradores', async () => {
     const [media, venues, members, concerts, press, sections] = await Promise.all([
-      content.media(),
-      content.venues(),
-      content.members(),
-      content.concerts(),
-      content.press(),
-      content.sections(),
+      listMedia(),
+      listVenues(),
+      listMembers(),
+      listConcerts(),
+      listPress(),
+      listSections(),
     ]);
     expect([
       media.size,
@@ -168,7 +190,7 @@ describe('semillas', () => {
   });
 
   it('miembros en el orden de los retratos y del JSON-LD de main (ADR 0002 §5)', async () => {
-    const members = await content.members();
+    const members = await listMembers();
     expect(members.map((m) => `${m.name} · ${m.role.es}`)).toEqual([
       'Marina · Voz',
       'Javi · Guitarra',
@@ -177,26 +199,36 @@ describe('semillas', () => {
       'Guille · Batería',
       'Nico · Teclados',
     ]);
-    expect(members.every((m) => m.bio === undefined)).toBe(true);
+    expect(members.every((m) => m.bio == null)).toBe(true);
   });
 
   it('conciertos: día obligatorio, sin hora de inicio, sin precios ni entradas (duda 9)', async () => {
-    for (const concert of await content.concerts()) {
+    for (const concert of await listConcerts()) {
       expect(concert.date, concert.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       // ADR-0003: sin hora de inicio conocida, `starts_at` es null (nunca la hora de puertas).
       expect(concert.starts_at, concert.id).toBeNull();
-      expect(concert.doors_at, concert.id).toMatch(new RegExp(`^${concert.date}T`));
+      expect(concert.doors_at, concert.id).toBeInstanceOf(Date);
+      expect(toSchemaDate(concert.doors_at as Date), concert.id).toMatch(
+        new RegExp(`^${concert.date}T`),
+      );
       expect(concert.tickets_url, concert.id).toBeUndefined();
       expect(concert.price_online_cents, concert.id).toBeUndefined();
       expect(concert.price_door_cents, concert.id).toBeUndefined();
     }
   });
 
-  it('con los nombres finales de ADR-0003 y sin campos de más (como db:seed)', () => {
+  it('con los nombres finales de ADR-0003, sin campos de más y válidas con drizzle-zod', () => {
+    const tableBases = new Map(SEED_TABLES);
     for (const [collection, rows] of Object.entries(SEED_FILES)) {
       const schema = COLLECTIONS[collection as CollectionName];
+      const base = tableBases.get(collection);
+      expect(base, `base Drizzle para ${collection}`).toBeDefined();
       for (const row of rows as Record<string, unknown>[]) {
         expect(() => schema.parse(row), `${collection}/${String(row.id)}`).not.toThrow();
+        expect(
+          () => base?.insert.strict().parse(row),
+          `drizzle-zod ${collection}/${String(row.id)}`,
+        ).not.toThrow();
         for (const old of ['order', 'portrait_id', 'src', 'prices']) {
           expect(row, `${collection}/${String(row.id)}`).not.toHaveProperty(old);
         }
@@ -211,39 +243,42 @@ describe('semillas', () => {
 
   it('todas las referencias apuntan a registros que existen', async () => {
     const [media, venues, concerts] = await Promise.all([
-      content.media(),
-      content.venues(),
-      content.concerts(),
+      listMedia(),
+      listVenues(),
+      listConcerts(),
     ]);
     const concertIds = new Set(concerts.map((c) => c.id));
     type Ref = readonly [
       owner: string,
-      ref: string | undefined,
+      ref: string | null | undefined,
       target: { has(id: string): boolean },
     ];
     const refs: Ref[] = [
-      ...(await content.members()).map((m): Ref => [m.id, m.photo_id, media]),
+      ...(await listMembers()).map((m): Ref => [m.id, m.photo_id, media]),
       ...concerts.flatMap((c): Ref[] => [
         [c.id, c.venue_id, venues],
         [c.id, c.poster_id, media],
         [c.id, c.report_image_id, media],
       ]),
-      ...(await content.press()).map((p): Ref => [p.id, p.concert_id, concertIds]),
-      ...(await content.sections()).map((s): Ref => [s.id, s.image_id, media]),
+      ...(await listPress()).map((p): Ref => [p.id, p.concert_id, concertIds]),
+      ...(await listSections()).map((s): Ref => [s.id, s.image_id, media]),
     ];
     for (const [owner, ref, target] of refs) {
-      if (ref !== undefined) expect(target.has(ref), `${owner} → ${ref}`).toBe(true);
+      if (ref != null) expect(target.has(ref), `${owner} → ${ref}`).toBe(true);
     }
   });
 
   it('cada imagen existe en public/ con las medidas declaradas; path único', async () => {
-    const media: Media[] = [...(await content.media()).values()];
+    const media: Media[] = [...(await listMedia()).values()];
     const paths = media.map((m) => m.path);
     expect(new Set(paths).size).toBe(paths.length);
     for (const m of media) {
       expect(m.kind, m.id).toBe('image');
       expect(m.content_type, m.id).toBe('image/webp');
-      const files = [{ path: m.path, width: m.width, height: m.height }, ...(m.variants ?? [])];
+      const files = [
+        { path: m.path, width: m.width ?? 0, height: m.height ?? 0 },
+        ...(m.variants ?? []),
+      ];
       for (const { path, width, height } of files) {
         const file = publicFile(path);
         expect(existsSync(file), `${m.id}: ${path}`).toBe(true);

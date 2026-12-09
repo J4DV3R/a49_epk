@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'astro/zod';
 import { ContentService } from './ContentService';
+import { getImage } from './media';
+import { listSections } from './sections';
 import { SEED_FILES, SeedSource } from './SeedSource';
+import { listMembers } from '@modules/members/schema';
 
 const schema = z.object({ id: z.string(), name: z.string(), status: z.string().optional() });
 
@@ -61,9 +64,9 @@ describe('ContentService', () => {
     expect(await service.get('bands', 'c', schema)).toMatchObject({ name: 'Sin estado' });
   });
 
-  it('image() falla si el contenido apunta a una imagen que no existe', async () => {
+  it('getImage() falla si el contenido apunta a una imagen que no existe', async () => {
     const service = new ContentService(new SeedSource({ media: [] }));
-    await expect(service.image('no-existe')).rejects.toThrow(/No existe la imagen "no-existe"/);
+    await expect(getImage('no-existe', service)).rejects.toThrow(/No existe la imagen "no-existe"/);
   });
 
   it('ordena miembros y secciones por su orden', async () => {
@@ -95,7 +98,7 @@ describe('ContentService', () => {
         ],
       }),
     );
-    expect((await service.members()).map((m) => m.id)).toEqual(['a', 'b']);
-    expect((await service.sections()).map((s) => s.id)).toEqual(['x', 'y']);
+    expect((await listMembers(service)).map((m) => m.id)).toEqual(['a', 'b']);
+    expect((await listSections(service)).map((s) => s.id)).toEqual(['x', 'y']);
   });
 });
