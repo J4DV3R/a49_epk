@@ -56,10 +56,26 @@ export const settingsBase = {
   update: factory.createUpdateSchema(settings, { modules: moduleSettings }),
 };
 
+/** Variantes de menor a mayor ancho, sin repetir (ADR-0003). */
+const mediaVariants = () =>
+  z
+    .array(
+      z.object({
+        path: z.string().min(1),
+        width: z.number().int().positive(),
+        height: z.number().int().positive(),
+      }),
+    )
+    .min(1)
+    .refine(
+      (list) => list.every((v, i) => i === 0 || (list[i - 1]?.width ?? 0) < v.width),
+      'Las variantes van de menor a mayor ancho, sin repetir',
+    );
+const mediaRefine = { alt: text, variants: mediaVariants };
 export const mediaBase = {
-  select: factory.createSelectSchema(media, { alt: text }),
-  insert: factory.createInsertSchema(media, { alt: text }),
-  update: factory.createUpdateSchema(media, { alt: text }),
+  select: factory.createSelectSchema(media, mediaRefine),
+  insert: factory.createInsertSchema(media, mediaRefine),
+  update: factory.createUpdateSchema(media, mediaRefine),
 };
 
 export const membersBase = {

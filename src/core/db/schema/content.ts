@@ -86,10 +86,20 @@ export const settings = pgTable(
 
 export const mediaKind = pgEnum('media_kind', ['image', 'document']);
 
+/** Variante ya generada de una imagen (`public/img/…`), de menor a mayor ancho. */
+export interface MediaVariant {
+  path: string;
+  width: number;
+  height: number;
+}
+
 export const media = pgTable('media', {
   id: id(),
   kind: mediaKind('kind').notNull(),
-  /** Ruta en el repositorio: `src/assets/media/…`, `public/media/docs/…` o una imagen de `public/img/`. */
+  /**
+   * Ruta en el repositorio: `src/assets/media/…`, `public/media/docs/…` o una imagen de
+   * `public/img/` (la original o su variante más grande, ADR-0003).
+   */
   path: text('path').notNull().unique(),
   content_type: text('content_type').notNull(),
   size: integer('size'),
@@ -99,6 +109,11 @@ export const media = pgTable('media', {
   credit: text('credit'),
   /** Ajuste de brillo y contraste del retrato en blanco y negro (`--bn` de la web actual). */
   bw_filter: text('bw_filter'),
+  /**
+   * Variantes que ya existen (solo las imágenes actuales de `public/img/`, ADR-0003). Si es
+   * nula, `<Picture>` genera las variantes en el build. Las subidas nuevas no la usan.
+   */
+  variants: jsonb('variants').$type<MediaVariant[]>(),
   ...timestamps,
 });
 

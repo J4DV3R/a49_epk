@@ -1,9 +1,10 @@
+import { existsSync } from 'node:fs';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { concerts, members, settings, venues } from './schema';
-import { loadSeedFiles, SEED_TABLES, SeedError, seedDatabase } from './seed';
+import { concerts, media, members, settings, venues } from './schema';
+import { DEFAULT_SEEDS_DIR, loadSeedFiles, SEED_TABLES, SeedError, seedDatabase } from './seed';
 import { createTestDatabase, type TestDatabase } from './testing';
 
 let t: TestDatabase;
@@ -116,4 +117,63 @@ describe('loadSeedFiles', () => {
       await rm(dir, { recursive: true, force: true });
     }
   });
+});
+
+describe('media.variants (ADR-0003)', () => {
+  const photo = {
+    id: 'grupo-bosque',
+    kind: 'image',
+    path: '/img/grupo-bosque-2000.webp',
+    content_type: 'image/webp',
+    width: 2000,
+    height: 1333,
+    alt: { es: 'La banda en el bosque' },
+    credit: 'Foto: autoría',
+  };
+  const variant = (width: number) => ({
+    path: `/img/grupo-bosque-${width}.webp`,
+    width,
+    height: Math.round(width / 1.5),
+  });
+
+  it('guarda las variantes ya generadas, de menor a mayor ancho', async () => {
+    const variants = [variant(800), variant(1400), variant(2000)];
+    await seedDatabase(t.db, { media: { ...photo, variants } });
+    const [row] = await t.db.select().from(media);
+    expect(row?.variants).toEqual(variants);
+    expect(row?.credit).toBe('Foto: autoría');
+  });
+
+  it('sin variantes, la columna queda nula (las genera <Picture>)', async () => {
+    await seedDatabase(t.db, { media: photo });
+    expect((await t.db.select().from(media))[0]?.variants).toBeNull();
+  });
+
+  it('rechaza variantes desordenadas, repetidas o mal formadas', async () => {
+    for (const variants of [
+      [variant(1400), variant(800)],
+      [variant(800), variant(800)],
+      [],
+      [{ src: '/img/x.webp', width: 800, height: 600 }],
+    ]) {
+      await expect(seedDatabase(t.db, { media: { ...photo, variants } })).rejects.toThrow(
+        /media\[0\]/,
+      );
+    }
+  });
+});
+
+describe('semillas del repositorio', () => {
+  it.skipIf(!existsSync(DEFAULT_SEEDS_DIR))(
+    'cargan en la base de datos sin errores y se pueden volver a cargar (ADR-0003)',
+    async () => {
+      const files = await loadSeedFiles(DEFAULT_SEEDS_DIR);
+      const first = await seedDatabase(t.db, files);
+      for (const [name, count] of Object.entries(first.loaded)) {
+        const value = files[name];
+        expect(count, name).toBe(Array.isArray(value) ? value.length : 1);
+      }
+      expect(await seedDatabase(t.db, files)).toEqual(first);
+    },
+  );
 });
