@@ -67,6 +67,8 @@ const soundRight = sound.paragraphs[2];
     reveal="wipe"
     space="lg"
     sizes="(max-width: 1240px) 92vw, 1150px"
+    loading={level === 1 ? 'eager' : undefined}
+    fetchpriority={level === 1 ? 'high' : undefined}
   />
 </Section>
 
