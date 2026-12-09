@@ -108,7 +108,7 @@ export interface PlanOptions {
 function extensionOf(filename: string): string {
   const match = /\.([A-Za-z0-9]+)$/.exec(filename.trim());
   const ext = match?.[1]?.toLowerCase() ?? '';
-  return EXTENSION_ALIASES[ext] ?? ext;
+  return (Object.hasOwn(EXTENSION_ALIASES, ext) ? EXTENSION_ALIASES[ext] : undefined) ?? ext;
 }
 
 function baseName(filename: string): string {
@@ -121,15 +121,16 @@ export function planUpload(
   input: UploadInput,
   { now = new Date(), newId = newMediaId }: PlanOptions = {},
 ): UploadPlan {
+  // Object.hasOwn: "toString", "__proto__"… no son tipos de media (400, no 500).
+  if (!Object.hasOwn(MEDIA_RULES, input.kind)) throw new BadRequestError('invalid_kind');
   const rules = MEDIA_RULES[input.kind];
-  if (!rules) throw new BadRequestError('invalid_kind');
   const size = input.data.byteLength;
   if (size === 0) throw new BadRequestError('empty_file');
   if (size > MAX_UPLOAD_BYTES) throw new PayloadTooLargeError();
 
   const types: Readonly<Record<string, string>> = rules.types;
   const ext = extensionOf(input.filename);
-  const contentType = types[ext];
+  const contentType = Object.hasOwn(types, ext) ? types[ext] : undefined;
   if (!contentType) throw new UnsupportedMediaTypeError();
   if (sniffFileType(input.data) !== ext) throw new UnsupportedMediaTypeError();
   if (input.contentType !== undefined) {
