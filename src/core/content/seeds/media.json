@@ -205,5 +205,12 @@
       { "path": "/img/grupo-bosque-gracias-1400.webp", "width": 1400, "height": 941 },
       { "path": "/img/grupo-bosque-gracias-2000.webp", "width": 2000, "height": 1345 }
     ]
+  },
+  {
+    "id": "rider-tecnico",
+    "kind": "document",
+    "path": "/media/docs/a49-rider-tecnico.pdf",
+    "content_type": "application/pdf",
+    "size": 1150184
   }
 ]

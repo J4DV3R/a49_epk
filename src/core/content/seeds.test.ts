@@ -10,6 +10,7 @@ import { isLocale } from '@core/i18n/locales';
 import { SCHEMA_EVENT_STATUS } from '@core/seo/jsonld/builders';
 import { publishingProblem } from '@core/seo/guards';
 import { concertSchema, listConcerts, listVenues, venueSchema } from '@modules/concerts/schema';
+import { epkAssetSchema, listEpkAssets } from '@modules/epk/schema';
 import { listMembers, memberSchema } from '@modules/members/schema';
 import { listPress, pressSchema } from '@modules/press/schema';
 import { listMedia, mediaSchema, type Media } from './media';
@@ -23,9 +24,13 @@ const COLLECTIONS = {
   concerts: concertSchema,
   press: pressSchema,
   sections: sectionSchema,
+  epk_assets: epkAssetSchema,
 } as const;
 
 type CollectionName = keyof typeof COLLECTIONS;
+
+/** Fecha en DD-MM-AAAA, como la muestra la web (`20-05-2026`). */
+const dayFirst = (iso: string) => iso.split('-').reverse().join('-');
 
 /** Fecha escrita en español, como aparece en las fuentes (`20 de mayo de 2026`). */
 function writtenDate(iso: string): string {
@@ -61,6 +66,7 @@ const SCOPES: Record<CollectionName, readonly string[]> = {
   concerts: ['4', '2.6'],
   press: ['5', '2.6'],
   sections: ['2'],
+  epk_assets: ['6'],
 };
 
 /**
@@ -87,6 +93,7 @@ const TECHNICAL = new Set([
   'image_id',
   'report_image_id',
   'concert_id',
+  'media_id',
   'bw_filter',
 ]);
 
@@ -116,7 +123,7 @@ function inScope(field: string, value: string, scope: string): boolean {
     // En fuentes.md la fecha puede ir en ISO, en DD-MM-AAAA o escrita ("20 de mayo de 2026").
     return (
       containsWord(scope, value) ||
-      scope.includes(value.split('-').reverse().join('-')) ||
+      scope.includes(dayFirst(value)) ||
       scope.includes(writtenDate(value))
     );
   }
@@ -170,13 +177,14 @@ function webpSize(file: URL): { width: number; height: number } {
 
 describe('semillas', () => {
   it('cumplen su esquema y no tienen borradores', async () => {
-    const [media, venues, members, concerts, press, sections] = await Promise.all([
+    const [media, venues, members, concerts, press, sections, epk] = await Promise.all([
       listMedia(),
       listVenues(),
       listMembers(),
       listConcerts(),
       listPress(),
       listSections(),
+      listEpkAssets(),
     ]);
     expect([
       media.size,
@@ -185,7 +193,8 @@ describe('semillas', () => {
       concerts.length,
       press.length,
       sections.length,
-    ]).toEqual([15, 2, 6, 2, 1, 7]);
+      epk.length,
+    ]).toEqual([16, 2, 6, 2, 1, 7, 1]);
   });
 
   it('ids únicos en cada colección', () => {
@@ -271,6 +280,7 @@ describe('semillas', () => {
         [p.id, p.photo_id, media],
       ]),
       ...(await listSections()).map((s): Ref => [s.id, s.image_id, media]),
+      ...(await listEpkAssets()).map((a): Ref => [a.id, a.media_id, media]),
     ];
     for (const [owner, ref, target] of refs) {
       if (ref != null) expect(target.has(ref), `${owner} → ${ref}`).toBe(true);
@@ -278,9 +288,10 @@ describe('semillas', () => {
   });
 
   it('cada imagen existe en public/ con las medidas declaradas; path único', async () => {
-    const media: Media[] = [...(await listMedia()).values()];
-    const paths = media.map((m) => m.path);
+    const all: Media[] = [...(await listMedia()).values()];
+    const paths = all.map((m) => m.path);
     expect(new Set(paths).size).toBe(paths.length);
+    const media = all.filter((m) => m.kind === 'image');
     for (const m of media) {
       expect(m.kind, m.id).toBe('image');
       expect(m.content_type, m.id).toBe('image/webp');
@@ -293,6 +304,22 @@ describe('semillas', () => {
         expect(existsSync(file), `${m.id}: ${path}`).toBe(true);
         expect(webpSize(file), path).toEqual({ width, height });
       }
+    }
+  });
+
+  it('cada documento existe en public/media/docs con su tipo y tamaño, y sin el correo', async () => {
+    const docs = [...(await listMedia()).values()].filter((m) => m.kind === 'document');
+    expect(docs.map((d) => d.id)).toEqual(['rider-tecnico']);
+    for (const doc of docs) {
+      expect(doc.path, doc.id).toMatch(/^\/media\/docs\/[a-z0-9-]+\.pdf$/);
+      expect(doc.content_type, doc.id).toBe('application/pdf');
+      const file = publicFile(doc.path);
+      const bytes = readFileSync(file);
+      expect(bytes.subarray(0, 5).toString('latin1'), doc.id).toBe('%PDF-');
+      expect(bytes.length, doc.id).toBe(doc.size);
+      // Duda 19 de fuentes.md: el correo no se publica dentro de los PDF.
+      expect(bytes.includes('@gmail.com'), doc.id).toBe(false);
+      expect(bytes.includes('a49rockband'), doc.id).toBe(false);
     }
   });
 

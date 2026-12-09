@@ -40,9 +40,26 @@ const asset = (over: Partial<EpkAsset> & Pick<EpkAsset, 'id' | 'kind' | 'media_i
   });
 
 describe('módulo epk', () => {
-  it('sin bios ni archivos aprobados está oculto (hoy no hay ninguno)', async () => {
-    expect(hasEpkContent(await epkContent('es'))).toBe(false);
-    expect(await moduleDef.isVisible({ locale: 'es' })).toBe(false);
+  it('hoy solo tiene el rider técnico aprobado (sin bios ni kit), y con él es visible', async () => {
+    const content = await epkContent('es');
+    expect(content.bios).toEqual([]);
+    expect(content.kit).toEqual([]);
+    expect(content.docs).toEqual([
+      {
+        id: 'rider-tecnico',
+        kind: 'rider',
+        title: 'Rider técnico',
+        href: '/media/docs/a49-rider-tecnico.pdf',
+        filename: 'a49-rider-tecnico.pdf',
+        contentType: 'application/pdf',
+        size: expect.any(Number),
+        version: undefined,
+        issuedOn: undefined,
+      },
+    ]);
+    expect(hasEpkContent(content)).toBe(true);
+    expect(await moduleDef.isVisible({ locale: 'es' })).toBe(true);
+    expect(await moduleDef.isVisible({ locale: 'en' })).toBe(false);
   });
 
   it('las bios salen de las secciones bio-corta y bio-larga publicadas, en ese orden', () => {

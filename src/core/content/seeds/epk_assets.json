@@ -1,0 +1,12 @@
+[
+  {
+    "id": "rider-tecnico",
+    "kind": "rider",
+    "title": {
+      "es": "Rider técnico"
+    },
+    "media_id": "rider-tecnico",
+    "sort_order": 0,
+    "status": "published"
+  }
+]

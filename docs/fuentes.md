@@ -298,6 +298,12 @@ No hay metadatos EXIF ni XMP de autor o copyright en ningún archivo, ni en los 
 
 ---
 
+### 6.1 Documentos del EPK
+
+| Archivo | Título | Qué contiene (visto) | Fuente | Notas |
+|---|---|---|---|---|
+| `media/docs/a49-rider-tecnico.pdf` (1150184 bytes, 4 págs.) | `Rider técnico` (portada del PDF) | Introducción con los seis músicos, listado de 13 canales, envíos de monitores (6 mezclas y alternativa con 4) y plano de escenario | PDF del usuario, USR 2026-12-09 ("deja por ahora como rider este documento") | Copia sin la línea "Contacto:" con el correo de la pág. 4 (USR 2026-12-09). Sin versión ni fecha en la web hasta que el usuario las confirme. Incluye el stage plot; no hay hospitality. |
+
 ## 7. Datos que NO existen todavía
 
 Ninguno de estos datos puede aparecer en la web (ni en menú, rutas, sitemap o JSON-LD) hasta que el usuario lo dé.
@@ -307,7 +313,7 @@ Ninguno de estos datos puede aparecer en la web (ni en menú, rutas, sitemap o J
 | Música: lanzamientos, canciones, plataformas, letras | No existe. Hay una grabación del concierto de Fun Club con versión final elegida, pero **no está publicada** ni aprobada para la web. | USR 2026-12-08 |
 | Vídeos | No existen en ninguna fuente | — |
 | Cifras: oyentes, seguidores, conciertos, entradas | No existen | — |
-| Rider técnico, stage plot y hospitality | Hay un rider genérico terminado (v7), pero **no aprobado para publicar**. No hay stage plot ni hospitality. | USR 2026-12-06 |
+| Hospitality y versión del rider | El rider técnico ya está aprobado y publicado (§6.1), con el plano de escenario dentro. No hay hospitality. No consta qué versión ni qué fecha tiene el PDF publicado. | USR 2026-12-06, USR 2026-12-09 |
 | Textos en inglés | No existen | — |
 | Bio corta y bio larga del EPK | No existen como tales. Solo están la meta description (resumen, ver duda 1) y el texto completo de DOS. | — |
 | Titular legal (LSSI art. 10): nombre o asociación, NIF, correo | Sin fuente | Plan §4.9 |
@@ -357,7 +363,7 @@ Ninguno de estos datos puede aparecer en la web (ni en menú, rutas, sitemap o J
 18. **Fecha de la reseña de Bolosur.** Substack da el 20 de mayo de 2026, y la web no la muestra. ¿Se añade a la ficha de prensa (RF-11)?
 19. **Correo en el dossier PDF.** DOS y DOS-W escriben la dirección completa. Si el PDF se publica para descargar (RF-21), la dirección quedará accesible en la web, aunque no esté en el HTML. ¿Se acepta, o se quita del PDF?
 20. **Grabación de Fun Club.** Existe una versión final del directo. ¿Se publicará? Hasta que lo digas, el módulo de música sigue latente y no aparece.
-21. **Rider v7.** ¿Está aprobado para el EPK? Sin aprobación no se publica.
+21. **Rider v7.** ¿Está aprobado para el EPK? Sin aprobación no se publica. **Resuelta (USR 2026-12-09):** se publica el PDF que dio el usuario, sin la línea del correo y sin versión ni fecha (§6.1). Queda por saber si es la v7 y su fecha.
 22. **Textos del Linktree.** La bio de Linktree tiene una frase de desambiguación propia y anuncia una preventa de camisetas. Nada de eso está en la web ni en el dossier. ¿Se ignora (es lo que se propone) o se quiere algo en la web?
 23. **Datos geográficos añadidos por SEO** ("Banda española", Andalucía, ES). Están publicados y aprobados para desambiguar, pero no vienen del dossier. ¿Se mantienen en el JSON-LD de la web nueva?
 24. **Titular legal y textos legales.** Faltan el nombre o la asociación, el NIF si lo hay y el correo de contacto, y hay que aprobar los textos (plan §4.9).

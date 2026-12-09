@@ -30,6 +30,8 @@ const name = uiText('ui.nav.epk', locale);
 const description = inLocale(site.description, locale);
 if (!description) throw new Error(`Falta la descripción de la web en "${locale}"`);
 const zip = kit.length > 1 ? kitZipPath(locale) : undefined;
+/** El título de la página va en el primer bloque con contenido (sin bloques vacíos arriba). */
+const first = bios.length > 0 ? 'bios' : kit.length > 0 ? 'kit' : 'docs';
 
 const details = (file: EpkFile) =>
   [
@@ -50,25 +52,28 @@ const details = (file: EpkFile) =>
   }}
   breadcrumbs={[{ name, path }]}
 >
-  <Section id="epk">
-    <h1 class="reveal">{name}</h1>
-    {bios.map((bio) => (
-      <div class="bio reveal">
-        <h2 id={`${bio.id}-titulo`}>{bio.title}</h2>
-        <div id={bio.id} class="bio-text">
-          {bio.paragraphs.map((paragraph) => (
-            <p>{paragraph}</p>
-          ))}
+  {bios.length > 0 && (
+    <Section id="epk">
+      <h1 class="reveal">{name}</h1>
+      {bios.map((bio) => (
+        <div class="bio reveal">
+          <h2 id={`${bio.id}-titulo`}>{bio.title}</h2>
+          <div id={bio.id} class="bio-text">
+            {bio.paragraphs.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+          </div>
+          <Actions>
+            <CopyButton target={bio.id} locale={locale} />
+          </Actions>
         </div>
-        <Actions>
-          <CopyButton target={bio.id} locale={locale} />
-        </Actions>
-      </div>
-    ))}
-  </Section>
+      ))}
+    </Section>
+  )}
 
   {kit.length > 0 && (
     <Section id="kit">
+      {first === 'kit' && <h1 class="reveal">{name}</h1>}
       <h2 class="reveal">{t('epk.kit.title', locale)}</h2>
       <ul class="files">
         {kit.map((file) => (
@@ -91,6 +96,7 @@ const details = (file: EpkFile) =>
 
   {docs.length > 0 && (
     <Section id="tecnica">
+      {first === 'docs' && <h1 class="reveal">{name}</h1>}
       <h2 class="reveal">{t('epk.docs.title', locale)}</h2>
       <ul class="files">
         {docs.map((file) => (

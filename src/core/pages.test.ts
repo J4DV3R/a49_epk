@@ -78,6 +78,7 @@ describe('siteNav', () => {
       { href: '/banda/', label: 'La banda' },
       { href: '/conciertos/', label: 'Conciertos' },
       { href: '/prensa/', label: 'Prensa' },
+      { href: '/epk/', label: 'EPK' },
       { href: '/contacto/', label: 'Contacto' },
     ]);
   });

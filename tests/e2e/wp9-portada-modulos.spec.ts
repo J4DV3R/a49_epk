@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
 
 /**
- * QA WP9 · Bloques de portada y módulos nuevos. Hoy no hay noticias, galerías ni archivos o bios
- * aprobados del EPK: esos módulos no existen en ningún sitio (rutas, menú, pie, sitemap, feeds).
- * Sus vistas se prueban con datos en los unitarios (`src/modules/{news,gallery,epk}`).
+ * QA WP9 · Bloques de portada y módulos nuevos. Hoy no hay noticias ni galerías: esos módulos no
+ * existen en ningún sitio (rutas, menú, pie, sitemap, feeds); sus vistas se prueban con datos en
+ * los unitarios (`src/modules/{news,gallery}`). El EPK solo tiene el rider técnico aprobado.
  */
 
 test.describe('WP9 · Portada con bloques de los módulos', () => {
@@ -57,13 +57,7 @@ test.describe('WP9 · Portada con bloques de los módulos', () => {
 });
 
 test.describe('WP9 · Módulos vacíos ausentes', () => {
-  const ABSENT = [
-    '/noticias/',
-    '/noticias/rss.xml',
-    '/galeria/',
-    '/epk/',
-    '/epk/a49-kit-de-prensa.zip',
-  ];
+  const ABSENT = ['/noticias/', '/noticias/rss.xml', '/galeria/', '/epk/a49-kit-de-prensa.zip'];
 
   for (const path of ABSENT) {
     test(`${path} no existe`, async ({ request }) => {
@@ -76,9 +70,36 @@ test.describe('WP9 · Módulos vacíos ausentes', () => {
     const links = await page
       .locator('a[href]')
       .evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
-    for (const path of ['/noticias/', '/galeria/', '/epk/']) expect(links).not.toContain(path);
+    for (const path of ['/noticias/', '/galeria/']) expect(links).not.toContain(path);
     await expect(page.locator('link[type="application/rss+xml"]')).toHaveCount(0);
     const sitemap = await (await request.get('/sitemap-es.xml')).text();
-    expect(sitemap).not.toMatch(/noticias|galeria|\/epk/);
+    expect(sitemap).not.toMatch(/noticias|galeria/);
+  });
+});
+
+test.describe('WP9 · EPK (CU-09)', () => {
+  test('solo el rider técnico: sin bios ni kit, con su descarga en PDF y sin el correo', async ({
+    page,
+    request,
+  }) => {
+    await page.goto('/epk/');
+    await expect(page.getByRole('heading', { level: 1, name: 'EPK' })).toBeAttached();
+    await expect(page.locator('#epk, #kit')).toHaveCount(0);
+    await expect(page.locator('button[data-copy]')).toHaveCount(0);
+
+    const block = page.locator('#tecnica');
+    await expect(block.getByRole('heading', { level: 2, name: 'Rider técnico' })).toBeAttached();
+    await expect(block.locator('.file-meta')).toHaveText(/^PDF · \d+(,\d)? MB$/);
+    const download = block.getByRole('link', { name: 'Descargar' });
+    await expect(download).toHaveAttribute('href', '/media/docs/a49-rider-tecnico.pdf');
+    await expect(download).toHaveAttribute('download', 'a49-rider-tecnico.pdf');
+
+    const pdf = await request.get('/media/docs/a49-rider-tecnico.pdf');
+    expect(pdf.status()).toBe(200);
+    expect(pdf.headers()['content-type']).toContain('application/pdf');
+    const bytes = await pdf.body();
+    expect(bytes.subarray(0, 5).toString('latin1')).toBe('%PDF-');
+    expect(bytes.includes('@gmail.com')).toBe(false);
+    expect(bytes.includes('a49rockband')).toBe(false);
   });
 });

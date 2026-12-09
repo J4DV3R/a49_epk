@@ -61,6 +61,7 @@ describe('sitemapEntries', () => {
       '/conciertos/fun-club-2026-12-04/',
       '/conciertos/malandar-2026-05-01/',
       '/prensa/',
+      '/epk/',
       '/contacto/',
     ]);
     // Sin textos en inglés no hay páginas en inglés.
