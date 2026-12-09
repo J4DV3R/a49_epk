@@ -1,0 +1,240 @@
+---
+/**
+ * Un campo de formulario accesible a partir de su `FieldSpec` (fields.ts): etiqueta asociada,
+ * ayuda y error enlazados con `aria-describedby`, `aria-invalid`, `required` y límites nativos.
+ * Los grupos (`group`, `localized`) son un `<fieldset>` con su `<legend>`; en `localized`, cada
+ * idioma lleva su nombre como etiqueta. Los textos llegan resueltos por funciones.
+ */
+import type { Locale } from '@core/i18n/locales';
+import { cx } from '../attrs';
+import { resolveLocale, uiText } from '../text';
+import { controlValue, valueAt, type FieldSpec } from './fields';
+
+export interface FieldTexts {
+  label: (spec: FieldSpec) => string;
+  hint?: (spec: FieldSpec) => string | undefined;
+  option?: (spec: FieldSpec, option: string) => string;
+}
+
+interface Props {
+  spec: FieldSpec;
+  texts: FieldTexts;
+  values?: unknown;
+  errors?: Readonly<Record<string, string>>;
+  idPrefix?: string;
+  locale?: Locale;
+}
+
+const { spec, texts, values, errors = {}, idPrefix = 'f', locale: override } = Astro.props;
+const locale = resolveLocale(Astro.currentLocale, override);
+const id = `${idPrefix}-${spec.path.join('-')}`;
+const label = spec.locale ? uiText(`ui.form.locale.${spec.locale}`, locale) : texts.label(spec);
+const hint = texts.hint?.(spec);
+const error = errors[spec.name];
+const hintId = hint ? `${id}-hint` : undefined;
+const errorId = error ? `${id}-error` : undefined;
+const describedBy = cx(hintId, errorId);
+const value = controlValue(spec, valueAt(values, spec.path));
+const invalid = error ? 'true' : undefined;
+const inputType = {
+  text: 'text',
+  email: 'email',
+  url: 'url',
+  number: 'number',
+  date: 'date',
+  datetime: 'datetime-local',
+} as const;
+const type = spec.kind in inputType ? inputType[spec.kind as keyof typeof inputType] : undefined;
+const optionLabel = (option: string) => texts.option?.(spec, option) ?? option;
+const isGroup = spec.kind === 'group' || spec.kind === 'localized';
+---
+
+{spec.kind === 'hidden' ? (
+  <input type="hidden" name={spec.name} value={value} />
+) : isGroup ? (
+  <fieldset class="field-group" aria-describedby={describedBy}>
+    <legend>{label}</legend>
+    {hint && (
+      <p class="field-hint" id={hintId}>
+        {hint}
+      </p>
+    )}
+    {spec.fields?.map((child) => (
+      <Astro.self
+        spec={child}
+        texts={texts}
+        values={values}
+        errors={errors}
+        idPrefix={idPrefix}
+        locale={locale}
+      />
+    ))}
+    {error && (
+      <p class="field-error" id={errorId}>
+        {error}
+      </p>
+    )}
+  </fieldset>
+) : (
+  <div class={cx('field', spec.kind === 'checkbox' && 'field-check')}>
+    {spec.kind === 'checkbox' ? (
+      <>
+        <input
+          type="checkbox"
+          id={id}
+          name={spec.name}
+          value="true"
+          checked={value === 'true'}
+          required={spec.required}
+          aria-describedby={describedBy}
+          aria-invalid={invalid}
+        />
+        <label for={id}>{label}</label>
+      </>
+    ) : (
+      <label for={id}>{label}</label>
+    )}
+    {hint && (
+      <p class="field-hint" id={hintId}>
+        {hint}
+      </p>
+    )}
+    {type && (
+      <input
+        type={type}
+        id={id}
+        name={spec.name}
+        value={value}
+        required={spec.required}
+        minlength={spec.minLength}
+        maxlength={spec.maxLength}
+        min={spec.min}
+        max={spec.max}
+        step={spec.step}
+        aria-describedby={describedBy}
+        aria-invalid={invalid}
+      />
+    )}
+    {(spec.kind === 'textarea' || spec.kind === 'list') && (
+      <textarea
+        id={id}
+        name={spec.name}
+        rows={spec.kind === 'list' ? 4 : 6}
+        required={spec.required}
+        minlength={spec.minLength}
+        maxlength={spec.maxLength}
+        aria-describedby={describedBy}
+        aria-invalid={invalid}
+        set:text={value ?? ''}
+      />
+    )}
+    {spec.kind === 'select' && (
+      <select
+        id={id}
+        name={spec.name}
+        required={spec.required}
+        aria-describedby={describedBy}
+        aria-invalid={invalid}
+      >
+        {(!spec.required || value === undefined) && <option value="" />}
+        {spec.options?.map((option) => (
+          <option value={option} selected={option === value}>
+            {optionLabel(option)}
+          </option>
+        ))}
+      </select>
+    )}
+    {error && (
+      <p class="field-error" id={errorId}>
+        {error}
+      </p>
+    )}
+  </div>
+)}
+
+<style is:global>
+  .field,
+  .field-group {
+    display: grid;
+    gap: 8px;
+    margin: 0 0 22px;
+  }
+
+  .field-group {
+    padding: 16px 20px 0;
+    border: 1px solid var(--line);
+  }
+
+  .field label,
+  .field-group legend {
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--red-soft);
+  }
+
+  .field-group legend {
+    padding-inline: 6px;
+  }
+
+  .field input:not([type='checkbox']),
+  .field textarea,
+  .field select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: inherit;
+  }
+
+  .field textarea {
+    resize: vertical;
+  }
+
+  .field input:hover,
+  .field textarea:hover,
+  .field select:hover {
+    border-color: var(--red);
+  }
+
+  .field [aria-invalid='true'] {
+    border-color: var(--red);
+  }
+
+  .field-check {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+  }
+
+  .field-check input {
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    accent-color: var(--red-btn);
+  }
+
+  .field-check label {
+    font-size: var(--text);
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--fg);
+  }
+
+  .field-check .field-hint,
+  .field-check .field-error {
+    grid-column: 2;
+  }
+
+  .field-hint,
+  .field-error {
+    margin: 0;
+    font-size: 15px;
+  }
+
+  .field-error {
+    color: var(--red-soft);
+  }
+</style>
