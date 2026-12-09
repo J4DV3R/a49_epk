@@ -316,7 +316,7 @@ Ninguno de estos datos puede aparecer en la web (ni en menú, rutas, sitemap o J
 | Hospitality y versión del rider | El rider técnico ya está aprobado y publicado (§6.1), con el plano de escenario dentro. No hay hospitality. No consta qué versión ni qué fecha tiene el PDF publicado. | USR 2026-12-06, USR 2026-12-09 |
 | Textos en inglés | No existen | — |
 | Bio corta y bio larga del EPK | No existen como tales. Solo están la meta description (resumen, ver duda 1) y el texto completo de DOS. | — |
-| Titular legal (LSSI art. 10): nombre o asociación, NIF, correo | Sin fuente | Plan §4.9 |
+| Titular legal (LSSI art. 10): nombre o asociación, NIF, correo | No se publicarán datos personales; solo los de una asociación, si se constituye (duda 24) | Plan §4.9; USR 2026-12-09 |
 | Textos legales (aviso legal, privacidad, cookies) | No existen | — |
 | Fotógrafos y créditos de fotos | Sin fuente (§6) | — |
 | Autoría del logo y de los carteles | Sin fuente | — |
@@ -366,6 +366,6 @@ Ninguno de estos datos puede aparecer en la web (ni en menú, rutas, sitemap o J
 21. **Rider v7.** ¿Está aprobado para el EPK? Sin aprobación no se publica. **Resuelta (USR 2026-12-09):** se publica el PDF que dio el usuario, sin la línea del correo y sin versión ni fecha (§6.1). Queda por saber si es la v7 y su fecha.
 22. **Textos del Linktree.** La bio de Linktree tiene una frase de desambiguación propia y anuncia una preventa de camisetas. Nada de eso está en la web ni en el dossier. ¿Se ignora (es lo que se propone) o se quiere algo en la web?
 23. **Datos geográficos añadidos por SEO** ("Banda española", Andalucía, ES). Están publicados y aprobados para desambiguar, pero no vienen del dossier. ¿Se mantienen en el JSON-LD de la web nueva?
-24. **Titular legal y textos legales.** Faltan el nombre o la asociación, el NIF si lo hay y el correo de contacto, y hay que aprobar los textos (plan §4.9).
+24. **Titular legal y textos legales.** Faltan el nombre o la asociación, el NIF si lo hay y el correo de contacto, y hay que aprobar los textos (plan §4.9). **Decidido (USR 2026-12-09):** no se publican datos personales de ningún miembro. La banda no está constituida; las páginas legales con titular quedan desactivadas y solo se activarán con los datos de una asociación, si se constituye.
 25. **Textos en inglés.** No existen. Sin ellos no se genera ninguna página en `/en`. ¿Los escribirá la banda?
 26. **README:39** dice que `startDate` y `doorTime` llevan la hora de puertas. Habrá que corregirlo cuando se separen las dos horas (D8). Es un aviso para el equipo; no hace falta respuesta.

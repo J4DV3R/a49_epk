@@ -429,6 +429,12 @@ Convenciones (las fija WP0):
   - QA: ninguna violación de CSP en la web pública ni en el panel; cabeceras; formularios funcionando; sin regresión de Lighthouse.
   - VC: datos del titular tal como los da el usuario; la política de cookies declara solo `__Host-a49_session`; textos aprobados.
 - **Cubre**: RF-42, RNF-05 (CSP, HSTS), RNF-07 (información y registro), RNF-08 (declaración).
+- **Decisión del usuario (2026-12-09)**: no se publican datos personales de ningún miembro como titular. La tarea 1 (páginas legales) y la 3 quedan **aplazadas** hasta que la banda se constituya como asociación; entonces se usan los datos de la asociación. Mientras tanto, la web pública sigue sin formularios, newsletter ni contratación (recogerían datos sin responsable identificado), sin cookies y con el correo solo tras "Ver correo". En WP11 se hace ahora solo la tarea 2 (CSP y HSTS).
+- **Estado (2026-12-09)**: tarea 2 hecha e integrada en `develop`:
+  - `security.csp` de Astro: cada página lleva un `<meta>` con los hashes de sus scripts y estilos. `script-src` sin `'unsafe-inline'`; `style-src-elem 'self'` + hashes; `style-src-attr 'unsafe-inline'`; además `default-src`, `img-src`, `font-src`, `connect-src 'self'`, `object-src 'none'`, `base-uri 'self'` y `form-action 'self'` (los formularios envían por `fetch` a la propia web).
+  - `vercel.json`: HSTS (`max-age=63072000; includeSubDomains`) y `frame-ancestors 'none'`, que no vale en un `<meta>`. Su CSP mantiene `'unsafe-inline'` para no bloquear los hashes del `<meta>`; el navegador exige las dos políticas, así que manda la estricta.
+  - `scripts/preview.mjs` aplica las cabeceras de `vercel.json`, y `tests/e2e/wp11-csp.spec.ts` comprueba cabeceras, hashes, cero violaciones al navegar e interactuar, y que un script inyectado se bloquea.
+  - Sin comprobar en e2e: el panel (`/admin`), porque el backend está apagado; Astro le pone el mismo `<meta>`. Revisarlo al encender el backend.
 
 ### WP12 · Pulido de fluidez
 - **Responsable**: A. **Rama**: `feat/wp12-fluidez`.

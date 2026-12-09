@@ -1,4 +1,5 @@
 // Vista previa local de la parte estática del build (`npm run preview`, e2e y Lighthouse CI).
+// Aplica las cabeceras de `vercel.json` (CSP, HSTS…), para que las pruebas vean las de producción.
 //
 // `astro preview` no funciona con el adaptador de Vercel en cuanto hay rutas bajo demanda
 // (`/api/*`, WP3). Este servidor sirve `.vercel/output/static`, que es exactamente lo que Vercel
@@ -8,7 +9,7 @@
 //
 //     npm run build && npm run preview -- --port 4400
 import { createReadStream } from 'node:fs';
-import { stat } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -49,6 +50,24 @@ const COMPRESSIBLE = new Set([
   '.ics',
   '.webmanifest',
 ]);
+
+/**
+ * Cabeceras de `vercel.json`. Sus `source` son expresiones sencillas (`/(.*)`, `/fonts/(.*)`), que
+ * aquí se leen como expresiones regulares completas; si una ruta casa con varias, gana la última.
+ */
+const HEADER_RULES = (JSON.parse(await readFile('vercel.json', 'utf8')).headers ?? []).map(
+  ({ source, headers }) => ({
+    pattern: new RegExp(`^${source}$`),
+    headers: Object.fromEntries(headers.map(({ key, value }) => [key, value])),
+  }),
+);
+
+function vercelHeaders(pathname) {
+  return Object.assign(
+    {},
+    ...HEADER_RULES.filter(({ pattern }) => pattern.test(pathname)).map(({ headers }) => headers),
+  );
+}
 
 const { values } = parseArgs({
   options: {
@@ -92,10 +111,11 @@ function encodingFor(ext, acceptEncoding) {
   return null;
 }
 
-function send(request, response, method, status, file) {
+function send(request, response, method, status, file, pathname) {
   const ext = extname(file).toLowerCase();
   const encoding = encodingFor(ext, String(request.headers['accept-encoding'] ?? ''));
   response.writeHead(status, {
+    ...vercelHeaders(pathname),
     'Content-Type': TYPES[ext] ?? 'application/octet-stream',
     ...(encoding ? { 'Content-Encoding': encoding, Vary: 'Accept-Encoding' } : {}),
   });
@@ -122,9 +142,10 @@ const server = createServer(async (request, response) => {
   }
   const { pathname } = new URL(request.url ?? '/', 'http://localhost');
   const file = await resolveFile(pathname);
-  if (file) return send(request, response, method, 200, file);
+  if (file) return send(request, response, method, 200, file, pathname);
   const notFoundPage = join(ROOT, '404.html');
-  if (await isFile(notFoundPage)) return send(request, response, method, 404, notFoundPage);
+  if (await isFile(notFoundPage))
+    return send(request, response, method, 404, notFoundPage, pathname);
   response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Not Found');
 });
 
