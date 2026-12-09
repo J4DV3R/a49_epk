@@ -1,0 +1,104 @@
+---
+/**
+ * Layout base de todas las páginas públicas (main:index.html):
+ * - head con `<Seo>` (contrato SeoInput), fuentes precargadas y la clase `.js` en `<html>` solo
+ *   si la ventana mide como mucho 2000 px de alto (el renderizador de Google lo ve todo quieto);
+ * - salto al contenido, barra de progreso, menú a pantalla completa y rayas laterales (si se
+ *   les pasan entradas), volver arriba, pie mínimo y visor de imágenes;
+ * - revelado al hacer scroll (client/reveal.ts).
+ * El contenido va en `<main>`, compuesto con los componentes de `src/ui/`.
+ */
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/motion.css';
+import Seo from '@core/seo/Seo.astro';
+import type { SeoInput } from '@core/seo/types';
+import BackToTop from '@ui/BackToTop.astro';
+import Footer from '@ui/Footer.astro';
+import Lightbox from '@ui/Lightbox.astro';
+import Menu from '@ui/Menu.astro';
+import ScrollProgress from '@ui/ScrollProgress.astro';
+import SideNav from '@ui/SideNav.astro';
+import SkipLink from '@ui/SkipLink.astro';
+import type { LanguageEntry, LinkEntry, NavEntry } from '@ui/types';
+
+interface Props {
+  seo: SeoInput;
+  /** Secciones de la página para las rayas laterales (`href` = `#id`). */
+  sections?: readonly LinkEntry[];
+  /** Entradas del menú a pantalla completa: anclas en el Hito 1, páginas en el MVP. */
+  menu?: readonly NavEntry[];
+  /** La misma página en otros idiomas (menú y pie); solo las que existen. */
+  languages?: readonly LanguageEntry[];
+  /** Enlaces legales del pie; solo los que existen. */
+  legal?: readonly LinkEntry[];
+  /** Pie mínimo con las redes. */
+  footer?: boolean;
+  /** Páginas de la web en el pie: la navegación que funciona sin JS (ADR-0004 §3). */
+  pages?: readonly NavEntry[];
+}
+
+const {
+  seo,
+  sections = [],
+  menu = [],
+  languages = [],
+  legal = [],
+  footer = true,
+  pages = [],
+} = Astro.props;
+const { locale } = seo;
+const MAIN_ID = 'contenido';
+// Navegación de páginas del pie: sin JS, el botón del menú lleva a ella (ADR-0004 §3)
+const PAGES_ID = 'paginas';
+const pagesInFooter = footer && pages.length > 1;
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <Seo {...seo} />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script is:inline>
+      if (window.innerHeight <= 2000) document.documentElement.classList.add('js');
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <SkipLink target={MAIN_ID} locale={locale} />
+    <ScrollProgress />
+    {menu.length > 0 && (
+      <Menu
+        entries={menu}
+        languages={languages}
+        locale={locale}
+        fallbackHref={pagesInFooter ? `#${PAGES_ID}` : undefined}
+      />
+    )}
+    {sections.length > 0 && <SideNav entries={sections} locale={locale} />}
+    <BackToTop locale={locale} />
+    <main id={MAIN_ID}>
+      <slot />
+    </main>
+    {footer && (
+      <Footer
+        pages={pages}
+        languages={languages}
+        legal={legal}
+        locale={locale}
+        pagesId={PAGES_ID}
+      />
+    )}
+    <Lightbox locale={locale} />
+    <script>
+      import { initReveal } from '../client/reveal';
+
+      initReveal();
+    </script>
+  </body>
+</html>

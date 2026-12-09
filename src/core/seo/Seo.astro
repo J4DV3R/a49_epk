@@ -1,0 +1,14 @@
+---
+// Head SEO de cualquier página: title, description, canonical, Open Graph, Twitter, hreflang y
+// JSON-LD, todo desde SeoBuilder a partir del contrato SeoInput.
+import { SeoBuilder } from './SeoBuilder';
+import type { SeoInput } from './types';
+
+type Props = SeoInput;
+
+const head = SeoBuilder.from(Astro.props).build();
+---
+
+<title>{head.title}</title>
+{head.tags.map(({ tag, attrs }) => (tag === 'meta' ? <meta {...attrs} /> : <link {...attrs} />))}
+{head.jsonld && <script is:inline type="application/ld+json" set:html={head.jsonld} />}

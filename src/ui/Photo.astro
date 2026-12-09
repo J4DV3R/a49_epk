@@ -1,0 +1,186 @@
+---
+/**
+ * Foto de main:index.html: caja con degradado mientras carga (`.ph`), proporción o círculo, y
+ * opcionalmente el marco (línea roja desplazada detrás + filete claro por dentro), el revelado,
+ * el parallax de columna y el espacio superior.
+ *
+ * - `frame`: marco de foto.
+ * - `reveal`: 'rise' (sube y aparece) o 'wipe' (barrido); `delay` en segundos.
+ * - `media`: columna de foto de una `<Row>` (va detrás en `flip`) con parallax.
+ * Sin ninguna de esas opciones se pinta solo la caja (p. ej., fondo del cierre).
+ */
+import { cx, revealDelay, spaceClass } from './attrs';
+import Picture from './Picture.astro';
+import type { ImageSource, Ratio, Space } from './types';
+
+interface Props {
+  image: ImageSource;
+  alt: string;
+  sizes?: string;
+  ratio?: Ratio;
+  shape?: 'circle';
+  grayscale?: boolean;
+  frame?: boolean;
+  reveal?: 'rise' | 'wipe';
+  delay?: number;
+  media?: boolean;
+  space?: Space;
+  loading?: 'lazy' | 'eager';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  class?: string;
+}
+
+const {
+  image,
+  alt,
+  sizes,
+  ratio,
+  shape,
+  grayscale = false,
+  frame = false,
+  reveal,
+  delay,
+  media = false,
+  space,
+  loading = 'lazy',
+  fetchpriority,
+  class: className,
+} = Astro.props;
+
+const ratioClass = ratio && `ratio-${ratio.replace(':', '-')}`;
+const boxClass = cx('ph', ratioClass, shape === 'circle' && 'shape-circle', grayscale && 'bw');
+const wrapped = frame || reveal || media || space || className;
+const wrapperClass = cx(
+  media && 'media',
+  reveal === 'rise' && 'reveal',
+  reveal === 'wipe' && 'clip',
+  frame && 'framed',
+  spaceClass(space),
+  className,
+);
+---
+
+{wrapped ? (
+  <div class={wrapperClass} style={revealDelay(delay)} data-parallax={media ? '0.06' : undefined}>
+    <div class={boxClass}>
+      <Picture
+        image={image}
+        alt={alt}
+        sizes={sizes}
+        loading={loading}
+        decoding="async"
+        fetchpriority={fetchpriority}
+      />
+    </div>
+  </div>
+) : (
+  <div class={boxClass}>
+    <Picture
+      image={image}
+      alt={alt}
+      sizes={sizes}
+      loading={loading}
+      decoding="async"
+      fetchpriority={fetchpriority}
+    />
+  </div>
+)}
+
+<script>
+  import { initParallax } from '../client/parallax';
+
+  initParallax();
+</script>
+
+<style is:global>
+  /* Caja de foto: degradado de fondo mientras carga la imagen */
+  .ph {
+    position: relative;
+    background: linear-gradient(135deg, var(--ph-a), var(--ph-b));
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+  }
+
+  .ph img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .ph.bw {
+    filter: grayscale(1);
+  }
+
+  .shape-circle {
+    border-radius: 50%;
+    aspect-ratio: 1;
+  }
+
+  .ratio-3-2 {
+    aspect-ratio: 3/2;
+  }
+
+  .ratio-4-3 {
+    aspect-ratio: 4/3;
+  }
+
+  .ratio-wide {
+    aspect-ratio: 21/9;
+  }
+
+  .ratio-16-9 {
+    aspect-ratio: 4080/2296;
+  }
+
+  @media (max-width: 640px) {
+    .ratio-wide {
+      aspect-ratio: 16/10;
+    }
+  }
+
+  /* Marco: línea roja desplazada detrás de la foto y filete claro por dentro */
+  .framed {
+    position: relative;
+    margin-right: 12px;
+    margin-bottom: 12px;
+  }
+
+  .framed::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--red);
+    transform: translate(12px, 12px);
+    transition: transform 0.6s var(--ease);
+    pointer-events: none;
+  }
+
+  .framed .ph {
+    outline: 1px solid var(--rule);
+    outline-offset: -10px;
+  }
+
+  .framed .ph img {
+    transition: transform 1.2s var(--ease);
+  }
+
+  /* Solo con ratón: en pantallas táctiles el :hover se queda pegado tras tocar */
+  @media (hover: hover) and (pointer: fine) {
+    .framed:hover::before {
+      transform: translate(6px, 6px);
+    }
+
+    .framed:hover .ph img {
+      transform: scale(1.03);
+    }
+  }
+
+  /* El barrido también tapa el marco desplazado */
+  .js .framed.clip::after {
+    inset: -2px -16px -16px -2px;
+  }
+</style>

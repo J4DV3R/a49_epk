@@ -1,0 +1,108 @@
+---
+/**
+ * Portada del MVP (WP13, ADR-0002 §3): logo con "Desliza", los bloques de portada de los
+ * módulos visibles (WP9: la banda, el concierto destacado, la última noticia, la prensa… cada
+ * uno con el enlace a su página) y el cierre "Nos vemos en directo" con el próximo concierto (si
+ * lo hay), Entradas y Síguenos. El JSON-LD de la banda sigue en la portada.
+ */
+import { site } from '@core/config/site';
+import { inLocale } from '@core/content/localized';
+import { pageView } from '@core/content/view';
+import type { Locale } from '@core/i18n/locales';
+import { HOME_ROUTE, localeStaticPaths, routeAlternates, routePath } from '@core/i18n/routes';
+import { homeSections } from '@core/pages';
+import { homeJsonLd } from '@core/seo/home';
+import HomeSectionClosing from '@modules/concerts/components/HomeSectionClosing.astro';
+import { listConcerts, listVenues, splitPublishedConcerts } from '@modules/concerts/schema';
+import { nextConcertClosing } from '@modules/concerts/view';
+import { registry } from '@modules/index';
+import Hero from '@ui/Hero.astro';
+import type { StaticImage } from '@ui/types';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+
+export function getStaticPaths() {
+  return localeStaticPaths(HOME_ROUTE);
+}
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const now = new Date();
+
+const [view, concerts, venues, jsonld, sections] = await Promise.all([
+  pageView(locale),
+  listConcerts(),
+  listVenues(),
+  homeJsonLd({ locale, now }),
+  homeSections(registry, locale),
+]);
+const blocks = await Promise.all(sections.map(async ({ load }) => (await load()).default));
+
+const closing = view.section('cierre');
+const linktree = site.social.find((s) => s.network === 'linktree');
+if (!linktree) throw new Error('Falta Linktree en site.social');
+const { upcoming } = splitPublishedConcerts(concerts, now);
+const nextConcert = nextConcertClosing(upcoming[0], venues, locale);
+
+const logoImage: StaticImage = {
+  src: '/img/logo-1080.webp',
+  srcset: [
+    { src: '/img/logo-600.webp', width: 600 },
+    { src: '/img/logo-1080.webp', width: 1080 },
+  ],
+  width: 1080,
+  height: 1080,
+};
+const logoSizes = '(max-width: 600px) 300px, (max-width: 900px) 100vw, 900px';
+
+const pageTitle = inLocale(site.title, locale);
+const pageDescription = inLocale(site.description, locale);
+const canonicalPath = routePath(HOME_ROUTE, locale);
+if (!pageTitle || !pageDescription || canonicalPath === undefined) {
+  throw new Error(`Faltan metadatos de portada en "${locale}"`);
+}
+---
+
+<SiteLayout
+  seo={{
+    title: pageTitle,
+    description: pageDescription,
+    locale,
+    path: canonicalPath,
+    alternates: routeAlternates(HOME_ROUTE),
+    jsonld,
+  }}
+>
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    type="image/webp"
+    imagesrcset="/img/logo-600.webp 600w, /img/logo-1080.webp 1080w"
+    imagesizes={logoSizes}
+    fetchpriority="high"
+  />
+  <Hero
+    logo={logoImage}
+    title={pageTitle}
+    next={blocks.length > 0 ? '#contenido-inicio' : `#${closing.id}`}
+    sizes={logoSizes}
+    locale={locale}
+  />
+  <div id="contenido-inicio">
+    {blocks.map((Block) => (
+      <Block locale={locale} />
+    ))}
+  </div>
+  <HomeSectionClosing
+    id={closing.id}
+    title={closing.title}
+    image={closing.image}
+    imageAlt={closing.imageAlt}
+    followHref={linktree.url}
+    nextConcert={nextConcert}
+    locale={locale}
+  />
+</SiteLayout>

@@ -1,0 +1,35 @@
+---
+/**
+ * Página única que resuelve las rutas de los módulos visibles (WP13). Cada módulo declara sus
+ * páginas en `pages()` (ruta, parámetros y vista); aquí solo se generan las que existen en cada
+ * idioma, y la vista de cada una se carga al construirla.
+ */
+import { LOCALES, type Locale } from '@core/i18n/locales';
+import { langParam } from '@core/i18n/routes';
+import type { ModulePage } from '@core/modules';
+import { modulePages, pathParam } from '@core/pages';
+import { registry } from '@modules/index';
+
+export async function getStaticPaths() {
+  const perLocale = await Promise.all(
+    LOCALES.map(async (locale) =>
+      (await modulePages(registry, locale)).map(({ path, page }) => ({
+        params: { lang: langParam(locale), path: pathParam(path, locale) },
+        props: { locale, path, page },
+      })),
+    ),
+  );
+  return perLocale.flat();
+}
+
+interface Props {
+  locale: Locale;
+  path: string;
+  page: ModulePage;
+}
+
+const { locale, path, page } = Astro.props;
+const { default: View } = await page.load();
+---
+
+<View locale={locale} path={path} data={page.data} />

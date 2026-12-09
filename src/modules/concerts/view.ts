@@ -1,0 +1,93 @@
+import { inLocale } from '@core/content/localized';
+import type { PageView, ViewImage } from '@core/content/view';
+import { formatDate, formatTime } from '@core/domain/dates';
+import type { Locale } from '@core/i18n/locales';
+import { routePath } from '@core/i18n/routes';
+import type { EventItem } from '@ui/EventList.astro';
+import { largestPath } from '@ui/media';
+import { uiText } from '@ui/text';
+import { CONCERT_ROUTE } from './routes';
+import type { Concert, Venue } from './schema';
+
+/**
+ * Vistas de conciertos, compartidas por la portada (cierre con el próximo concierto), el listado
+ * `/conciertos` y la ficha (R-19). Los datos salen del modelo; aquí solo se dan en el idioma.
+ */
+
+export function venueOf(concert: Concert, venues: ReadonlyMap<string, Venue>): Venue {
+  const venue = venues.get(concert.venue_id);
+  if (!venue) throw new Error(`Falta la sala de "${concert.id}"`);
+  return venue;
+}
+
+/** Ficha del concierto en el idioma, o `undefined` si no existe en él. */
+export function concertPath(concert: Concert, locale: Locale): string | undefined {
+  return routePath(CONCERT_ROUTE, locale, { slug: concert.slug });
+}
+
+/** Cartel del concierto (miniatura y destino del visor), si tiene y tiene alt en el idioma. */
+export function concertPoster(concert: Concert, view: PageView, preferredWidth = 500) {
+  const poster: ViewImage | undefined = view.maybeImage(concert.poster_id, preferredWidth);
+  return poster
+    ? {
+        image: poster.image,
+        href: largestPath(poster.asset),
+        alt: poster.alt,
+        width: poster.asset.width,
+        height: poster.asset.height,
+      }
+    : undefined;
+}
+
+/** Fila del listado de conciertos (`EventList`), con enlace a su ficha si existe. */
+export function concertEventItem(
+  concert: Concert,
+  venues: ReadonlyMap<string, Venue>,
+  view: PageView,
+  upcoming: boolean,
+): EventItem {
+  const { locale } = view;
+  const venue = venueOf(concert, venues);
+  return {
+    date: { iso: concert.date, label: formatDate(concert.date, locale, 'short') },
+    venue: venue.name,
+    city: venue.city,
+    href: concertPath(concert, locale),
+    poster: concertPoster(concert, view),
+    tickets:
+      upcoming && concert.tickets_url
+        ? { href: concert.tickets_url, label: uiText('ui.concerts.tickets', locale) }
+        : undefined,
+  };
+}
+
+/** Línea del próximo concierto en el cierre de la portada. */
+export function nextConcertClosing(
+  concert: Concert | undefined,
+  venues: ReadonlyMap<string, Venue>,
+  locale: Locale,
+) {
+  if (!concert) return undefined;
+  const venue = venueOf(concert, venues);
+  return {
+    dateLabel: formatDate(concert.date, locale, 'long'),
+    venue: venue.name,
+    city: venue.city,
+    ticketsUrl: concert.tickets_url ?? undefined,
+  };
+}
+
+/** Hora de puertas para mostrar (`20:30`), si se conoce. */
+export function doorsLabel(concert: Concert): string | undefined {
+  return concert.doors_at ? formatTime(concert.doors_at) : undefined;
+}
+
+/** Crónica del concierto ("El primer paso"), si existe en el idioma y tiene foto. */
+export function concertReport(concert: Concert, view: PageView) {
+  const { locale } = view;
+  const title = concert.report_title && inLocale(concert.report_title, locale);
+  const report = concert.report && inLocale(concert.report, locale);
+  if (!title || !report) return undefined;
+  const photo = view.image(concert.report_image_id, 1200);
+  return { title, report, image: photo.image, imageAlt: photo.alt };
+}

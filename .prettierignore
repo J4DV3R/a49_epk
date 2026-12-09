@@ -1,0 +1,8 @@
+dist/
+.astro/
+.vercel/
+.lighthouseci/
+public/
+docs/
+package-lock.json
+src/core/db/migrations/

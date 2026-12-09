@@ -1,0 +1,99 @@
+---
+/**
+ * `<img>` adaptable. Dos orígenes (ImageSource):
+ * - estático de `public/` con sus variantes ya hechas → `srcset` tal cual (las fotos actuales);
+ *   si además tiene variantes AVIF, va en `<picture>` con la WebP como respaldo;
+ * - importado de `src/assets/` → lo optimiza Astro en el build (`widths`), para la media del panel.
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { ImageSource, StaticImage } from './types';
+
+interface Props {
+  image: ImageSource;
+  alt: string;
+  sizes?: string;
+  /** Anchos que genera Astro para una imagen importada. */
+  widths?: number[];
+  loading?: 'lazy' | 'eager';
+  decoding?: 'async' | 'sync' | 'auto';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  class?: string;
+  style?: string;
+}
+
+const {
+  image,
+  alt,
+  sizes,
+  widths,
+  loading = 'lazy',
+  decoding,
+  fetchpriority,
+  class: className,
+  style,
+} = Astro.props;
+
+function isImported(source: ImageSource): source is ImageMetadata {
+  return 'format' in source;
+}
+
+const imported = isImported(image) ? image : undefined;
+const local: StaticImage | undefined = isImported(image) ? undefined : image;
+const toSrcset = (variants?: readonly { src: string; width: number }[]) =>
+  variants?.map(({ src, width }) => `${src} ${width}w`).join(', ');
+const srcset = toSrcset(local?.srcset);
+const avifSrcset = toSrcset(local?.avifSrcset);
+---
+
+{imported ? (
+  <Image
+    src={imported}
+    alt={alt}
+    sizes={sizes}
+    widths={widths}
+    loading={loading}
+    decoding={decoding}
+    fetchpriority={fetchpriority}
+    class={className}
+    style={style}
+  />
+) : avifSrcset ? (
+  <picture>
+    <source type="image/avif" srcset={avifSrcset} sizes={sizes} />
+    <img
+      class={className}
+      style={style}
+      src={local?.src}
+      srcset={srcset}
+      sizes={srcset ? sizes : undefined}
+      alt={alt}
+      width={local?.width}
+      height={local?.height}
+      loading={loading}
+      decoding={decoding}
+      fetchpriority={fetchpriority}
+    />
+  </picture>
+) : (
+  <img
+    class={className}
+    style={style}
+    src={local?.src}
+    srcset={srcset}
+    sizes={srcset ? sizes : undefined}
+    alt={alt}
+    width={local?.width}
+    height={local?.height}
+    loading={loading}
+    decoding={decoding}
+    fetchpriority={fetchpriority}
+  />
+)}
+
+<style>
+  /* El <picture> no cuenta para la maquetación: el <img> se comporta como si fuera hijo directo. */
+  picture {
+    display: contents;
+  }
+</style>

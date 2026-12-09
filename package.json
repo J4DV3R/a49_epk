@@ -1,0 +1,59 @@
+{
+  "name": "a49-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Web de la banda A-49",
+  "engines": {
+    "node": "^22.23.4 || ^24.16.0 || >=26.3.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "node scripts/preview.mjs",
+    "check": "astro check",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "lhci": "lhci autorun",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:seed": "tsx src/core/db/seed.ts",
+    "admin:bootstrap": "tsx scripts/admin-bootstrap.ts"
+  },
+  "dependencies": {
+    "@astrojs/preact": "^6.1.6",
+    "@astrojs/vercel": "^12.0.0",
+    "@neondatabase/serverless": "^1.2.2",
+    "@node-rs/argon2": "^2.2.2",
+    "altcha": "^3.8.0",
+    "altcha-lib": "^2.10.0",
+    "astro": "^7.4.14",
+    "drizzle-orm": "^0.45.4",
+    "drizzle-zod": "^0.8.3",
+    "otpauth": "^9.6.0",
+    "preact": "^11.3.0",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@electric-sql/pglite": "^0.6.3",
+    "@eslint/js": "^10.0.1",
+    "@lhci/cli": "^0.16.1",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.19.4",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "prettier-plugin-astro": "^1.1.2",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
+  }
+}

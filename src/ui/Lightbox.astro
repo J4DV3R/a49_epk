@@ -1,0 +1,111 @@
+---
+/**
+ * Visor de imágenes en grande (`<dialog>` modal) para los enlaces `a[data-lightbox]`: carteles de
+ * conciertos y fotos de las galerías (con Anterior y Siguiente). Va una vez por página, en el layout. Sin soporte de
+ * `<dialog>`, los enlaces abren la imagen (client/lightbox.ts).
+ */
+import type { Locale } from '@core/i18n/locales';
+import Icon from './Icon.astro';
+import { resolveLocale, uiText } from './text';
+
+interface Props {
+  locale?: Locale;
+}
+
+const locale = resolveLocale(Astro.currentLocale, Astro.props.locale);
+---
+
+<dialog class="poster-view" id="poster-view" aria-label={uiText('ui.lightbox.label', locale)}>
+  <button type="button" class="pv-close" aria-label={uiText('ui.close', locale)} data-close>
+    <Icon name="close" />
+  </button>
+  <button
+    type="button"
+    class="pv-step pv-prev"
+    aria-label={uiText('ui.lightbox.prev', locale)}
+    data-prev
+    hidden
+  >
+    <Icon name="arrow-left" />
+  </button>
+  <button
+    type="button"
+    class="pv-step pv-next"
+    aria-label={uiText('ui.lightbox.next', locale)}
+    data-next
+    hidden
+  >
+    <Icon name="arrow-right" />
+  </button>
+</dialog>
+
+<script>
+  import { initLightbox } from '../client/lightbox';
+
+  initLightbox(document.querySelector<HTMLDialogElement>('#poster-view'));
+</script>
+
+<style is:global>
+  .poster-view {
+    padding: 0;
+    border: 1px solid var(--red);
+    background: var(--bg);
+    color: var(--fg);
+    max-width: min(92vw, 1400px);
+    max-height: 92vh;
+    max-height: 92svh;
+    overflow: visible;
+  }
+
+  .poster-view::backdrop {
+    background: var(--backdrop);
+  }
+
+  .poster-view img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: calc(92svh - 2px);
+    height: auto;
+  }
+
+  .poster-view .pv-close,
+  .poster-view .pv-step {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--red);
+    background: var(--bg);
+    color: var(--fg);
+    cursor: pointer;
+  }
+
+  .poster-view .pv-step {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .poster-view .pv-prev {
+    right: auto;
+    left: 10px;
+  }
+
+  .poster-view .pv-step[hidden] {
+    display: none;
+  }
+
+  .poster-view .pv-close:hover,
+  .poster-view .pv-step:hover {
+    background: var(--red);
+  }
+
+  .poster-view .pv-close svg,
+  .poster-view .pv-step svg {
+    width: 20px;
+    height: 20px;
+  }
+</style>

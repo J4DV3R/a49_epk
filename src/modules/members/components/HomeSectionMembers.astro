@@ -1,0 +1,150 @@
+---
+/**
+ * Secciones de presentación de la banda en portada (`#banda`, `#seis`, `#sonido`, `#escenario`)
+ * con sus retratos 4:5. Recibe props de vista propias (sin depender de `schema.ts`).
+ * El slot final permite insertar "El primer paso" (`<HomeSectionPress />`) dentro de `#escenario`,
+ * igual que en `main:index.html`.
+ */
+import { reveal } from '@ui/attrs';
+import Lines from '@ui/Lines.astro';
+import Photo from '@ui/Photo.astro';
+import type { PortraitProps } from '@ui/Portrait.astro';
+import PortraitGrid from '@ui/PortraitGrid.astro';
+import Row from '@ui/Row.astro';
+import Section from '@ui/Section.astro';
+import type { StaticImage } from '@ui/types';
+
+export interface SectionParagraphCopy {
+  text: string;
+  lead?: boolean;
+}
+
+export interface SectionCopy {
+  id: string;
+  title: string;
+  paragraphs: readonly SectionParagraphCopy[];
+  image: StaticImage;
+  imageAlt: string;
+}
+
+export interface StageSectionCopy extends SectionCopy {
+  instruments: string;
+}
+
+interface Props {
+  band: SectionCopy;
+  six: SectionCopy;
+  sound: SectionCopy;
+  stage: StageSectionCopy;
+  portraits: readonly PortraitProps[];
+  /** Nivel del primer título: `1` cuando las secciones son su propia página (`/banda`, WP13). */
+  level?: 1 | 2;
+}
+
+const { band, six, sound, stage, portraits, level = 2 } = Astro.props;
+const BandHeading = level === 1 ? 'h1' : 'h2';
+const delay = (step: number) => Math.round(step * 100) / 100;
+const soundLeft = sound.paragraphs.slice(0, 2);
+const soundRight = sound.paragraphs[2];
+---
+
+<Section id={band.id} rays="below">
+  <BandHeading class="reveal">
+    <Lines text={band.title} />
+  </BandHeading>
+  <Row align="start" space="sm">
+    {band.paragraphs.map((paragraph, index) => (
+      <p {...reveal(delay((index + 1) * 0.1), paragraph.lead ? 'lead' : undefined)}>
+        {paragraph.text}
+      </p>
+    ))}
+  </Row>
+  <Photo
+    image={band.image}
+    alt={band.imageAlt}
+    ratio="16:9"
+    frame
+    reveal="wipe"
+    space="lg"
+    sizes="(max-width: 1240px) 92vw, 1150px"
+    loading={level === 1 ? 'eager' : undefined}
+    fetchpriority={level === 1 ? 'high' : undefined}
+  />
+</Section>
+
+<Section id={six.id}>
+  <h2 class="reveal">
+    <Lines text={six.title} />
+  </h2>
+  <Row align="start" space="md">
+    {six.paragraphs.map((paragraph, index) => (
+      <p {...reveal(index === 0 ? true : delay(index * 0.1), paragraph.lead ? 'lead' : undefined)}>
+        {paragraph.text}
+      </p>
+    ))}
+  </Row>
+  <Photo
+    image={six.image}
+    alt={six.imageAlt}
+    ratio="wide"
+    frame
+    reveal="wipe"
+    space="xl"
+    sizes="(max-width: 1240px) 92vw, 1150px"
+  />
+</Section>
+
+<Section id={sound.id} rays="above">
+  <h2 class="reveal">
+    <Lines text={sound.title} />
+  </h2>
+  <Row align="start" space="lg">
+    <div>
+      {soundLeft.map((paragraph, index) => (
+        <p
+          {...reveal(index === 0 ? true : delay(index * 0.1), paragraph.lead ? 'lead' : undefined)}
+        >
+          {paragraph.text}
+        </p>
+      ))}
+    </div>
+    {soundRight && <p {...reveal(0.2, soundRight.lead ? 'lead' : undefined)}>{soundRight.text}</p>}
+  </Row>
+  <Photo
+    image={sound.image}
+    alt={sound.imageAlt}
+    ratio="3:2"
+    frame
+    reveal="wipe"
+    space="xl"
+    sizes="(max-width: 1240px) 92vw, 1150px"
+  />
+</Section>
+
+<Section id={stage.id}>
+  <Row>
+    <div>
+      <h2 class="reveal">
+        <Lines text={stage.title} />
+      </h2>
+      {stage.paragraphs.map((paragraph, index) => (
+        <p {...reveal(delay((index + 1) * 0.1), paragraph.lead ? 'lead' : undefined)}>
+          {paragraph.text}
+        </p>
+      ))}
+    </div>
+    <Photo
+      image={stage.image}
+      alt={stage.imageAlt}
+      ratio="3:2"
+      frame
+      reveal="rise"
+      media
+      sizes="(max-width: 820px) 92vw, (max-width: 1240px) 46vw, 560px"
+    />
+  </Row>
+
+  <p {...reveal(true, 'lead space-block measure-wide')}>{stage.instruments}</p>
+  <PortraitGrid portraits={portraits} space="2xl" />
+  <slot />
+</Section>

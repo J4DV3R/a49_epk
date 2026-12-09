@@ -1,0 +1,23 @@
+---
+/** Lista de tarjetas de contacto (`<Chip>`), una debajo de otra. */
+import { cx, revealDelay } from './attrs';
+import type { Reveal } from './types';
+
+interface Props {
+  reveal?: Reveal;
+}
+
+const { reveal = false } = Astro.props;
+---
+
+<div class={cx('contact-list', reveal !== false && 'reveal')} style={revealDelay(reveal)}>
+  <slot />
+</div>
+
+<style is:global>
+  .contact-list {
+    display: grid;
+    gap: 14px;
+    margin-top: 30px;
+  }
+</style>

@@ -1,0 +1,165 @@
+---
+/**
+ * Página `/epk` (WP9, RF-20 a RF-22) para salas, promotores y prensa: bios con botón de copiar,
+ * kit de prensa (archivos sueltos y ZIP) y el bloque "Rider técnico" (rider, stage plot y
+ * hospitality) con versión y fecha. Cada bloque
+ * sale solo si tiene contenido aprobado.
+ */
+import { site } from '@core/config/site';
+import { inLocale } from '@core/content/localized';
+import { formatDate } from '@core/domain/dates';
+import { t } from '@core/i18n';
+import { routeAlternates } from '@core/i18n/routes';
+import type { ModulePageProps } from '@core/modules';
+import { pageTitle } from '@core/pages';
+import Actions from '@ui/Actions.astro';
+import Button from '@ui/Button.astro';
+import CopyButton from '@ui/CopyButton.astro';
+import Section from '@ui/Section.astro';
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import { epkContent } from '../content';
+import { EPK_ROUTE, kitZipPath } from '../routes';
+import { formatSize, type EpkFile } from '../view';
+
+type Props = ModulePageProps;
+
+const { locale, path } = Astro.props;
+const { bios, kit, docs } = await epkContent(locale);
+/** Título completo de la página; el menú y el pie dicen solo "EPK" (`ui.nav.epk`). */
+const name = t('epk.title', locale);
+const description = inLocale(site.description, locale);
+if (!description) throw new Error(`Falta la descripción de la web en "${locale}"`);
+const zip = kit.length > 1 ? kitZipPath(locale) : undefined;
+/** El título de la página va en el primer bloque con contenido (sin bloques vacíos arriba). */
+const first = bios.length > 0 ? 'bios' : kit.length > 0 ? 'kit' : 'docs';
+
+const details = (file: EpkFile) =>
+  [
+    file.version && t('epk.version', locale, { version: file.version }),
+    file.issuedOn && formatDate(file.issuedOn, locale, 'long'),
+    file.filename.split('.').pop()?.toUpperCase(),
+    file.size && formatSize(file.size, locale),
+  ].filter(Boolean);
+---
+
+<SiteLayout
+  seo={{
+    title: pageTitle(name, site.name),
+    description,
+    locale,
+    path,
+    alternates: routeAlternates(EPK_ROUTE),
+  }}
+  breadcrumbs={[{ name, path }]}
+>
+  {bios.length > 0 && (
+    <Section id="epk">
+      <h1 class="reveal">{name}</h1>
+      {bios.map((bio) => (
+        <div class="bio reveal">
+          <h2 id={`${bio.id}-titulo`}>{bio.title}</h2>
+          <div id={bio.id} class="bio-text">
+            {bio.paragraphs.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+          </div>
+          <Actions>
+            <CopyButton target={bio.id} locale={locale} />
+          </Actions>
+        </div>
+      ))}
+    </Section>
+  )}
+
+  {kit.length > 0 && (
+    <Section id="kit">
+      {first === 'kit' && <h1 class="reveal">{name}</h1>}
+      <h2 class="reveal">{t('epk.kit.title', locale)}</h2>
+      <ul class="files">
+        {kit.map((file) => (
+          <li class="reveal">
+            <span class="file-title">{file.title}</span>
+            <span class="file-meta">{details(file).join(' · ')}</span>
+            <Button href={file.href} variant="ghost" download={file.filename} class="file-action">
+              {t('epk.download', locale)}
+            </Button>
+          </li>
+        ))}
+      </ul>
+      {zip && (
+        <Actions reveal={0.1}>
+          <Button href={zip}>{t('epk.kit.zip', locale)}</Button>
+        </Actions>
+      )}
+    </Section>
+  )}
+
+  {docs.length > 0 && (
+    <Section id="tecnica">
+      {first === 'docs' && <h1 class="reveal">{name}</h1>}
+      <h2 class="reveal">{t('epk.docs.title', locale)}</h2>
+      <ul class="files">
+        {docs.map((file) => (
+          <li class="reveal">
+            <span class="file-title">{file.title}</span>
+            <span class="file-meta">{details(file).join(' · ')}</span>
+            <Button href={file.href} variant="ghost" download={file.filename} class="file-action">
+              {t('epk.download', locale)}
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )}
+</SiteLayout>
+
+<style>
+  .bio {
+    margin-top: var(--space-lg);
+    max-width: 70ch;
+  }
+
+  .bio h2 {
+    font-size: clamp(28px, 3.5vw, 44px);
+  }
+
+  .bio-text p {
+    margin: 0 0 1em;
+  }
+
+  .files {
+    list-style: none;
+    margin: var(--space-md) 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0;
+  }
+
+  .files li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'title action'
+      'meta action';
+    align-items: center;
+    column-gap: 24px;
+    row-gap: 4px;
+    padding: 18px 0;
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .file-title {
+    grid-area: title;
+    font-weight: 700;
+  }
+
+  .file-meta {
+    grid-area: meta;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .files :global(.file-action) {
+    grid-area: action;
+  }
+</style>

@@ -1,0 +1,52 @@
+---
+/**
+ * Bloque de portada de la banda (WP9, petición del usuario 2026-12-09): el título y el primer
+ * párrafo de "La banda", su foto y el enlace a `/banda`. El texto es el de la página, sin
+ * recortar. Sin ese párrafo o sin la página en el idioma, no se pinta.
+ */
+import { pageView } from '@core/content/view';
+import { t } from '@core/i18n';
+import { routePath } from '@core/i18n/routes';
+import type { HomeSectionProps } from '@core/modules';
+import Actions from '@ui/Actions.astro';
+import Button from '@ui/Button.astro';
+import Lines from '@ui/Lines.astro';
+import Photo from '@ui/Photo.astro';
+import Row from '@ui/Row.astro';
+import Section from '@ui/Section.astro';
+import { BAND_ROUTE } from '../routes';
+
+type Props = HomeSectionProps;
+
+const { locale } = Astro.props;
+const band = (await pageView(locale)).section('banda');
+const lead = band.paragraphs[0];
+const href = routePath(BAND_ROUTE, locale);
+---
+
+{lead && href && (
+  <Section id="inicio-banda" rays="below">
+    <Row>
+      <Photo
+        image={band.image}
+        alt={band.imageAlt}
+        ratio="3:2"
+        frame
+        reveal="rise"
+        media
+        sizes="(max-width: 820px) 92vw, (max-width: 1240px) 46vw, 560px"
+      />
+      <div>
+        <h2 class="reveal">
+          <Lines text={band.title} />
+        </h2>
+        <p class="lead reveal">{lead.text}</p>
+        <Actions reveal={0.2}>
+          <Button href={href} variant="ghost">
+            {t('members.home.more', locale)}
+          </Button>
+        </Actions>
+      </div>
+    </Row>
+  </Section>
+)}

@@ -1,0 +1,188 @@
+---
+import '@core/auth/admin.css';
+import { getAuthRuntime } from '@core/auth';
+import { peekInvitation } from '@core/auth/invitations';
+import { renderQrSvg } from '@core/auth/qr';
+import { generateTotpSetup } from '@core/auth/totp';
+import { t } from '@core/i18n';
+import { DEFAULT_LOCALE } from '@core/i18n/locales';
+import Actions from '@ui/Actions.astro';
+import Button from '@ui/Button.astro';
+import Eyebrow from '@ui/Eyebrow.astro';
+import Section from '@ui/Section.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export const prerender = false;
+
+const locale = DEFAULT_LOCALE;
+const title = t('auth.invite.title', locale);
+const token = Astro.url.searchParams.get('token')?.trim() ?? '';
+const invitation = token ? await peekInvitation(getAuthRuntime().db(), token, new Date()) : null;
+const totp = invitation ? generateTotpSetup(invitation.email) : null;
+const qrSvg = totp ? renderQrSvg(totp.otpauthUri) : null;
+---
+
+<BaseLayout
+  seo={{
+    title: `${title} · ${t('auth.brandLabel', locale)}`,
+    description: title,
+    locale,
+    path: '/admin/invitacion',
+    noindex: true,
+  }}
+  footer={false}
+>
+  <Section class="admin-auth">
+    <Eyebrow>{t('auth.brandLabel', locale)}</Eyebrow>
+    <h1>{title}</h1>
+
+    {!invitation || !totp || !qrSvg ? (
+      <p class="admin-error" role="alert">
+        {t('auth.invite.invalid', locale)}
+      </p>
+    ) : (
+      <>
+        <p class="admin-lead">
+          {t('auth.invite.welcome', locale, {
+            name: invitation.name,
+            email: invitation.email,
+            role: invitation.role,
+          })}
+        </p>
+
+        <div id="invite-setup">
+          <p class="admin-lead">{t('auth.invite.stepTotp', locale)}</p>
+          <div class="admin-qr">
+            <div set:html={qrSvg} />
+            <p>
+              <span>{t('auth.invite.manualSecret', locale)}:</span> <code>{totp.secretBase32}</code>
+            </p>
+          </div>
+
+          <form
+            id="invite-form"
+            class="admin-form"
+            data-err-mismatch={t('auth.error.mismatch', locale)}
+            data-err-weak={t('auth.error.weakPassword', locale)}
+            data-err-compromised={t('auth.error.compromisedPassword', locale)}
+            data-err-invalid={t('auth.error.invalidCredentials', locale)}
+            data-err-rate={t('auth.error.rateLimited', locale)}
+            data-err-generic={t('auth.error.generic', locale)}
+          >
+            <input type="hidden" name="token" value={token} />
+            <input type="hidden" name="totpSecret" value={totp.secretBase32} />
+            <p class="admin-error" id="invite-error" hidden role="alert" />
+
+            <div class="admin-field">
+              <label for="invite-password">{t('auth.invite.password', locale)}</label>
+              <input
+                id="invite-password"
+                name="password"
+                type="password"
+                minlength="12"
+                required
+                autocomplete="new-password"
+              />
+            </div>
+
+            <div class="admin-field">
+              <label for="invite-password-confirm">
+                {t('auth.invite.passwordConfirm', locale)}
+              </label>
+              <input
+                id="invite-password-confirm"
+                name="passwordConfirm"
+                type="password"
+                minlength="12"
+                required
+                autocomplete="new-password"
+              />
+            </div>
+
+            <div class="admin-field">
+              <label for="invite-totp">{t('auth.invite.totpCode', locale)}</label>
+              <input
+                id="invite-totp"
+                name="totpCode"
+                type="text"
+                required
+                autocomplete="one-time-code"
+                inputmode="numeric"
+              />
+            </div>
+
+            <Actions>
+              <Button type="submit">{t('auth.invite.submit', locale)}</Button>
+            </Actions>
+          </form>
+        </div>
+
+        <div id="invite-done" class="admin-recovery" hidden>
+          <h2>{t('auth.invite.recoveryTitle', locale)}</h2>
+          <p class="admin-lead">{t('auth.invite.recoveryWarning', locale)}</p>
+          <ul id="invite-codes" />
+          <Actions>
+            <Button href="/admin">{t('auth.invite.goAdmin', locale)}</Button>
+          </Actions>
+        </div>
+      </>
+    )}
+  </Section>
+
+  <script>
+    import {
+      clearError,
+      postJson,
+      readErrorMessages,
+      resolveErrorMessage,
+      showError,
+    } from '@core/auth/adminClient';
+
+    const form = document.getElementById('invite-form') as HTMLFormElement | null;
+    const errorBox = document.getElementById('invite-error');
+    const setup = document.getElementById('invite-setup');
+    const done = document.getElementById('invite-done');
+    const codesList = document.getElementById('invite-codes');
+
+    if (form) {
+      const messages = readErrorMessages(form);
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        clearError(errorBox);
+        const data = new FormData(form);
+        const password = String(data.get('password') ?? '');
+        const confirm = String(data.get('passwordConfirm') ?? '');
+        if (password !== confirm) {
+          showError(errorBox, messages.mismatch ?? 'Las contraseñas no coinciden.');
+          return;
+        }
+
+        const res = await postJson('/api/auth/invite/accept', {
+          token: String(data.get('token') ?? ''),
+          totpSecret: String(data.get('totpSecret') ?? ''),
+          password,
+          totpCode: String(data.get('totpCode') ?? ''),
+        });
+        if (!res.ok) {
+          showError(errorBox, resolveErrorMessage(res.code, messages));
+          return;
+        }
+
+        const codes = Array.isArray(res.data.recovery_codes)
+          ? (res.data.recovery_codes as string[])
+          : [];
+        if (codesList) {
+          codesList.replaceChildren(
+            ...codes.map((code) => {
+              const li = document.createElement('li');
+              li.textContent = code;
+              return li;
+            }),
+          );
+        }
+        if (setup) setup.hidden = true;
+        if (done) done.hidden = false;
+      });
+    }
+  </script>
+</BaseLayout>

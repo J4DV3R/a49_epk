@@ -1,0 +1,24 @@
+---
+/**
+ * Sección de página: `<section>` con su ancla y el contenido centrado (`.wrap`), con rayos
+ * opcionales detrás. Los estilos de `section` y `.wrap` están en styles/base.css porque también
+ * los usan la portada y el cierre.
+ */
+import Rays, { type RaysPlacement } from './Rays.astro';
+
+interface Props {
+  id?: string;
+  rays?: RaysPlacement;
+  class?: string;
+  'aria-labelledby'?: string;
+}
+
+const { id, rays, class: className, 'aria-labelledby': labelledBy } = Astro.props;
+---
+
+<section id={id} class={className} aria-labelledby={labelledBy}>
+  {rays && <Rays placement={rays} />}
+  <div class="wrap">
+    <slot />
+  </div>
+</section>

@@ -1,0 +1,134 @@
+---
+import '@core/auth/admin.css';
+import { getAuthRuntime } from '@core/auth';
+import { peekPasswordReset } from '@core/auth/recovery';
+import { t } from '@core/i18n';
+import { DEFAULT_LOCALE } from '@core/i18n/locales';
+import Actions from '@ui/Actions.astro';
+import Button from '@ui/Button.astro';
+import Eyebrow from '@ui/Eyebrow.astro';
+import Section from '@ui/Section.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export const prerender = false;
+
+const locale = DEFAULT_LOCALE;
+const title = t('auth.reset.title', locale);
+const token = Astro.url.searchParams.get('token')?.trim() ?? '';
+const reset = token ? await peekPasswordReset(getAuthRuntime().db(), token, new Date()) : null;
+---
+
+<BaseLayout
+  seo={{
+    title: `${title} · ${t('auth.brandLabel', locale)}`,
+    description: title,
+    locale,
+    path: '/admin/restablecer',
+    noindex: true,
+  }}
+  footer={false}
+>
+  <Section class="admin-auth">
+    <Eyebrow>{t('auth.brandLabel', locale)}</Eyebrow>
+    <h1>{title}</h1>
+
+    {!reset ? (
+      <p class="admin-error" role="alert">
+        {t('auth.reset.invalid', locale)}
+      </p>
+    ) : (
+      <>
+        <p class="admin-lead">{t('auth.reset.intro', locale, { email: reset.email })}</p>
+        <form
+          id="reset-form"
+          class="admin-form"
+          data-err-mismatch={t('auth.error.mismatch', locale)}
+          data-err-weak={t('auth.error.weakPassword', locale)}
+          data-err-compromised={t('auth.error.compromisedPassword', locale)}
+          data-err-invalid={t('auth.error.invalidCredentials', locale)}
+          data-err-rate={t('auth.error.rateLimited', locale)}
+          data-err-generic={t('auth.error.generic', locale)}
+        >
+          <input type="hidden" name="token" value={token} />
+          <p class="admin-error" id="reset-error" hidden role="alert" />
+
+          <div class="admin-field">
+            <label for="reset-password">{t('auth.invite.password', locale)}</label>
+            <input
+              id="reset-password"
+              name="password"
+              type="password"
+              minlength="12"
+              required
+              autocomplete="new-password"
+            />
+          </div>
+
+          <div class="admin-field">
+            <label for="reset-password-confirm">{t('auth.invite.passwordConfirm', locale)}</label>
+            <input
+              id="reset-password-confirm"
+              name="passwordConfirm"
+              type="password"
+              minlength="12"
+              required
+              autocomplete="new-password"
+            />
+          </div>
+
+          <Actions>
+            <Button type="submit">{t('auth.reset.submit', locale)}</Button>
+          </Actions>
+        </form>
+
+        <div id="reset-done" hidden>
+          <p class="admin-lead">{t('auth.reset.done', locale)}</p>
+          <Actions>
+            <Button href="/admin/login">{t('auth.reset.goLogin', locale)}</Button>
+          </Actions>
+        </div>
+      </>
+    )}
+  </Section>
+
+  <script>
+    import {
+      clearError,
+      postJson,
+      readErrorMessages,
+      resolveErrorMessage,
+      showError,
+    } from '@core/auth/adminClient';
+
+    const form = document.getElementById('reset-form') as HTMLFormElement | null;
+    const errorBox = document.getElementById('reset-error');
+    const done = document.getElementById('reset-done');
+
+    if (form) {
+      const messages = readErrorMessages(form);
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        clearError(errorBox);
+        const data = new FormData(form);
+        const password = String(data.get('password') ?? '');
+        const confirm = String(data.get('passwordConfirm') ?? '');
+        if (password !== confirm) {
+          showError(errorBox, messages.mismatch ?? 'Las contraseñas no coinciden.');
+          return;
+        }
+
+        const res = await postJson('/api/auth/password/reset', {
+          token: String(data.get('token') ?? ''),
+          password,
+        });
+        if (!res.ok) {
+          showError(errorBox, resolveErrorMessage(res.code, messages));
+          return;
+        }
+
+        form.hidden = true;
+        if (done) done.hidden = false;
+      });
+    }
+  </script>
+</BaseLayout>

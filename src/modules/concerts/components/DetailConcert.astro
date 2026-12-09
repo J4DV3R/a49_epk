@@ -1,0 +1,185 @@
+---
+/**
+ * Ficha de concierto `/conciertos/<slug>/` (WP13, R-19): cartel (abre en el visor), fecha, hora de
+ * puertas, sala y ciudad, bandas del cartel, Entradas solo si es futuro, y los calendarios
+ * (`.ics` del concierto y feed), y el enlace a su galería si está publicada (WP9). Sin precios. Su imagen OG es la generada con el cartel y el logo (WP10, RF-41). La crónica de un concierto ("El primer paso") no va
+ * aquí sino al final de `/banda` (decisión del usuario, 2026-12-09).
+ */
+import { site } from '@core/config/site';
+import { listMedia } from '@core/content/media';
+import { inLocale } from '@core/content/localized';
+import { pageView } from '@core/content/view';
+import { formatDate } from '@core/domain/dates';
+import { t } from '@core/i18n';
+import { routeAlternates, routePath } from '@core/i18n/routes';
+import type { ModulePageProps } from '@core/modules';
+import { pageTitle } from '@core/pages';
+import { JsonLdFactory } from '@core/seo/jsonld/factory';
+import { OG_HEIGHT, OG_WIDTH } from '@core/seo/og-size';
+import { listGalleries, listGalleryItems } from '@modules/gallery/schema';
+import { galleryPath, visibleGalleries } from '@modules/gallery/view';
+import Actions from '@ui/Actions.astro';
+import { reveal } from '@ui/attrs';
+import Button from '@ui/Button.astro';
+import Eyebrow from '@ui/Eyebrow.astro';
+import Picture from '@ui/Picture.astro';
+import Row from '@ui/Row.astro';
+import Section from '@ui/Section.astro';
+import { uiText } from '@ui/text';
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import CalendarLinks from './CalendarLinks.astro';
+import { googleCalendarEventUrl } from '../ics';
+import { concertEventInput } from '../jsonld';
+import { CONCERT_ROUTE, CONCERTS_ROUTE, concertIcsPath, concertOgPath } from '../routes';
+import { listVenues, splitPublishedConcerts, type Concert } from '../schema';
+import { concertPoster, doorsLabel, venueOf } from '../view';
+
+type Props = ModulePageProps;
+
+const { locale, path, data } = Astro.props;
+const concert = data as Concert;
+const [view, venues, media, galleries, galleryItems] = await Promise.all([
+  pageView(locale),
+  listVenues(),
+  listMedia(),
+  listGalleries(),
+  listGalleryItems(),
+]);
+const gallery = visibleGalleries(galleries, galleryItems, locale).find(
+  (g) => g.id === concert.gallery_id,
+);
+const galleryHref = gallery && galleryPath(gallery, locale);
+
+const name = inLocale(concert.name, locale);
+if (!name) throw new Error(`Falta el nombre de "${concert.id}" en "${locale}"`);
+const venue = venueOf(concert, venues);
+const isUpcoming = splitPublishedConcerts([concert]).upcoming.length > 0;
+const poster = concertPoster(concert, view, 800);
+const doors = doorsLabel(concert);
+
+const description =
+  (concert.description && inLocale(concert.description, locale)) ??
+  inLocale(site.description, locale);
+if (!description) throw new Error(`Falta la descripción de "${concert.id}" en "${locale}"`);
+
+const listName = view.sectionTitle('conciertos') ?? uiText('ui.nav.concerts', locale);
+const listPath = routePath(CONCERTS_ROUTE, locale);
+const event = concertEventInput(concert, locale, venues, media);
+const jsonld = event ? [new JsonLdFactory({ locale }).create('MusicEvent', event)] : [];
+---
+
+<SiteLayout
+  seo={{
+    title: pageTitle(name, site.name),
+    description,
+    locale,
+    path,
+    alternates: routeAlternates(CONCERT_ROUTE, { slug: concert.slug }),
+    image: poster
+      ? { src: concertOgPath(concert.slug), alt: poster.alt, width: OG_WIDTH, height: OG_HEIGHT }
+      : undefined,
+    jsonld,
+  }}
+  breadcrumbs={[
+    ...(listPath ? [{ name: listName, path: listPath }] : []),
+    { name: venue.name, path },
+  ]}
+>
+  <Section id="concierto">
+    <Row align="start">
+      <div>
+        <h1 class="reveal">{name}</h1>
+        <Eyebrow variant="date" reveal={0.1}>
+          <time datetime={concert.date}>{formatDate(concert.date, locale, 'long')}</time> ·
+          {venue.name}, {venue.city}
+        </Eyebrow>
+        {doors && (
+          <p {...reveal(0.15, 'lead')}>{t('concerts.detail.doors', locale, { time: doors })}</p>
+        )}
+        {concert.lineup.length > 0 && (
+          <div {...reveal(0.2)}>
+            <p class="eyebrow">{t('concerts.detail.lineup', locale)}</p>
+            <ul class="lineup">
+              {concert.lineup.map((band) => (
+                <li>{band}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {((isUpcoming && concert.tickets_url) || galleryHref) && (
+          <Actions reveal={0.25}>
+            {isUpcoming && concert.tickets_url && (
+              <Button href={concert.tickets_url} external>
+                {uiText('ui.concerts.tickets', locale)}
+              </Button>
+            )}
+            {galleryHref && (
+              <Button href={galleryHref} variant="ghost">
+                {t('concerts.detail.gallery', locale)}
+              </Button>
+            )}
+          </Actions>
+        )}
+        <CalendarLinks
+          locale={locale}
+          event={{
+            google: googleCalendarEventUrl(concert, venue, locale),
+            ics: concertIcsPath(concert.slug),
+          }}
+          reveal={0.3}
+        />
+      </div>
+      {poster && (
+        <a
+          class="poster detail-poster"
+          href={poster.href}
+          target="_blank"
+          rel="noopener"
+          aria-label={uiText('ui.event.poster', locale, { venue: venue.name })}
+          data-lightbox
+        >
+          <Picture
+            image={poster.image}
+            alt={poster.alt}
+            sizes="(max-width: 820px) 280px, 460px"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </a>
+      )}
+    </Row>
+  </Section>
+</SiteLayout>
+
+<style>
+  .lineup {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    font-family: var(--font-display);
+    font-size: clamp(24px, 2.6vw, 32px);
+    letter-spacing: 0.04em;
+  }
+
+  .detail-poster {
+    display: block;
+    max-width: 460px;
+    border: 1px solid var(--line);
+  }
+
+  /* En móvil, un cartel más pequeño carga la variante de 500 px (LCP < 2,5 s en 4G) */
+  @media (max-width: 820px) {
+    .detail-poster {
+      max-width: 280px;
+    }
+  }
+
+  .detail-poster :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

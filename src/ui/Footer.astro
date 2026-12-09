@@ -1,0 +1,111 @@
+---
+/**
+ * Pie mínimo: páginas de la web (navegación sin JS, ADR-0004 §3), redes (de `site.ts`, con su nombre propio `label`, que no se traduce), idiomas y
+ * enlaces legales. Idiomas y legal solo aparecen cuando existan sus páginas (WP10, WP11): sin
+ * ellos no se pinta su lista. Los textos llegan ya en el idioma de la página.
+ */
+import { site } from '@core/config/site';
+import type { Locale } from '@core/i18n/locales';
+import { resolveLocale, uiText } from './text';
+import type { LanguageEntry, LinkEntry, NavEntry } from './types';
+
+interface Props {
+  pages?: readonly NavEntry[];
+  languages?: readonly LanguageEntry[];
+  legal?: readonly LinkEntry[];
+  locale?: Locale;
+  /** `id` de la navegación de páginas, destino del botón del menú cuando no hay JS. */
+  pagesId?: string | undefined;
+}
+
+const { pages = [], languages = [], legal = [], locale: override, pagesId } = Astro.props;
+const locale = resolveLocale(Astro.currentLocale, override);
+---
+
+<footer class="site-footer">
+  {pages.length > 1 && (
+    <nav id={pagesId} aria-label={uiText('ui.menu.label', locale)}>
+      <ul class="footer-links footer-pages">
+        {pages.map(({ href, label, current }) => (
+          <li>
+            <a href={href} aria-current={current ? 'page' : undefined}>
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
+  <ul class="footer-links">
+    {site.social.map(({ label, url }) => (
+      <li>
+        <a href={url} target="_blank" rel="noopener">
+          {label}
+        </a>
+      </li>
+    ))}
+  </ul>
+  {languages.length > 0 && (
+    <ul class="footer-links">
+      {languages.map(({ href, label, lang, current }) => (
+        <li>
+          <a href={href} lang={lang} hreflang={lang} aria-current={current ? 'page' : undefined}>
+            {label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+  {legal.length > 0 && (
+    <ul class="footer-links">
+      {legal.map(({ href, label }) => (
+        <li>
+          <a href={href}>{label}</a>
+        </li>
+      ))}
+    </ul>
+  )}
+</footer>
+
+<style is:global>
+  .site-footer {
+    max-width: var(--wrap);
+    margin: 0 auto;
+    padding-block: var(--space-lg);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-lg);
+  }
+
+  .footer-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+  }
+
+  .footer-links a {
+    display: inline-block;
+    padding-block: 12px;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .site-footer nav {
+    flex-basis: 100%;
+  }
+
+  .footer-pages a {
+    color: var(--fg);
+  }
+
+  .footer-links a:hover,
+  .footer-links a[aria-current] {
+    color: var(--red-soft);
+  }
+</style>

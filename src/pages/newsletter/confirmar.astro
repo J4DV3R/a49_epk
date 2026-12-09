@@ -1,0 +1,82 @@
+---
+import '@core/auth/admin.css';
+import { getCapabilities } from '@core/capabilities';
+import { t } from '@core/i18n';
+import { DEFAULT_LOCALE } from '@core/i18n/locales';
+import Actions from '@ui/Actions.astro';
+import Button from '@ui/Button.astro';
+import Section from '@ui/Section.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export const prerender = false;
+
+if (!getCapabilities().mail) {
+  return new Response('Not Found', {
+    status: 404,
+    headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+  });
+}
+
+Astro.response.headers.set('Cache-Control', 'no-store');
+const locale = DEFAULT_LOCALE;
+const token = Astro.url.searchParams.get('token')?.trim() ?? '';
+const title = t('newsletter.confirm.title', locale);
+---
+
+<BaseLayout
+  seo={{
+    title: `${title} · A-49`,
+    description: title,
+    locale,
+    path: '/newsletter/confirmar',
+    noindex: true,
+  }}
+  footer={false}
+>
+  <Section class="admin-auth">
+    <h1>{title}</h1>
+    {token ? (
+      <div class="admin-form">
+        <p>{t('newsletter.confirm.intro', locale)}</p>
+        <p
+          id="confirm-status"
+          class="admin-hint"
+          hidden
+          role="status"
+          data-ok={t('newsletter.confirm.done', locale)}
+          data-invalid={t('newsletter.confirm.invalid', locale)}
+        />
+        <Actions>
+          <Button type="button" id="confirm-btn" data-token={token}>
+            {t('newsletter.confirm.submit', locale)}
+          </Button>
+        </Actions>
+      </div>
+    ) : (
+      <p class="admin-error" role="alert">
+        {t('newsletter.confirm.missing', locale)}
+      </p>
+    )}
+  </Section>
+  <script>
+    const btn = document.getElementById('confirm-btn') as HTMLButtonElement | null;
+    const status = document.getElementById('confirm-status');
+    btn?.addEventListener('click', async () => {
+      if (!btn || !status) return;
+      btn.disabled = true;
+      const res = await fetch('/api/newsletter/confirm', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ token: btn.dataset.token }),
+      });
+      status.hidden = false;
+      if (res.ok) {
+        status.textContent = status.dataset.ok || '';
+      } else {
+        status.textContent = status.dataset.invalid || '';
+        btn.disabled = false;
+      }
+    });
+  </script>
+</BaseLayout>

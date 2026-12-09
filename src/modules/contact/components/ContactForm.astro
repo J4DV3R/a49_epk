@@ -1,0 +1,62 @@
+---
+/**
+ * Formulario público de contacto (WP8). Solo se pinta cuando `capabilities.mail` está activo;
+ * con el correo apagado (`false`) no genera HTML ni carga JavaScript en la portada.
+ */
+import { getCapabilities } from '@core/capabilities';
+import { t } from '@core/i18n';
+import type { Locale } from '@core/i18n/locales';
+import Actions from '@ui/Actions.astro';
+import Button from '@ui/Button.astro';
+import FieldFactory from '@ui/form/FieldFactory.astro';
+import '@ui/form/public-form.css';
+import { resolveLocale } from '@ui/text';
+import { contactFormSchema } from '../schema';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale: override } = Astro.props;
+const locale = resolveLocale(Astro.currentLocale, override);
+const mailEnabled = getCapabilities().mail;
+---
+
+{mailEnabled && (
+  <div class="a49-contact-form-wrap">
+    <h3>{t('contact.form.title', locale)}</h3>
+    <form
+      class="a49-public-form"
+      data-public-form
+      data-endpoint="/api/contact"
+      data-sending-label={t('contact.form.sending', locale)}
+      data-ok-text={t('contact.form.sentOk', locale)}
+      data-err-invalid={t('contact.form.errorInvalid', locale)}
+      data-err-captcha={t('contact.form.errorCaptcha', locale)}
+      data-err-generic={t('contact.form.errorGeneric', locale)}
+      novalidate
+    >
+      <FieldFactory
+        schema={contactFormSchema}
+        labels="contact.form"
+        omit={['website', 'altcha']}
+        idPrefix="contact"
+        locale={locale}
+      />
+      <div class="a49-honeypot" aria-hidden="true">
+        <label for="contact-website">{t('contact.form.honeypot', locale)}</label>
+        <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+      <p class="a49-form-status" data-form-status hidden role="status" />
+      <p class="a49-form-fallback" data-form-fallback hidden>
+        {t('contact.form.fallback', locale)}
+      </p>
+      <Actions>
+        <Button type="submit">{t('contact.form.submit', locale)}</Button>
+      </Actions>
+    </form>
+    <script>
+      import '../../../client/public-form';
+    </script>
+  </div>
+)}

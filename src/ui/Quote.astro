@@ -1,0 +1,47 @@
+---
+/** Cita con raya roja a la izquierda y su fuente enlazada (reseña de prensa). */
+import { cx, revealDelay } from './attrs';
+import type { LinkEntry, Reveal } from './types';
+
+interface Props {
+  cite: LinkEntry;
+  reveal?: Reveal;
+}
+
+const { cite, reveal = false } = Astro.props;
+---
+
+<blockquote class={cx('quote', reveal !== false && 'reveal')} style={revealDelay(reveal)}>
+  <slot />
+  <cite>
+    <a href={cite.href} target="_blank" rel="noopener">
+      {cite.label}
+    </a>
+  </cite>
+</blockquote>
+
+<style is:global>
+  .quote {
+    margin: 26px 0 0;
+    padding-left: 20px;
+    border-left: 2px solid var(--red);
+    color: var(--fg);
+    font-size: 19px;
+    max-width: 52ch;
+  }
+
+  .quote cite {
+    display: block;
+    margin-top: 12px;
+    font-style: normal;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  /* Objetivo táctil de 44 px sin mover el texto */
+  .quote cite a {
+    display: inline-block;
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+</style>

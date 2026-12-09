@@ -1,0 +1,305 @@
+import { readFileSync } from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { publishingProblem } from '../../src/core/seo/guards';
+
+/**
+ * QA WP13 · Reparto en páginas (MVP). Sustituye a la paridad de la portada de una página (WP5):
+ * cada página del mapa aprobado (ADR-0002 §3), CU-01 y CU-02, navegación sin JS, axe, viewport
+ * alto, cero cookies y cero formularios con el correo apagado.
+ */
+
+const PAGES = [
+  '/',
+  '/banda/',
+  '/conciertos/',
+  '/conciertos/fun-club-2026-12-04/',
+  '/conciertos/malandar-2026-05-01/',
+  '/prensa/',
+  '/epk/',
+  '/contacto/',
+] as const;
+
+const NAV = ['Inicio', 'La banda', 'Conciertos', 'Prensa', 'EPK', 'Contacto'];
+const NAV_PATHS: readonly string[] = [
+  '/',
+  '/banda/',
+  '/conciertos/',
+  '/prensa/',
+  '/epk/',
+  '/contacto/',
+];
+
+function expectedMainJsonLd(): Record<string, unknown> {
+  const raw = readFileSync(
+    new URL('../../src/core/seo/jsonld/__fixtures__/main-d8abd88.jsonld.json', import.meta.url),
+    'utf8',
+  );
+  const parsed = JSON.parse(raw) as { event: { startDate: string }[] };
+  for (const event of parsed.event) event.startDate = event.startDate.slice(0, 10);
+  return parsed;
+}
+
+async function jsonLdTypes(page: Page): Promise<string[]> {
+  const text = await page.locator('script[type="application/ld+json"]').textContent();
+  const doc = JSON.parse(text ?? '{}') as { '@type'?: string; '@graph'?: { '@type': string }[] };
+  return doc['@graph'] ? doc['@graph'].map((n) => n['@type']) : [doc['@type'] ?? ''];
+}
+
+test.describe('WP13 · Páginas del MVP', () => {
+  for (const path of PAGES) {
+    test(`${path}: estructura, pie, sin datos prohibidos, cookies ni formularios`, async ({
+      page,
+    }) => {
+      const response = await page.goto(path);
+      expect(response?.status()).toBe(200);
+      expect(publishingProblem((await response?.text()) ?? '')).toBeUndefined();
+
+      await expect(page.locator('main')).toHaveCount(1);
+      await expect(page.locator('h1')).toHaveCount(1);
+      await expect(page.locator('form')).toHaveCount(0);
+      expect(await page.context().cookies()).toEqual([]);
+
+      // Pie con todas las páginas principales, la actual marcada
+      const footerNav = page.locator('.site-footer nav a');
+      await expect(footerNav).toHaveText(NAV);
+      const current = page.locator('.site-footer nav a[aria-current="page"]');
+      if (NAV_PATHS.includes(path)) {
+        await expect(current).toHaveCount(1);
+        await expect(current).toHaveAttribute('href', path);
+      } else {
+        await expect(current).toHaveCount(0);
+      }
+
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth,
+      );
+      expect(overflow).toBe(false);
+
+      // Renderizador de Google: con viewport alto, nada queda oculto
+      if ((page.viewportSize()?.height ?? 0) > 2000) {
+        await expect(page.locator('html')).not.toHaveClass(/\bjs\b/);
+        const hidden = await page
+          .locator('.reveal')
+          .evaluateAll((els) => els.filter((el) => getComputedStyle(el).opacity === '0').length);
+        expect(hidden).toBe(0);
+      }
+    });
+
+    test(`${path}: sin fallos de accesibilidad detectables con axe`, async ({ page }) => {
+      // Sin animaciones: axe mediría el contraste de un texto a medio aparecer.
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(path);
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
+    });
+  }
+
+  test('portada: logo, cierre y JSON-LD de la banda; sin las secciones que se movieron', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(page.locator('h1 img')).toHaveAttribute('alt', '');
+    await expect(page.locator('h1 .sr-only')).toHaveText('A-49 · Banda de rock de Sevilla');
+    await expect(page.getByRole('heading', { name: 'Nos vemos en directo' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Síguenos' })).toBeVisible();
+    // "La banda" vuelve como bloque breve con enlace a /banda (WP9); las secciones completas no.
+    for (const moved of ['Seis formas de', 'El primer paso', 'Contacto y']) {
+      await expect(page.getByRole('heading', { name: moved })).toHaveCount(0);
+    }
+    // Hoy no hay conciertos futuros: ni línea de próximo concierto ni Entradas
+    await expect(page.getByRole('link', { name: 'Entradas' })).toHaveCount(0);
+    const jsonld = await page.locator('script[type="application/ld+json"]').textContent();
+    expect(JSON.parse(jsonld ?? '{}')).toEqual(expectedMainJsonLd());
+  });
+
+  test('/banda: cuatro secciones, seis retratos y al final "El primer paso" con su raya', async ({
+    page,
+  }) => {
+    await page.goto('/banda/');
+    await expect(page.locator('h1')).toContainText('La banda');
+    for (const text of ['Seis formas de', 'Un sonido', 'Del ensayo', 'El primer paso']) {
+      await expect(page.getByRole('heading', { name: text })).toBeVisible();
+    }
+    await expect(page.locator('.portraits .member')).toHaveCount(6);
+    await expect(page.locator('nav.nav a')).toHaveCount(5);
+    await expect(page.locator('nav.nav a').last()).toHaveAttribute(
+      'href',
+      '#cronica-malandar-2026-05-01',
+    );
+    expect(await jsonLdTypes(page)).toEqual(['BreadcrumbList']);
+  });
+
+  test('CU-01: portada → conciertos → ficha, sin Entradas en un concierto pasado', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.locator('.site-footer nav').getByRole('link', { name: 'Conciertos' }).click();
+    await expect(page).toHaveURL(/\/conciertos\/$/);
+    await expect(page.locator('#gigs-next')).toHaveCount(0);
+    await expect(page.locator('#gigs-past .gig')).toHaveCount(2);
+    await page
+      .locator('#gigs-past')
+      .getByRole('link', { name: 'Sala Malandar', exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/conciertos\/malandar-2026-05-01\/$/);
+    await expect(page.locator('h1')).toHaveText('A-49 en Sala Malandar');
+    await expect(page.getByText('Apertura de puertas: 19:30')).toBeVisible();
+    for (const band of ['A-49', 'Sierpes', 'Anthill', 'Eighteen Weeks']) {
+      await expect(page.locator('.lineup')).toContainText(band);
+    }
+    await expect(page.getByRole('link', { name: 'Entradas' })).toHaveCount(0);
+    await expect(page.locator('main')).not.toContainText('€');
+    expect(await jsonLdTypes(page)).toEqual(['MusicEvent', 'BreadcrumbList']);
+  });
+
+  test('"El primer paso" en /banda con la cita de Bolosur y enlace a /prensa, que lleva su foto', async ({
+    page,
+  }) => {
+    await page.goto('/conciertos/malandar-2026-05-01/');
+    await expect(page.getByRole('heading', { name: 'El primer paso' })).toHaveCount(0);
+    await expect(page.locator('blockquote')).toHaveCount(0);
+
+    await page.goto('/banda/');
+    const chronicle = page.locator('#cronica-malandar-2026-05-01');
+    await expect(chronicle.locator('blockquote cite a')).toHaveAttribute(
+      'href',
+      'https://bolosur.substack.com/p/a-49-la-union-ante-el-caos',
+    );
+    await chronicle.getByRole('link', { name: 'Prensa' }).click();
+    await expect(page).toHaveURL(/\/prensa\/$/);
+    await expect(page.locator('blockquote')).toContainText('primer paso sobre un escenario');
+    await expect(
+      page.getByRole('img', { name: 'Primer concierto de A-49, en la sala Malandar' }),
+    ).toBeVisible();
+  });
+
+  test('CU-02: calendario del concierto y feed desde la ficha (Google Calendar u otra app)', async ({
+    page,
+    request,
+  }) => {
+    await page.goto('/conciertos/fun-club-2026-12-04/');
+    const event = page.getByRole('group', { name: 'Añadir al calendario' });
+    const feed = page.getByRole('group', { name: 'Suscribirse al calendario de conciertos' });
+    const eventGoogle = new URL(
+      (await event.getByRole('link', { name: 'Google Calendar' }).getAttribute('href')) ?? '',
+    );
+    expect(eventGoogle.origin + eventGoogle.pathname).toBe(
+      'https://calendar.google.com/calendar/render',
+    );
+    expect(eventGoogle.searchParams.get('dates')).toBe('20261204T203000/20261204T223000');
+    expect(eventGoogle.searchParams.get('ctz')).toBe('Europe/Madrid');
+    await expect(event.getByRole('link', { name: 'Apple, Outlook y otros' })).toHaveAttribute(
+      'href',
+      '/conciertos/fun-club-2026-12-04.ics',
+    );
+    await expect(feed.getByRole('link', { name: 'Google Calendar' })).toHaveAttribute(
+      'href',
+      'https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fa49epk.vercel.app%2Fconciertos.ics',
+    );
+    await expect(feed.getByRole('link', { name: 'Apple, Outlook y otros' })).toHaveAttribute(
+      'href',
+      'webcal://a49epk.vercel.app/conciertos.ics',
+    );
+    for (const [href, uid] of [
+      ['/conciertos/fun-club-2026-12-04.ics', 'fun-club-2026-12-04'],
+      ['/conciertos.ics', 'malandar-2026-05-01'],
+    ] as const) {
+      const response = await request.get(href);
+      expect(response.status()).toBe(200);
+      expect(response.headers()['content-type']).toContain('text/calendar');
+      const body = await response.text();
+      expect(body).toContain('BEGIN:VCALENDAR');
+      expect(body).toContain(uid);
+    }
+
+    await page.goto('/conciertos/');
+    await expect(page.getByRole('group', { name: 'Añadir al calendario' })).toHaveCount(0);
+    await expect(
+      page
+        .getByRole('group', { name: 'Suscribirse al calendario de conciertos' })
+        .getByRole('link', { name: 'Google Calendar' }),
+    ).toBeVisible();
+  });
+
+  test('el cartel del listado lleva a la ficha, el visor solo en la ficha, y "Ver correo"', async ({
+    page,
+  }) => {
+    await page.goto('/conciertos/');
+    const lightbox = page.locator('#poster-view');
+    await page.locator('.gig .poster').first().click();
+    await expect(page).toHaveURL(/\/conciertos\/fun-club-2026-12-04\/$/);
+    await expect(lightbox).not.toHaveAttribute('open', '');
+    await page.locator('a[data-lightbox]').first().click();
+    await expect(lightbox).toHaveAttribute('open', '');
+    await lightbox.locator('[data-close]').click();
+    await expect(lightbox).not.toHaveAttribute('open', '');
+
+    await page.goto('/contacto/');
+    await page.locator('#mail').click();
+    const mailLink = page.locator('a#mail');
+    await expect(mailLink).toHaveAttribute('href', /^mailto:[^@]+@[^@]+\.[^@]+$/);
+    await expect(mailLink).toBeFocused();
+  });
+
+  test('menú con JS: lista las páginas y marca la actual', async ({ page }) => {
+    await page.goto('/prensa/');
+    if ((page.viewportSize()?.height ?? 0) > 2000) return; // sin la clase .js no hay menú
+    const toggle = page.locator('#menu-toggle');
+    const menu = page.locator('#menu');
+    await expect(page.locator('#menu-fallback')).toHaveCount(0);
+    await toggle.click();
+    await expect(menu).toHaveAttribute('open', '');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(menu.locator('nav a')).toHaveText(NAV);
+    await expect(menu.locator('a[aria-current="page"]')).toHaveText('Prensa');
+    await page.keyboard.press('Escape');
+    await expect(menu).not.toHaveAttribute('open', '');
+    await expect(toggle).toBeFocused();
+  });
+
+  test('página 404 accesible y con vuelta al inicio', async ({ page }) => {
+    const response = await page.goto('/pagina-inexistente');
+    expect(response?.status()).toBe(404);
+    await expect(page.locator('h1')).toHaveText('404');
+    await expect(page.getByText('Página no encontrada')).toBeVisible();
+    await expect(page.locator('main a[href="/"]')).toHaveText('Volver al inicio');
+  });
+});
+
+test.describe('WP13 · Navegación sin JS (ADR-0004 §3)', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('desde la portada se llega a todas las páginas solo con enlaces', async ({ page }) => {
+    const pending: string[] = ['/'];
+    const seen = new Set<string>(pending);
+    while (pending.length > 0) {
+      const path = pending.shift() as string;
+      await page.goto(path);
+      await expect(page.locator('#menu-toggle')).toBeHidden();
+      const hrefs = await page
+        .locator('a[href^="/"]')
+        .evaluateAll((links) => links.map((a) => a.getAttribute('href') ?? ''));
+      for (const href of hrefs) {
+        if (!href.endsWith('/') || seen.has(href)) continue;
+        seen.add(href);
+        pending.push(href);
+      }
+    }
+    expect([...seen].sort()).toEqual([...PAGES].sort());
+  });
+
+  test('el botón del menú lleva a la navegación del pie', async ({ page }) => {
+    await page.goto('/conciertos/');
+    const fallback = page.locator('#menu-fallback');
+    await expect(fallback).toBeVisible();
+    await expect(fallback).toHaveAttribute('href', '#paginas');
+    await expect(fallback).toHaveAccessibleName('Menú');
+    await fallback.click();
+    await expect(page).toHaveURL(/#paginas$/);
+    await expect(page.locator('#paginas')).toBeInViewport();
+    await expect(page.locator('#paginas a')).toHaveText(NAV);
+  });
+});

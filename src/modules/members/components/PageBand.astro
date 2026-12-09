@@ -1,0 +1,142 @@
+---
+/**
+ * Página `/banda` (WP13, ADR-0002 §3): La banda, Seis formas, Sonido y Del ensayo al escenario
+ * con los instrumentos y los seis retratos. Al final, la crónica de los conciertos que la tengan
+ * ("El primer paso", Malandar), con su cita de prensa y el enlace a `/prensa` (opción B, decisión
+ * del usuario 2026-12-09). Rayas laterales con las secciones.
+ */
+import { site } from '@core/config/site';
+import { inLocale } from '@core/content/localized';
+import { pageView } from '@core/content/view';
+import { formatDate } from '@core/domain/dates';
+import type { ModulePageProps } from '@core/modules';
+import { pageTitle } from '@core/pages';
+import { listConcerts, listVenues, splitPublishedConcerts } from '@modules/concerts/schema';
+import { concertReport, venueOf } from '@modules/concerts/view';
+import HomeSectionPress from '@modules/press/components/HomeSectionPress.astro';
+import { PRESS_ROUTE } from '@modules/press/routes';
+import { listPress } from '@modules/press/schema';
+import Actions from '@ui/Actions.astro';
+import Button from '@ui/Button.astro';
+import Section from '@ui/Section.astro';
+import { uiText } from '@ui/text';
+import type { PortraitProps } from '@ui/Portrait.astro';
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import { BAND_ROUTE } from '../routes';
+import { routeAlternates, routePath } from '@core/i18n/routes';
+import { listMembers } from '../schema';
+import HomeSectionMembers from './HomeSectionMembers.astro';
+
+type Props = ModulePageProps;
+
+const { locale, path } = Astro.props;
+const [view, members, concerts, venues, press] = await Promise.all([
+  pageView(locale),
+  listMembers(),
+  listConcerts(),
+  listVenues(),
+  listPress(),
+]);
+
+const band = view.section('banda');
+const six = view.section('seis');
+const sound = view.section('sonido');
+const stageRaw = view.section('escenario');
+const instruments = stageRaw.paragraphs.find((p) => p.key === 'instrumentos')?.text;
+if (!instruments) throw new Error('Falta el párrafo de instrumentos en "escenario"');
+const stage = {
+  ...stageRaw,
+  paragraphs: stageRaw.paragraphs.filter((p) => p.key !== 'instrumentos'),
+  instruments,
+};
+
+const portraits: PortraitProps[] = members.map((member) => {
+  const photo = view.image(member.photo_id);
+  const role = inLocale(member.role, locale);
+  if (!role) throw new Error(`Falta el rol de "${member.name}" en "${locale}"`);
+  return { image: photo.image, alt: photo.alt, name: member.name, role, tone: photo.tone };
+});
+
+// Crónicas de conciertos ya celebrados, de la más reciente a la más antigua
+const pressPath = routePath(PRESS_ROUTE, locale);
+const chronicles = splitPublishedConcerts(concerts).past.flatMap((concert) => {
+  const report = concertReport(concert, view);
+  if (!report) return [];
+  const venue = venueOf(concert, venues);
+  const mention = press.find(
+    (p) => p.concert_id === concert.id && p.quote && inLocale(p.quote, locale),
+  );
+  const quoteText = mention?.quote ? inLocale(mention.quote, locale) : undefined;
+  return [
+    {
+      id: `cronica-${concert.slug}`,
+      concert,
+      venue,
+      report,
+      quote:
+        mention && quoteText
+          ? {
+              text: quoteText,
+              citeLabel: `${mention.outlet}, ${mention.title}`,
+              citeHref: mention.url,
+            }
+          : undefined,
+    },
+  ];
+});
+
+const name = uiText('ui.nav.band', locale);
+const description = inLocale(site.description, locale);
+if (!description) throw new Error(`Falta la descripción de la web en "${locale}"`);
+const sections = [
+  { href: `#${band.id}`, label: uiText('ui.nav.band', locale) },
+  { href: `#${six.id}`, label: uiText('ui.nav.six', locale) },
+  { href: `#${sound.id}`, label: uiText('ui.nav.sound', locale) },
+  { href: `#${stage.id}`, label: uiText('ui.nav.stage', locale) },
+  ...chronicles.map(({ id, report }) => ({ href: `#${id}`, label: report.title })),
+];
+---
+
+<SiteLayout
+  seo={{
+    title: pageTitle(name, site.name),
+    description,
+    locale,
+    path,
+    alternates: routeAlternates(BAND_ROUTE),
+  }}
+  sections={sections}
+  breadcrumbs={[{ name, path }]}
+>
+  <HomeSectionMembers
+    band={band}
+    six={six}
+    sound={sound}
+    stage={stage}
+    portraits={portraits}
+    level={1}
+  />
+  {chronicles.map(({ id, concert, venue, report, quote }) => (
+    <Section id={id}>
+      <HomeSectionPress
+        title={report.title}
+        dateIso={concert.date}
+        dateLabel={formatDate(concert.date, locale, 'long')}
+        venue={venue.name}
+        city={venue.city}
+        report={report.report}
+        image={report.image}
+        imageAlt={report.imageAlt}
+        quote={quote}
+      >
+        {quote && pressPath && (
+          <Actions reveal={0.25}>
+            <Button href={pressPath} variant="ghost">
+              {uiText('ui.nav.press', locale)}
+            </Button>
+          </Actions>
+        )}
+      </HomeSectionPress>
+    </Section>
+  ))}
+</SiteLayout>

@@ -1,0 +1,160 @@
+---
+/**
+ * Galería `/galeria/<slug>/` (WP9, RF-09): título, fecha, descripción y las fotos en rejilla.
+ * Cada foto abre el visor (con Anterior y Siguiente) y lleva su pie y su crédito si constan; el
+ * alt es el de la foto. Migas de pan: Galería › título.
+ */
+import { site } from '@core/config/site';
+import { inLocale } from '@core/content/localized';
+import { pageView } from '@core/content/view';
+import { formatDate } from '@core/domain/dates';
+import { t } from '@core/i18n';
+import { routeAlternates, routePath } from '@core/i18n/routes';
+import type { ModulePageProps } from '@core/modules';
+import { pageTitle } from '@core/pages';
+import Actions from '@ui/Actions.astro';
+import Button from '@ui/Button.astro';
+import { largestPath } from '@ui/media';
+import Picture from '@ui/Picture.astro';
+import Section from '@ui/Section.astro';
+import { uiText } from '@ui/text';
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import { GALLERIES_ROUTE, GALLERY_ROUTE } from '../routes';
+import { listGalleryItems, type Gallery } from '../schema';
+import { galleryCover, galleryPhotos } from '../view';
+
+type Props = ModulePageProps;
+
+const { locale, path, data } = Astro.props;
+const gallery = data as Gallery;
+const [view, items] = await Promise.all([pageView(locale), listGalleryItems()]);
+
+const title = inLocale(gallery.title, locale);
+if (!title) throw new Error(`Falta el título de "${gallery.id}" en "${locale}"`);
+const intro = gallery.description ? inLocale(gallery.description, locale) : undefined;
+const description = intro ?? inLocale(site.description, locale);
+if (!description) throw new Error(`Falta la descripción de "${gallery.id}" en "${locale}"`);
+const photos = galleryPhotos(gallery, items, view);
+const cover = galleryCover(gallery, items, view, 1200);
+const photoLabel = t('gallery.photo', locale);
+const listName = uiText('ui.nav.gallery', locale);
+const listPath = routePath(GALLERIES_ROUTE, locale);
+---
+
+<SiteLayout
+  seo={{
+    title: pageTitle(title, site.name),
+    description,
+    locale,
+    path,
+    alternates: routeAlternates(GALLERY_ROUTE, { slug: gallery.slug }),
+    image:
+      cover?.asset.width && cover.asset.height
+        ? {
+            src: cover.asset.path,
+            alt: cover.alt,
+            width: cover.asset.width,
+            height: cover.asset.height,
+          }
+        : undefined,
+  }}
+  breadcrumbs={[...(listPath ? [{ name: listName, path: listPath }] : []), { name: title, path }]}
+>
+  <Section id="fotos">
+    <h1 class="reveal">{title}</h1>
+    {gallery.date && (
+      <p class="date reveal">
+        <time datetime={gallery.date}>{formatDate(gallery.date, locale, 'long')}</time>
+      </p>
+    )}
+    {intro && <p class="lead reveal">{intro}</p>}
+    <ul class="photos">
+      {photos.map((photo) => (
+        <li>
+          <figure>
+            <a
+              href={largestPath(photo.image.asset)}
+              target="_blank"
+              rel="noopener"
+              data-lightbox="galeria"
+              data-lightbox-label={photoLabel}
+            >
+              <Picture
+                image={photo.image.image}
+                alt={photo.image.alt}
+                sizes="(max-width: 640px) 92vw, (max-width: 1240px) 46vw, 560px"
+              />
+            </a>
+            {(photo.caption || photo.credit) && (
+              <figcaption>
+                {photo.caption && <span>{photo.caption}</span>}
+                {photo.credit && (
+                  <span class="credit">
+                    {t('gallery.credit', locale, { credit: photo.credit })}
+                  </span>
+                )}
+              </figcaption>
+            )}
+          </figure>
+        </li>
+      ))}
+    </ul>
+    {listPath && (
+      <Actions reveal={0.1}>
+        <Button href={listPath} variant="ghost">
+          {listName}
+        </Button>
+      </Actions>
+    )}
+  </Section>
+</SiteLayout>
+
+<style>
+  .photos {
+    list-style: none;
+    margin: var(--space-lg) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: clamp(16px, 2.5vw, 32px);
+  }
+
+  .photos figure {
+    margin: 0;
+  }
+
+  .photos a {
+    display: block;
+    cursor: zoom-in;
+  }
+
+  .photos :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border: 1px solid var(--rule-strong);
+  }
+
+  .photos a:focus-visible :global(img) {
+    border-color: var(--red);
+  }
+
+  .photos figcaption {
+    display: grid;
+    gap: 4px;
+    margin-top: 10px;
+    font-size: 14px;
+  }
+
+  .photos .credit {
+    color: var(--muted);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .photos a:hover :global(img) {
+      border-color: var(--red);
+    }
+  }
+</style>

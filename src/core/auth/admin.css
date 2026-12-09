@@ -1,0 +1,105 @@
+.admin-auth {
+  min-height: 75svh;
+  display: grid;
+  align-items: center;
+}
+
+.admin-auth .wrap {
+  max-width: 560px;
+}
+
+.admin-auth h1 {
+  margin: 0 0 18px;
+}
+
+.admin-lead {
+  color: var(--muted);
+  margin: 0 0 28px;
+}
+
+.admin-form {
+  display: grid;
+  gap: 20px;
+}
+
+.admin-field {
+  display: grid;
+  gap: 8px;
+}
+
+.admin-field label {
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.admin-field input[type='email'],
+.admin-field input[type='password'],
+.admin-field input[type='text'] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  background: var(--tint-dark);
+  border: 1px solid var(--rule-strong);
+  color: var(--fg);
+  font: inherit;
+}
+
+.admin-field input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.admin-check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.admin-error {
+  margin: 0;
+  padding: 12px 14px;
+  border-left: 3px solid var(--red-soft);
+  background: var(--tint);
+  color: var(--fg);
+}
+
+.admin-qr {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  margin-bottom: 24px;
+}
+
+.admin-qr code {
+  word-break: break-all;
+  padding: 6px 10px;
+  border: 1px solid var(--rule-strong);
+  font-size: 14px;
+}
+
+.admin-recovery {
+  margin: 24px 0;
+  padding: 20px;
+  border: 1px solid var(--rule-strong);
+}
+
+.admin-recovery ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px 16px;
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+  font-family: monospace;
+  font-size: 15px;
+}
+
+.admin-hint {
+  margin-top: 24px;
+  color: var(--muted);
+  font-size: 15px;
+}

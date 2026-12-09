@@ -1,0 +1,62 @@
+---
+/** Botón fijo de volver arriba: aparece al pasar el 70 % de la portada (client/back-to-top.ts). */
+import type { Locale } from '@core/i18n/locales';
+import Icon from './Icon.astro';
+import { resolveLocale, uiText } from './text';
+
+interface Props {
+  locale?: Locale;
+}
+
+const locale = resolveLocale(Astro.currentLocale, Astro.props.locale);
+---
+
+<button type="button" class="totop" id="totop" aria-label={uiText('ui.top', locale)}>
+  <Icon name="arrow-up" />
+</button>
+
+<script>
+  import { initBackToTop } from '../client/back-to-top';
+
+  initBackToTop(document.getElementById('totop'));
+</script>
+
+<style is:global>
+  .totop {
+    position: fixed;
+    right: var(--edge-right);
+    bottom: var(--edge-bottom);
+    z-index: var(--z-fixed);
+    width: var(--control);
+    height: var(--control);
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--red);
+    background: var(--bg);
+    color: var(--fg);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(16px);
+    transition:
+      opacity 0.35s,
+      transform 0.35s,
+      visibility 0.35s,
+      background 0.25s;
+  }
+
+  .totop.show {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  .totop:hover {
+    background: var(--red);
+  }
+
+  .totop svg {
+    width: 20px;
+    height: 20px;
+  }
+</style>

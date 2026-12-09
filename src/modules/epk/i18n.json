@@ -1,0 +1,11 @@
+{
+  "es": {
+    "epk.title": "Electronic Press Kit",
+    "epk.kit.title": "Kit de prensa",
+    "epk.kit.zip": "Descargar todo (ZIP)",
+    "epk.docs.title": "Rider técnico",
+    "epk.download": "Descargar",
+    "epk.version": "Versión {version}"
+  },
+  "en": {}
+}

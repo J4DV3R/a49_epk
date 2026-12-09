@@ -1,0 +1,97 @@
+/* Movimiento compartido (main:index.html). Solo se anima transform y opacity.
+   - `.js` lo pone el <head> solo si innerHeight <= 2000: sin él, todo se ve sin animar.
+   - El cliente (src/client/reveal.ts) pone `.in` al entrar en pantalla y `.above` si sale por arriba.
+   - `prefers-reduced-motion` y las pantallas de más de 2000 px de alto (renderizador de Google)
+     lo dejan todo visible y quieto. Cada componente con movimiento propio repite esas dos reglas
+     para sus piezas, junto a su CSS. */
+
+/* Revelado: visible salvo que JS esté activo y aún no haya entrado en pantalla.
+   `--d` es el retardo de cada elemento. */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(var(--reveal-shift));
+  transition:
+    opacity 0.9s var(--ease),
+    transform 0.9s var(--ease);
+  transition-delay: var(--d, 0s);
+}
+
+.js .reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+.js .reveal.above {
+  transform: translateY(calc(-1 * var(--reveal-shift)));
+}
+
+/* Barrido: una cortina del color del fondo que se retira hacia un lado */
+.clip {
+  position: relative;
+}
+
+.js .clip::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  background: var(--bg);
+  transform-origin: 100% 50%;
+  transition: transform 1.3s var(--ease-wipe);
+  pointer-events: none;
+}
+
+.js .clip.in::after {
+  transform: scaleX(0);
+}
+
+.js .clip.above::after {
+  transform-origin: 0 50%;
+}
+
+/* Parallax de la columna de foto de una fila (el cliente pone --py).
+   Igual que en main, el revelado tiene más especificidad y manda mientras haya `.js`. */
+.media {
+  transform: translateY(calc(var(--py, 0) * 1px));
+}
+
+/* Transiciones entre páginas: nativas entre documentos, solo CSS (compatibles con la CSP con
+   hashes de Astro, que no admite <ClientRouter />). Sin efecto en la navegación por anclas. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .js .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .js .clip::after {
+    display: none;
+  }
+
+  .media {
+    transform: none !important;
+  }
+}
+
+/* Pantallas irrealmente altas (el renderizador de Google estira la ventana a toda la página):
+   todo visible y sin animar */
+@media (min-height: 2001px) {
+  .js .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .js .clip::after {
+    display: none;
+  }
+}
