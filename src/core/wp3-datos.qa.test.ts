@@ -7,8 +7,10 @@
  */
 import { z } from 'astro/zod';
 import { eq } from 'drizzle-orm';
+import { PgTable } from 'drizzle-orm/pg-core';
 import { migrate } from 'drizzle-orm/pglite/migrator';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as schema from './db/schema';
 import { epkAssets, galleries, galleryItems, media, members, settings, venues } from './db/schema';
 import { seedDatabase } from './db/seed';
 import { createTestDatabase, MIGRATIONS_FOLDER, type TestDatabase } from './db/testing';
@@ -59,7 +61,11 @@ describe('QA WP3 · migración', () => {
     const { rows } = await t.client.query<{ n: number }>(
       "select count(*)::int as n from information_schema.tables where table_schema = 'public'",
     );
-    expect(rows[0]?.n).toBe(13);
+    const declared = (Object.values(schema) as unknown[]).filter(
+      (v) => v instanceof PgTable,
+    ).length;
+    expect(declared).toBeGreaterThanOrEqual(13);
+    expect(rows[0]?.n).toBe(declared);
   });
 });
 
