@@ -1,6 +1,6 @@
 {
-  "auth.brandLabel": "Panel de A-49",
-  "auth.login.title": "Acceder al panel",
+  "auth.brandLabel": "Panel de administración",
+  "auth.login.title": "Acceder",
   "auth.login.email": "Correo electrónico",
   "auth.login.password": "Contraseña",
   "auth.login.submit": "Continuar",
@@ -14,7 +14,7 @@
   "auth.invite.invalid": "Esta invitación no es válida o ha caducado. Pide un enlace nuevo a quien administra el panel.",
   "auth.invite.welcome": "Cuenta para {name} ({email}) con rol {role}.",
   "auth.invite.stepTotp": "Escanea este código QR con tu aplicación de autenticación o introduce la clave manualmente.",
-  "auth.invite.manualSecret": "Clave manual (Base32)",
+  "auth.invite.manualSecret": "Clave manual",
   "auth.invite.password": "Contraseña nueva (mínimo 12 caracteres)",
   "auth.invite.passwordConfirm": "Repite la contraseña",
   "auth.invite.totpCode": "Código de 6 dígitos para confirmar",

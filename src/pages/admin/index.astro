@@ -1,5 +1,6 @@
 ---
 import '@core/auth/admin.css';
+import { site } from '@core/config/site';
 import { t } from '@core/i18n';
 import { DEFAULT_LOCALE } from '@core/i18n/locales';
 import Actions from '@ui/Actions.astro';
@@ -20,7 +21,7 @@ const title = t('auth.admin.title', locale);
 
 <BaseLayout
   seo={{
-    title: `${title} · ${t('auth.brandLabel', locale)}`,
+    title: `${title} · ${site.name}`,
     description: title,
     locale,
     path: '/admin',
@@ -29,7 +30,7 @@ const title = t('auth.admin.title', locale);
   footer={false}
 >
   <Section class="admin-auth">
-    <Eyebrow>{t('auth.brandLabel', locale)}</Eyebrow>
+    <Eyebrow>{site.name}</Eyebrow>
     <h1>{title}</h1>
     <p class="admin-lead">
       {t('auth.admin.signedIn', locale, {
