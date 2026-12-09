@@ -1,6 +1,6 @@
 # Backlog de la web de A-49
 
-Documento de trabajo del equipo de agentes. La fuente de verdad es el diseño aprobado, con los cambios de `docs/adr/0001-arquitectura.md` y `docs/adr/0002-decisiones-usuario-y-riesgos.md`; si se contradicen, manda el ADR más reciente. Este backlog reparte el trabajo en paquetes (WP) sin añadir requisitos. Las marcas **[JP]** son concreciones del jefe de proyecto.
+Documento de trabajo del equipo de agentes. La fuente de verdad es el diseño aprobado, con los cambios de `docs/adr/0001-arquitectura.md` y `docs/adr/0002-decisiones-usuario-y-riesgos.md` y `docs/adr/0003-modelo-de-contenido-unico.md`; si se contradicen, manda el ADR más reciente. Este backlog reparte el trabajo en paquetes (WP) sin añadir requisitos. Las marcas **[JP]** son concreciones del jefe de proyecto.
 
 - Roles: **A** = frontend/UI, **B** = contenido, SEO e i18n, **C** = backend y seguridad, **QA**, **VC** = verificador de contenido, **JP** = jefe de proyecto.
 - Ramas: `main` (producción, no se toca), `develop` (integración, solo el orquestador), `feat/wpN-nombre` (una por WP, creada desde `develop`).
@@ -119,7 +119,8 @@ Convenciones (las fija WP0):
   6. `src/core/seo/jsonld/`: factory + builders `WebSite`, `MusicGroup` (`alternateName`, sin correo, `subjectOf` de prensa), `Person`, `MusicEvent`, `NewsArticle`, `BreadcrumbList`. Los builders reciben interfaces de entrada propias; los módulos traducen sus datos a ellas.
   7. Sitemap por idioma e índice, y `robots.txt` generados desde el registro; se retiran `public/sitemap.xml` y `public/robots.txt`.
   8. `ContentService` (fachada) + `SeedSource` sobre `src/core/content/seeds/*.json`.
-  9. Semillas de `settings`, miembros, conciertos y salas, prensa y contacto, a partir de `docs/fuentes.md`, con los nombres de columna del modelo de datos. WP6 las valida contra las tablas.
+  9. Semillas de `settings`, miembros, conciertos y salas, prensa y contacto, a partir de `docs/fuentes.md`, con los nombres finales de ADR-0003 §2. Deben cargar con el `db:seed` de WP3.
+  10. `src/core/domain/enums.ts` con los valores enumerados (ADR-0003 §3).
 - **Dependencias**: WP0.
 - **Aceptación**:
   - Unitarios:
@@ -135,7 +136,7 @@ Convenciones (las fija WP0):
 - **Cubre**: RF-15, RF-40, RF-41 (salvo la imagen OG por concierto), RF-34 (generadores), RNF-04, RNF-13, RNF-14; CU-08, CU-21.
 
 ### WP3 · Datos, repositorios, pipeline, adaptadores y EventBus
-- **Responsable**: C. **Rama**: `feat/wp3-datos`.
+- **Responsable**: C. **Rama**: `feat/wp3-backend` (nombre real de la rama).
 - **Objetivo**: la capa de servidor común.
 - **Tareas**:
   1. `src/core/db/`:
@@ -246,7 +247,9 @@ Convenciones (las fija WP0):
     - el HTML no contiene el correo;
     - Lighthouse ≥ 95 y JS < 30 KB gzip;
     - ningún bloque vacío (Próximos conciertos se oculta sin conciertos futuros);
-    - `/api/*` y `/admin/*` dan 404 en el build del Hito 1.
+    - `/api/*` y `/admin/*` dan 404 en el build del Hito 1;
+    - el `<script type="application/ld+json">` de `dist/index.html` equivale a `src/core/seo/jsonld/__fixtures__/main-d8abd88.jsonld.json`, salvo las diferencias que apruebe el VC (por ejemplo, `startDate` sin la hora de puertas). Además, la prueba de resultados enriquecidos de la vista previa da cero errores antes del Hito 1.
+  - La portada pinta el JSON-LD con `<Seo>` a partir de los nodos de `homeJsonLd()` (o de los `jsonld.ts` de los módulos tras WP6), sin escribirlo a mano.
   - VC: textos idénticos a `docs/fuentes.md` §2; títulos sin números; nada de formato diapositiva.
 - **Cubre**: RF-01 (portada), RF-13 (parte estática), RF-43, RNF-01, RNF-02, RNF-03, RNF-04 (viewport alto), RNF-15; CU-01 (vista).
 
@@ -262,7 +265,13 @@ Convenciones (las fija WP0):
   3. `src/modules/members/`: lo mismo, con la bio de la banda y los retratos. `isVisible` por miembro: sin bio individual no hay ficha (R-04b).
   4. `src/modules/press/`: Bolosur; alimenta "El primer paso" y el `subjectOf` del JSON-LD.
   5. `src/modules/contact/`: datos (redes, Linktree) e `index.ts`; la sección la pinta A en WP5.
-  6. Validar las semillas de WP2 contra las bases de `drizzle-zod`.
+  6. Unificar el modelo según ADR-0003 §4:
+     - borrar `src/core/content/schemas.ts`;
+     - un `schema.ts` por módulo refinando la base de `drizzle-zod`;
+     - `sections.ts` y `media.ts` en `src/core/content/`;
+     - `ContentService` solo con `list` y `get`;
+     - repartir `src/core/seo/home.ts` entre los `jsonld.ts` de los módulos;
+     - un test de que cada semilla valida con la base `insert` de su tabla.
 - **Dependencias**: WP2, WP3.
 - **Aceptación**:
   - Unitarios: próximo / anterior, ICS (RFC 5545, zona horaria), `isVisible` de módulo y elemento, JSON-LD.
@@ -506,6 +515,7 @@ Fuera del MVP: RF-06/07/08 (latentes), RF-36 y RF-38 (futuro), adaptador de Rese
 | `docs/fuentes.md` | VC | — |
 | Resto de `docs/` | JP | — |
 | `tests/e2e/` | QA | Los programadores no lo editan. |
+| `README.md` (raíz) y `src/README.md` | C | Un WP puede corregir las líneas que su propio cambio deja obsoletas (rutas, archivos retirados), y lo indica en su informe. Las secciones nuevas o los cambios de contenido, solo el dueño. |
 
 ### 3.2 Archivos por WP
 
