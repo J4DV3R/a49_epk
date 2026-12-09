@@ -4,14 +4,19 @@ import { concertStatus, isUpcoming } from '@core/domain/concertStatus';
 import { addDays, TIME_ZONE, toInstant, toZonedIso } from '@core/domain/dates';
 import type { Id } from '@core/domain/types';
 import type { Locale } from '@core/i18n/locales';
+import { routePath } from '@core/i18n/routes';
 import { assertPublishable } from '@core/seo/guards';
+import { CONCERT_ROUTE } from './routes';
 import type { Concert, Venue } from './schema';
 
 /**
  * Generación de ficheros iCalendar (RFC 5545) para un concierto y para el feed `/conciertos.ics`.
- * - Sin hora de inicio (`starts_at` nulo): evento de día completo (`VALUE=DATE`), sin inventar hora.
- * - Con hora de inicio: `TZID=Europe/Madrid` con el `VTIMEZONE` estándar de CET/CEST.
- * - En conciertos pasados no se incluye `tickets_url`.
+ * - El evento empieza a la hora de inicio (`starts_at`) o, si no la hay, a la de apertura de
+ *   puertas (`doors_at`): es la hora a la que hay que estar en la sala. Con hora, va con
+ *   `TZID=Europe/Madrid` y el `VTIMEZONE` estándar de CET/CEST.
+ * - Sin ninguna de las dos: evento de día completo (`VALUE=DATE`), sin inventar hora.
+ * - `URL`: las entradas si el concierto es futuro y las tiene; si no, la ficha del concierto
+ *   (o la web, si la ficha no existe en el idioma).
  */
 
 const DEFAULT_DURATION_MS = 2 * 60 * 60 * 1000;
@@ -109,12 +114,15 @@ export function concertToVEventLines(
   const description = concert.description ? inLocale(concert.description, locale) : undefined;
   const location = [venue.name, venue.address, venue.city].filter(Boolean).join(', ');
   const upcoming = isUpcoming(concertStatus(concert.starts_at ?? concert.date, now, TIME_ZONE));
-  const eventUrl = upcoming && concert.tickets_url ? concert.tickets_url : site.url;
+  const page = routePath(CONCERT_ROUTE, locale, { slug: concert.slug });
+  const pageUrl = page ? new URL(page, site.url).href : site.url;
+  const eventUrl = upcoming && concert.tickets_url ? concert.tickets_url : pageUrl;
 
   const lines = ['BEGIN:VEVENT', `UID:${concert.id}@${host}`, `DTSTAMP:${formatUtcStamp(now)}`];
 
-  if (concert.starts_at) {
-    const start = toInstant(concert.starts_at);
+  const startsAt = concert.starts_at ?? concert.doors_at;
+  if (startsAt) {
+    const start = toInstant(startsAt);
     const end = concert.ends_at
       ? toInstant(concert.ends_at)
       : new Date(start.getTime() + DEFAULT_DURATION_MS);
@@ -141,7 +149,7 @@ export function renderConcertsIcs(
   options: IcsOptions = {},
 ): string {
   const site = options.site ?? defaultSite;
-  const hasTimed = concerts.some((concert) => Boolean(concert.starts_at));
+  const hasTimed = concerts.some((concert) => Boolean(concert.starts_at ?? concert.doors_at));
   const eventLines: string[] = [];
 
   for (const concert of concerts) {

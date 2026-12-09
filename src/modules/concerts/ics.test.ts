@@ -48,17 +48,35 @@ describe('RFC 5545 helpers', () => {
 });
 
 describe('renderConcertsIcs()', () => {
-  it('usa CRLF, evento de día completo sin starts_at y omite tickets_url en pasados', () => {
+  it('sin starts_at empieza a la hora de puertas y en pasados enlaza la ficha, no las entradas', () => {
     const ics = renderConcertsIcs([baseConcert], venues, 'es', {
       now: new Date('2026-12-09T12:00+01:00'),
     });
     expect(ics).toContain('\r\n');
+    expect(ics).toContain('BEGIN:VTIMEZONE\r\n');
+    expect(ics).toContain('DTSTART;TZID=Europe/Madrid:20261204T203000\r\n');
+    expect(ics).toContain('DTEND;TZID=Europe/Madrid:20261204T223000\r\n');
+    expect(ics).toContain('UID:fun-club-2026-12-04@a49epk.vercel.app\r\n');
+    expect(ics).toContain('URL:https://a49epk.vercel.app/conciertos/fun-club-2026-12-04/\r\n');
+    expect(ics).toContain('STATUS:CONFIRMED\r\n');
+    expect(ics).not.toContain('entradium.com');
+  });
+
+  it('sin starts_at ni doors_at es un evento de día completo, sin inventar hora', () => {
+    const allDay = concertSchema.parse({ ...baseConcert, doors_at: null });
+    const ics = renderConcertsIcs([allDay], venues, 'es', {
+      now: new Date('2026-12-09T12:00+01:00'),
+    });
     expect(ics).not.toContain('BEGIN:VTIMEZONE');
     expect(ics).toContain('DTSTART;VALUE=DATE:20261204\r\n');
     expect(ics).toContain('DTEND;VALUE=DATE:20261205\r\n');
-    expect(ics).toContain('UID:fun-club-2026-12-04@a49epk.vercel.app\r\n');
-    expect(ics).toContain('STATUS:CONFIRMED\r\n');
-    expect(ics).not.toContain('entradium.com');
+  });
+
+  it('sin ficha en el idioma enlaza la web', () => {
+    const ics = renderConcertsIcs([{ ...baseConcert, name: { es: 'A', en: 'A' } }], venues, 'en', {
+      now: new Date('2026-12-09T12:00+01:00'),
+    });
+    expect(ics).toContain('URL:https://a49epk.vercel.app/\r\n');
   });
 
   it('incluye tickets_url si es futuro y TZID=Europe/Madrid + VTIMEZONE si hay starts_at', () => {
