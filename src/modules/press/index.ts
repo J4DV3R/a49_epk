@@ -1,0 +1,20 @@
+import { isPublished } from '@core/domain/visibility';
+import { defineModule } from '@core/modules';
+import { admin } from './admin';
+import { events } from './events';
+import { pressRepository } from './repository';
+import { listPress, pressSchema } from './schema';
+
+export default defineModule({
+  key: 'press',
+  audience: 'public',
+  order: 30,
+  schema: pressSchema,
+  repository: pressRepository,
+  async isVisible() {
+    const items = await listPress();
+    return items.some((item) => isPublished.isSatisfiedBy(item));
+  },
+  admin,
+  events,
+});
