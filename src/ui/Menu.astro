@@ -110,6 +110,11 @@ const anchors = entries.length > 0 && entries.every(({ href }) => href.startsWit
     transition: background 0.25s;
   }
 
+  /* Es el mismo en todas las páginas: que no se funda en la transición entre páginas (WP12). */
+  #menu-toggle {
+    view-transition-name: menu-toggle;
+  }
+
   .menu-toggle:hover,
   .menu-close:hover {
     background: var(--red);

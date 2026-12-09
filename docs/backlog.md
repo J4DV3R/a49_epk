@@ -442,6 +442,11 @@ Convenciones (las fija WP0):
 - **Dependencias**: WP13, WP9.
 - **Aceptación**: QA: umbrales de RNF-01 y Lighthouse ≥ 95 en todas las páginas, sin regresión de paridad ni de a11y.
 - **Cubre**: RNF-01, RNF-02.
+- **Estado (2026-12-09)**: integrado en `develop`. Medición con Lighthouse (móvil simulado, mediana de 3): todas las páginas entre 0,98 y 1,00 de rendimiento; LCP de 1,5 a 2,1 s, CLS ≤ 0,007, TBT ≤ 121 ms (varía entre ejecuciones) y JS de 11 a 15 KB por página. Ya cumplía los umbrales; ajustes:
+  - `/banda/`: la primera foto, que es el LCP en escritorio, se cargaba en diferido; ahora con prioridad (`eager` + `fetchpriority="high"`). En la portada sigue en diferido, porque allí va bajo el logo.
+  - View Transitions: el botón del menú tiene `view-transition-name` y se queda quieto al cambiar de página en vez de fundirse.
+  - Revisado sin cambios: prefetch al pasar por encima (en móvil no hay hover; las alternativas precargan de más), CSS en línea (evita bloqueo en 4G) e imágenes con `srcset` ajustado.
+  - El LCP móvil de `/banda/` y de la ficha de concierto ronda 2,1 s en la simulación (el texto espera al revelado y el cartel pesa ~90 KB); en un navegador real de escritorio es de unos 0,4 s.
 
 ### Hito 2 · MVP
 - QA:
