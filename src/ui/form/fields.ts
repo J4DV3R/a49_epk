@@ -110,17 +110,43 @@ function toJson(schema: z.ZodType): JsonSchema {
   }) as JsonSchema;
 }
 
-/** Quita `null` de un tipo que lo admite (`.nullable()`): el campo pasa a no ser obligatorio. */
-function unwrapNullable(node: JsonSchema): { node: JsonSchema; nullable: boolean } {
-  if (Array.isArray(node.type) && node.type.includes('null')) {
-    const types = node.type.filter((type) => type !== 'null');
-    return { node: { ...node, type: types.length === 1 ? types[0] : types }, nullable: true };
+/** Quita `null` de un tipo que lo admite (`.nullable()`) y simplifica uniones de texto. */
+function unwrapNullable(raw: JsonSchema): { node: JsonSchema; nullable: boolean } {
+  if (Array.isArray(raw.type) && raw.type.includes('null')) {
+    const types = raw.type.filter((type) => type !== 'null');
+    return { node: { ...raw, type: types.length === 1 ? types[0] : types }, nullable: true };
   }
-  const variants = node.anyOf?.filter((variant) => variant.type !== 'null');
-  if (node.anyOf && variants?.length === 1 && variants[0]) {
-    return { node: { ...variants[0], default: node.default }, nullable: true };
+  if (!raw.anyOf) return { node: raw, nullable: false };
+
+  const nonNull = raw.anyOf.filter((variant) => variant.type !== 'null');
+  const hadNull = nonNull.length < raw.anyOf.length;
+  if (nonNull.length === 1 && nonNull[0]) {
+    const inner = unwrapNullable({
+      ...nonNull[0],
+      ...(raw.default !== undefined && { default: raw.default }),
+    });
+    return { node: inner.node, nullable: hadNull || inner.nullable };
   }
-  return { node, nullable: false };
+
+  const resolved = nonNull.map((v) => unwrapNullable(v));
+  const nestedNull = resolved.some((r) => r.nullable);
+  if (resolved.length > 0 && resolved.every((r) => r.node.type === 'string')) {
+    const preferred =
+      resolved.find((r) => r.node.format === 'date-time') ??
+      resolved.find((r) => r.node.format === 'date') ??
+      resolved[0];
+    if (preferred) {
+      return {
+        node: {
+          ...preferred.node,
+          ...(raw.default !== undefined && { default: raw.default }),
+          ...(raw.widget !== undefined && { widget: raw.widget }),
+        },
+        nullable: hadNull || nestedNull,
+      };
+    }
+  }
+  return { node: raw, nullable: hadNull || nestedNull };
 }
 
 function isLocalized(node: JsonSchema): boolean {
@@ -226,7 +252,7 @@ function keepLocales(fields: readonly FieldSpec[], locales: readonly Locale[]): 
 
 /** Campos del formulario de un esquema de objeto, en el orden del esquema. */
 export function fieldsFromSchema(
-  schema: z.ZodObject,
+  schema: z.ZodType,
   { omit = [], locales = FORM_LOCALES }: FieldOptions = {},
 ): FieldSpec[] {
   return keepLocales(describeObject(toJson(schema), [], omit), locales);
