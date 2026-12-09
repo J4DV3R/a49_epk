@@ -1,0 +1,51 @@
+---
+/**
+ * Todos los campos de un esquema Zod (FieldFactory, fields.ts), pintados con `<Field>`.
+ * Las etiquetas salen del i18n del módulo con el prefijo `labels`:
+ * - etiqueta: `<labels>.<nombre>` (p. ej. `contact.form.email`);
+ * - ayuda, si existe: `<labels>.<nombre>.hint`;
+ * - opciones de una lista: `<labels>.<nombre>.<valor>` (si no existe, el valor).
+ * Va dentro del `<form>` del módulo, que pone la acción, el antispam y el botón.
+ * Los campos en dos idiomas se piden solo en español (`FORM_LOCALES` en fields.ts). Para pedir
+ * también el inglés, además de añadirlo allí, define aquí `texts.language` con las claves i18n
+ * del nombre de cada idioma.
+ */
+import type { z } from 'astro/zod';
+import { hasText, t } from '@core/i18n';
+import type { Locale } from '@core/i18n/locales';
+import { resolveLocale } from '../text';
+import Field, { type FieldTexts } from './Field.astro';
+import { fieldsFromSchema } from './fields';
+
+interface Props {
+  schema: z.ZodObject;
+  /** Prefijo de las claves i18n de las etiquetas. */
+  labels: string;
+  omit?: readonly string[];
+  values?: unknown;
+  errors?: Readonly<Record<string, string>>;
+  idPrefix?: string;
+  locale?: Locale;
+}
+
+const { schema, labels, omit, values, errors, idPrefix, locale: override } = Astro.props;
+const locale = resolveLocale(Astro.currentLocale, override);
+const optional = (key: string) => (hasText(key, locale) ? t(key, locale) : undefined);
+const texts: FieldTexts = {
+  label: (spec) => t(`${labels}.${spec.name}`, locale),
+  hint: (spec) => optional(`${labels}.${spec.name}.hint`),
+  option: (spec, option) => optional(`${labels}.${spec.name}.${option}`) ?? option,
+};
+const fields = fieldsFromSchema(schema, { omit });
+---
+
+{fields.map((spec) => (
+  <Field
+    spec={spec}
+    texts={texts}
+    values={values}
+    errors={errors}
+    idPrefix={idPrefix}
+    locale={locale}
+  />
+))}

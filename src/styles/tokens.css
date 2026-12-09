@@ -1,0 +1,66 @@
+/* Tokens de diseño: única fuente de colores, tipografía, movimiento, espacios y capas.
+   Valores de `:root` de main:index.html; los que allí estaban escritos a mano en las reglas
+   (filetes, velos, curvas, márgenes) se han convertido en variables con el mismo valor.
+   Ningún componente escribe un color: lo comprueba src/styles/tokens.test.ts. */
+:root {
+  /* Color */
+  --bg: #000000;
+  --fg: #ffffff;
+  --muted: #c9c9c9;
+  --red: #fd0604;
+  --red-soft: #ff3131;
+  --red-btn: #d40000; /* fondo de botones con texto blanco (contraste AA) */
+  --line: rgba(253, 6, 4, 0.55);
+  --ph-a: #1a0505;
+  --ph-b: #3a0a0a;
+  --rule: rgba(255, 255, 255, 0.14); /* filete claro de fotos y carteles */
+  --rule-strong: rgba(255, 255, 255, 0.16); /* filete de los retratos */
+  --stripe: rgba(255, 255, 255, 0.35); /* raya lateral en reposo */
+  --tint: rgba(253, 6, 4, 0.06); /* fondo de un concierto al pasar el ratón */
+  --tint-dark: #0d0101; /* fondo de un concierto anterior al pasar el ratón */
+  --veil: rgba(0, 0, 0, 0.35); /* botón fantasma sobre foto */
+  --backdrop: rgba(0, 0, 0, 0.85); /* fondo del visor */
+  --scrim: linear-gradient(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.25) 45%, rgba(0, 0, 0, 0.92));
+  --cue: linear-gradient(var(--red), transparent);
+
+  /* Tipografía */
+  --font-display: 'Bebas Neue', 'Oswald', Impact, 'Arial Narrow', sans-serif;
+  --font-body: 'Quicksand', 'Segoe UI', system-ui, sans-serif;
+  --text: 18px;
+  --leading: 1.6;
+
+  /* Movimiento: solo transform y opacity */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-logo: cubic-bezier(0.16, 0.8, 0.2, 1);
+  --ease-wipe: cubic-bezier(0.7, 0, 0.2, 1);
+  --reveal-shift: 40px;
+
+  /* Página */
+  --gutter-left: max(16px, env(safe-area-inset-left, 0px));
+  --gutter-right: max(16px, env(safe-area-inset-right, 0px));
+  --edge-right: max(20px, calc(env(safe-area-inset-right, 0px) + 16px));
+  --edge-top: max(20px, calc(env(safe-area-inset-top, 0px) + 16px));
+  --edge-bottom: max(20px, calc(env(safe-area-inset-bottom, 0px) + 16px));
+  --wrap: 1200px;
+  --hero-max: 950px;
+  --section-pad: clamp(64px, 9vw, 112px);
+  --section-pad-narrow: 84px;
+  --focus-ring: 2px solid var(--red-soft);
+  --control: 52px; /* botones fijos: menú y volver arriba */
+
+  /* Espacio vertical entre bloques (margin-top) */
+  --space-sm: 32px;
+  --space-md: 40px;
+  --space-lg: 48px;
+  --space-xl: 56px;
+  --space-2xl: 72px;
+  --space-3xl: 130px;
+  --space-block: clamp(80px, 10vw, 130px);
+
+  /* Capas */
+  --z-content: 1;
+  --z-nav: 15;
+  --z-fixed: 20;
+
+  color-scheme: dark;
+}

@@ -1,0 +1,252 @@
+---
+/**
+ * Bloque de conciertos con su rótulo (main:index.html, "Conciertos"):
+ * - `upcoming`: fila por concierto con cartel, fecha, sala y ciudad, y "Entradas" si hay enlace;
+ * - `past`: cuadrícula de carteles grandes con fecha, sala y ciudad debajo, sin entradas.
+ * El cartel abre en grande en el visor (`<Lightbox>`, del layout). Los datos llegan ya
+ * clasificados y con la fecha formateada; un bloque sin conciertos no se pinta.
+ */
+import type { Locale } from '@core/i18n/locales';
+import { cx } from './attrs';
+import Button from './Button.astro';
+import Picture from './Picture.astro';
+import { resolveLocale, uiText } from './text';
+import type { ImageSource, LinkEntry } from './types';
+
+export interface EventItem {
+  /** Fecha ISO (`datetime`) y su texto visible. */
+  date: { iso: string; label: string };
+  venue: string;
+  city: string;
+  poster?: {
+    /** Miniatura. */
+    image: ImageSource;
+    /** Cartel en grande (destino del enlace y del visor). */
+    href: string;
+    alt: string;
+  };
+  /** Solo en próximos: botón de entradas. */
+  tickets?: LinkEntry;
+}
+
+interface Props {
+  variant: 'upcoming' | 'past';
+  label: string;
+  items: readonly EventItem[];
+  id?: string;
+  locale?: Locale;
+}
+
+const { variant, label, items, id, locale: override } = Astro.props;
+const locale = resolveLocale(Astro.currentLocale, override);
+const past = variant === 'past';
+---
+
+{items.length > 0 && (
+  <div class={cx('gig-group', past && 'gig-group-past')} id={id}>
+    <p class="eyebrow reveal">{label}</p>
+    <ul class="gigs">
+      {items.map(({ date, venue, city, poster, tickets }) => (
+        <li class={cx('gig', 'reveal', past && 'past')}>
+          {poster && (
+            <a
+              class="poster"
+              href={poster.href}
+              target="_blank"
+              rel="noopener"
+              aria-label={uiText('ui.event.poster', locale, { venue })}
+              data-lightbox
+            >
+              <Picture image={poster.image} alt={poster.alt} />
+            </a>
+          )}
+          <time datetime={date.iso}>{date.label}</time>
+          <div class="where">
+            <b>{venue}</b>
+            <span>{city}</span>
+          </div>
+          {!past && tickets && (
+            <Button href={tickets.href} external>
+              {tickets.label}
+            </Button>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+)}
+
+<style is:global>
+  .gig-group {
+    margin-top: 48px;
+  }
+
+  .gig-group .eyebrow {
+    margin-bottom: 0;
+  }
+
+  /* Ancho máximo para que el cuadro no llegue a las rayas laterales ni a sus etiquetas */
+  .gigs {
+    list-style: none;
+    margin: 18px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+    max-width: 700px;
+  }
+
+  .gig {
+    --tf: clamp(30px, 3.6vw, 44px);
+    display: grid;
+    grid-template-columns: auto calc(var(--tf) * 4.6) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px clamp(16px, 3vw, 40px);
+    padding: clamp(20px, 3vw, 30px) clamp(20px, 3vw, 34px);
+    border: 1px solid var(--line);
+    transition:
+      border-color 0.3s,
+      background 0.3s;
+  }
+
+  .gig:hover {
+    border-color: var(--red);
+    background: var(--tint);
+  }
+
+  .gig time {
+    font-family: var(--font-display);
+    font-size: var(--tf);
+    white-space: nowrap;
+    line-height: 1;
+    letter-spacing: 0.03em;
+  }
+
+  .gig .where b {
+    display: block;
+    font-family: var(--font-display);
+    font-size: clamp(28px, 3.2vw, 40px);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.04em;
+  }
+
+  .gig .where span {
+    display: block;
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 15px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .gig.past time {
+    color: var(--muted);
+  }
+
+  @media (min-width: 1100px) {
+    .gigs {
+      max-width: 780px;
+    }
+  }
+
+  /* Cartel: miniatura que se abre en grande */
+  .gig .poster {
+    display: block;
+    width: clamp(68px, 7vw, 92px);
+    aspect-ratio: 1000 / 1414;
+    overflow: hidden;
+    outline: 1px solid var(--rule);
+    outline-offset: -1px;
+  }
+
+  .gig .poster:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 4px;
+  }
+
+  .gig .poster img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s var(--ease);
+  }
+
+  .gig .poster:hover img,
+  .gig .poster:focus-visible img {
+    transform: scale(1.06);
+  }
+
+  @media (max-width: 640px) {
+    .gig {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .gig .poster {
+      grid-row: span 3;
+    }
+
+    .gig .btn {
+      justify-self: start;
+    }
+  }
+
+  /* Anteriores en cuadrícula: cartel grande y debajo fecha, sala y ciudad */
+  .gig-group-past .gigs {
+    max-width: none;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 14px;
+  }
+
+  @media (min-width: 641px) {
+    .gig-group-past .gigs {
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: clamp(16px, 2vw, 28px);
+    }
+  }
+
+  .gig-group-past .gig {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 0;
+    padding: 0;
+    background: var(--bg);
+  }
+
+  .gig-group-past .gig:hover {
+    background: var(--tint-dark);
+  }
+
+  .gig-group-past .gig .poster {
+    width: 100%;
+    grid-row: auto;
+  }
+
+  .gig-group-past .gig time {
+    font-size: clamp(22px, 2.2vw, 28px);
+    padding: 16px 16px 0;
+  }
+
+  .gig-group-past .gig .where {
+    padding: 6px 16px 18px;
+  }
+
+  .gig-group-past .gig .where b {
+    font-size: clamp(20px, 2vw, 26px);
+  }
+
+  .gig-group-past .gig .where span {
+    font-size: 13px;
+  }
+
+  @media (max-width: 640px) {
+    .gig-group-past .gig time {
+      padding: 12px 12px 0;
+    }
+
+    .gig-group-past .gig .where {
+      padding: 4px 12px 14px;
+    }
+  }
+</style>

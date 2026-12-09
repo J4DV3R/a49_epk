@@ -1,0 +1,173 @@
+---
+/**
+ * Portada: solo el logo completo y grande y el indicador "Desliza" (main:index.html).
+ * - Altura de pantalla con un máximo de 950 px (renderizador de Google).
+ * - Fundido de entrada del logo; zoom y desvanecido al hacer scroll (client/hero.ts, `--hp`).
+ * - Sin movimiento o en pantallas de más de 2000 px de alto, todo quieto y visible.
+ * El `<h1>` es el logo (alt vacío) con el título de la página como texto accesible.
+ */
+import type { Locale } from '@core/i18n/locales';
+import Picture from './Picture.astro';
+import { resolveLocale, uiText } from './text';
+import type { ImageSource } from './types';
+
+interface Props {
+  logo: ImageSource;
+  /** Texto accesible del `<h1>`. */
+  title: string;
+  /** Destino de "Desliza": la primera sección (`#id`). */
+  next: string;
+  id?: string;
+  sizes?: string;
+  locale?: Locale;
+}
+
+const {
+  logo,
+  title,
+  next,
+  id = 'inicio',
+  sizes = '(max-width: 900px) 100vw, 900px',
+  locale: override,
+} = Astro.props;
+const locale = resolveLocale(Astro.currentLocale, override);
+---
+
+<section class="hero" id={id} data-hero>
+  <h1 class="logo">
+    <Picture image={logo} alt="" sizes={sizes} loading="eager" fetchpriority="high" />
+    <span class="sr-only">{title}</span>
+  </h1>
+  <a class="scrollcue" href={next}>
+    <span>{uiText('ui.hero.cue', locale)}</span>
+  </a>
+</section>
+
+<script>
+  import { initHero } from '../client/hero';
+
+  initHero(document.querySelector<HTMLElement>('[data-hero]'));
+</script>
+
+<style is:global>
+  .hero {
+    min-height: min(100vh, var(--hero-max));
+    min-height: min(100svh, var(--hero-max));
+    display: grid;
+    place-items: center;
+    padding-block: 24px;
+    overflow: hidden;
+  }
+
+  .hero .logo {
+    width: min(100%, 78vh, 900px);
+    width: min(100%, 78svh, 900px);
+    margin: 0 auto;
+    transform: scale(calc(1 + var(--hp, 0) * 0.25));
+    opacity: calc(1 - var(--hp, 0) * 0.9);
+  }
+
+  .hero .logo img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .js .hero .logo img {
+    animation: logo-in 1.6s var(--ease-logo) both;
+  }
+
+  @keyframes logo-in {
+    from {
+      opacity: 0;
+      transform: scale(1.12);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* "Desliza" bajo el logo: aparece tras el logo y se desvanece al bajar */
+  .scrollcue {
+    position: absolute;
+    bottom: max(14px, env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    padding-left: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    opacity: calc(1 - var(--hp, 0) * 5);
+  }
+
+  .scrollcue:hover {
+    color: var(--fg);
+  }
+
+  .scrollcue::after {
+    content: '';
+    display: block;
+    width: 1px;
+    height: 34px;
+    margin-top: 10px;
+    background: var(--cue);
+    animation: drip 2s ease-in-out infinite;
+  }
+
+  .js .scrollcue span {
+    animation: cue-in 1s ease 1.2s both;
+  }
+
+  @keyframes cue-in {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes drip {
+    0% {
+      transform: scaleY(0);
+      transform-origin: top;
+    }
+
+    60% {
+      transform: scaleY(1);
+      transform-origin: top;
+    }
+
+    100% {
+      transform: scaleY(0);
+      transform-origin: bottom;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .js .hero .logo img,
+    .scrollcue::after,
+    .js .scrollcue span {
+      animation: none;
+    }
+
+    .hero .logo {
+      transform: none !important;
+    }
+  }
+
+  @media (min-height: 2001px) {
+    .js .hero .logo img,
+    .js .scrollcue span {
+      animation: none;
+    }
+  }
+</style>

@@ -1,0 +1,43 @@
+---
+/**
+ * Línea pequeña en rojo y mayúsculas.
+ * - `label`: rótulo sobre un bloque ("Próximos conciertos", "Anteriores").
+ * - `date`: fecha y lugar bajo un título ("1 de mayo de 2026 · Sala Malandar, Sevilla").
+ */
+import { cx, revealDelay } from './attrs';
+import type { Reveal } from './types';
+
+interface Props {
+  variant?: 'label' | 'date';
+  reveal?: Reveal;
+}
+
+const { variant = 'label', reveal = false } = Astro.props;
+---
+
+<p
+  class={cx(variant === 'date' ? 'date' : 'eyebrow', reveal !== false && 'reveal')}
+  style={revealDelay(reveal)}
+>
+  <slot />
+</p>
+
+<style is:global>
+  .eyebrow {
+    font-family: var(--font-body);
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--red-soft);
+    margin: 0 0 18px;
+    font-weight: 600;
+  }
+
+  .date {
+    color: var(--red-soft);
+    font-size: 14px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+</style>
