@@ -1,0 +1,90 @@
+---
+/**
+ * Cartel grande de un concierto con su crédito, común a la ficha y al bloque de portada.
+ * En la ficha abre el cartel en el visor (`lightbox`); en la portada lleva a la ficha (`href`).
+ */
+import { t } from '@core/i18n';
+import type { Locale } from '@core/i18n/locales';
+import Picture from '@ui/Picture.astro';
+import type { concertPoster } from '../view';
+
+interface Props {
+  poster: NonNullable<ReturnType<typeof concertPoster>>;
+  /** Nombre accesible del enlace. */
+  label: string;
+  locale: Locale;
+  /** Destino del enlace; sin él, el cartel se abre en el visor. */
+  href?: string | undefined;
+  credit?: string | null | undefined;
+  /** Solo en la ficha, donde el cartel es el elemento principal (LCP). */
+  eager?: boolean;
+}
+
+const { poster, label, locale, href, credit, eager = false } = Astro.props;
+---
+
+<figure class="concert-figure">
+  {href ? (
+    <a class="poster concert-poster" href={href} aria-label={label}>
+      <Picture
+        image={poster.image}
+        alt={poster.alt}
+        sizes="(max-width: 820px) 280px, 460px"
+        loading="lazy"
+      />
+    </a>
+  ) : (
+    <a
+      class="poster concert-poster"
+      href={poster.href}
+      target="_blank"
+      rel="noopener"
+      aria-label={label}
+      data-lightbox
+    >
+      <Picture
+        image={poster.image}
+        alt={poster.alt}
+        sizes="(max-width: 820px) 280px, 460px"
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : 'auto'}
+      />
+    </a>
+  )}
+  {credit && (
+    <figcaption class="poster-credit">
+      {t('concerts.detail.poster_credit', locale, { credit })}
+    </figcaption>
+  )}
+</figure>
+
+<style>
+  .concert-figure {
+    margin: 0;
+  }
+
+  .poster-credit {
+    margin: 8px 0 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .concert-poster {
+    display: block;
+    max-width: 460px;
+    border: 1px solid var(--line);
+  }
+
+  /* En móvil, un cartel más pequeño carga la variante de 500 px (LCP < 2,5 s en 4G) */
+  @media (max-width: 820px) {
+    .concert-poster {
+      max-width: 280px;
+    }
+  }
+
+  .concert-poster :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

@@ -40,10 +40,22 @@ const asset = (over: Partial<EpkAsset> & Pick<EpkAsset, 'id' | 'kind' | 'media_i
   });
 
 describe('módulo epk', () => {
-  it('hoy solo tiene el rider técnico aprobado (sin bios ni kit), y con él es visible', async () => {
+  it('hoy tiene el dossier y el rider técnico (sin bios, USR 2026-12-10), y con ellos es visible', async () => {
     const content = await epkContent('es');
     expect(content.bios).toEqual([]);
-    expect(content.kit).toEqual([]);
+    expect(content.kit).toEqual([
+      {
+        id: 'dossier',
+        kind: 'dossier',
+        title: 'Dossier de banda',
+        href: '/media/docs/a49-dossier.pdf',
+        filename: 'a49-dossier.pdf',
+        contentType: 'application/pdf',
+        size: expect.any(Number),
+        version: undefined,
+        issuedOn: undefined,
+      },
+    ]);
     expect(content.docs).toEqual([
       {
         id: 'rider-tecnico',
@@ -54,7 +66,7 @@ describe('módulo epk', () => {
         contentType: 'application/pdf',
         size: expect.any(Number),
         version: undefined,
-        issuedOn: undefined,
+        issuedOn: '2026-12-10',
       },
     ]);
     expect(hasEpkContent(content)).toBe(true);

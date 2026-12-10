@@ -1,7 +1,8 @@
 # A-49 · Web de la banda
 
 Web de A-49 hecha con [Astro](https://astro.build) y TypeScript. Las páginas públicas se generan
-estáticas; la API y el panel de administración se ejecutarán como funciones de Vercel (región `fra1`).
+estáticas; la API y el panel de administración son funciones de Vercel (región `fra1`), hoy apagadas
+(ver [Backend](#backend-base-de-datos-y-api)).
 
 ## Estructura
 
@@ -23,9 +24,6 @@ vercel.json           Cabeceras de seguridad, caché de fuentes y región
 .env.example          Variables de entorno previstas, sin valores
 ```
 
-Mientras dure la migración (hasta el Hito 1), la web de una sola página anterior sigue en la rama
-`main` (`git show main:index.html`).
-
 ## Arrancar en local
 
 Requiere Node.js `^22.23.4`, `^24.16.0` o `>=26.3.0` (lo piden Astro y el plugin de ESLint para Astro).
@@ -42,15 +40,57 @@ Para las partes con backend, copia `.env.example` a `.env` y rellena los valores
 El backend está integrado pero apagado: mientras `BACKEND_ENABLED` no valga `true`, `/api/*` y
 `/admin/*` responden 404 y la web publicada es solo la parte estática.
 
+Hay un segundo interruptor, `PUBLIC_FORMS_ENABLED`, para los formularios públicos (contacto,
+contratación y newsletter). Sin él valiendo `true`, `/api/contact`, `/api/booking`,
+`/api/newsletter*` y `/api/altcha/*` responden 404 y los formularios no se pintan, aunque el backend
+esté encendido. Así se puede encender **solo el panel**, que únicamente usan los miembros de la
+banda, sin tratar datos del público (los formularios necesitan además correo y textos legales).
+
+### Encender solo el panel
+
+1. En Vercel (**Project → Settings → Environment Variables**), primero solo en **Preview** para
+   probar y después en **Production**:
+   - `BACKEND_ENABLED=true`
+   - `DATABASE_URL`: cadena de conexión de Neon (región UE)
+   - `TOTP_ENCRYPTION_KEY`: 32 bytes aleatorios en base64 (`openssl rand -base64 32`). No se cambia
+     una vez creada la primera cuenta: cifra los secretos del 2FA.
+   - `IP_HASH_SECRET`: valor aleatorio largo
+   - `CRON_SECRET` y `VERCEL_DEPLOY_HOOK_URL`: ya están en Production
+   - `GITHUB_TOKEN` (fine-grained, solo este repositorio, `contents: write`), `GITHUB_REPO`
+     (`J4DV3R/a49_epk`) y `GITHUB_BRANCH` (`main` en Production; en Preview, la rama de la vista
+     previa)
+   - **No** definir `PUBLIC_FORMS_ENABLED`, `ALTCHA_HMAC_KEY` ni las de correo.
+2. En local, con `DATABASE_URL` en `.env` (sin subirlo): `npm run db:migrate`, `npm run db:seed` y
+   `npm run admin:bootstrap -- --email … --name … --origin https://<dirección de la web>`. El último
+   imprime el enlace de invitación de la primera cuenta, de un solo uso y válido 48 h.
+3. Volver a desplegar (las variables se leen en el build) y, en una vista previa, entrar en
+   `/admin`, guardar un cambio, publicar y comprobar que la web lo muestra.
+
+**Sin correo** (`capabilities.mail = false`) el panel funciona igual: las invitaciones y los
+restablecimientos de contraseña generan un enlace que el administrador ve en pantalla y entrega en
+mano, y los avisos de inicio de sesión desde un dispositivo nuevo y de cambio de contraseña no se
+envían (quedan en `audit_log` y en el log). Ninguna pantalla del panel depende de enviar correos.
+
 - **Modelo de datos**: las tablas de Drizzle (`src/core/db/schema/`) son la única fuente de verdad
   (ADR-0003). Sus nombres de columna son los de las semillas, los esquemas y los formularios.
 - **Primera puesta en marcha** (con `DATABASE_URL` en `.env`): `npm run db:migrate` crea las tablas y
   `npm run db:seed` carga las semillas de `src/core/content/seeds/` (se puede repetir sin duplicar).
+- **De dónde lee la web su contenido** (`src/core/content/source.ts`):
+  - Con el backend apagado, de las semillas del repositorio: el build no necesita base de datos.
+    Así se construyen hoy producción, las vistas previas sin `BACKEND_ENABLED` y las pruebas.
+  - Con `BACKEND_ENABLED=true`, de la base de datos, que es donde guarda el panel. Así, al publicar
+    (deploy hook), la web lleva lo guardado. Cada colección se lee una vez por build.
+  - **Antes de encender el backend**, carga las semillas en la base de datos (`npm run db:seed`):
+    a partir de entonces el contenido vive allí y las semillas ya no se publican.
+  - Con el backend encendido nunca se vuelve a las semillas: si falta `DATABASE_URL` o la base de
+    datos no responde, el build falla y sigue publicada la versión anterior.
+  - `parity.test.ts` comprueba que las semillas cargadas en la base de datos dan a las páginas
+    exactamente lo mismo que leídas del repositorio.
 - **Cambiar el esquema**: edita `src/core/db/schema/`, ejecuta `npm run db:generate` y sube la
   migración nueva junto con el cambio. Nunca se editan migraciones ya aplicadas.
-- **En producción son obligatorias** `DATABASE_URL`, `IP_HASH_SECRET` y `ALTCHA_HMAC_KEY` (ver
-  `.env.example`); sin ellas, el rate limit y el anti-replay quedan en memoria o los formularios
-  responden 503.
+- **En producción son obligatorias** `DATABASE_URL` e `IP_HASH_SECRET`, y `ALTCHA_HMAC_KEY` si los
+  formularios públicos están encendidos (ver `.env.example`); sin ellas, el rate limit y el
+  anti-replay quedan en memoria o los formularios responden 503.
 - **Pruebas**: la base de datos se prueba con PGlite (Postgres en memoria) y la API de GitHub con
   respuestas simuladas; no hace falta cuenta de Neon ni tokens.
 - **Comprobación de origen**: la hace `src/middleware.ts` (`originCheck`), no Astro
@@ -104,25 +144,43 @@ Cada `git push` a `main` la vuelve a publicar sola en uno o dos minutos; las dem
 vista previa con su propia dirección, sin tocar la web publicada. No hace falta activar GitHub Pages:
 tener la misma web en dos direcciones solo confunde a Google.
 
-## Añadir un concierto (provisional)
+### Reconstrucción diaria
 
-Hasta que esté el panel de administración, los conciertos se añaden en el código. Con el panel se
-crearán desde un formulario y la web se publicará sola; esta sección se actualizará entonces.
+Vercel Cron llama cada día a las 03:00 UTC a `/api/cron/daily` (`vercel.json`). Es la única ruta de
+`/api` que funciona con el backend apagado, y solo responde si la petición lleva `CRON_SECRET`.
 
-Para Google, cada concierto debe llevar los datos del cartel: quién toca y dónde, la imagen del
-cartel, la fecha, la hora de puertas y la sala.
+- **Con el backend apagado** (hoy): solo lanza el deploy hook (`VERCEL_DEPLOY_HOOK_URL`) para volver
+  a generar la web. Así, el día después de un concierto este pasa solo a "anteriores" y pierde las
+  entradas y el botón de calendario, sin tocar nada.
+- **Con el backend encendido**: además borra los datos personales que han cumplido su plazo de
+  conservación.
+- Las dos variables se configuran en Vercel (**Project → Settings → Environment Variables**), nunca en
+  el repositorio. Sin `VERCEL_DEPLOY_HOOK_URL` el cron responde bien, pero no reconstruye nada.
 
-- La hora de puertas va aparte (`doorTime`). La hora de inicio solo se pone si la banda la da; si no,
-  la fecha de inicio va sin hora.
+## Añadir un concierto (sin panel)
+
+Mientras el backend esté apagado, el contenido sale de las semillas de `src/core/content/seeds/`. Un
+concierto nuevo es un registro en `concerts.json`; su sala va en `venues.json` y su cartel en
+`media.json` (con los archivos en `public/img/`). Al subirlo a `main`, la web se publica sola.
+
+Cada concierto lleva los datos del cartel: quién toca y dónde, la imagen del cartel, la fecha, la
+hora de puertas y la sala. Todo dato nuevo necesita su fuente en `docs/fuentes.md`.
+
+- La hora de puertas va en `doors_at`. La hora de inicio (`starts_at`) solo se pone si la banda la
+  da; si no, Google recibe la fecha sin hora.
 - Las horas llevan la zona horaria de España: `+01:00` en invierno y `+02:00` en verano.
-- Los precios y el enlace de venta (`offers`) solo van en los conciertos futuros. Cuando el concierto
-  ha pasado, se quitan.
+- La dirección de la sala (`address`) solo si consta en una fuente.
+- El enlace de entradas solo se muestra mientras el concierto es futuro: cuando pasa, la
+  reconstrucción diaria lo quita sola (no hay que borrarlo a mano).
 
 Google solo destaca los conciertos futuros.
 
 ## Cambiar una foto o una fuente
 
 - Fotos (`public/img/`): el navegador las vuelve a comprobar en cada visita, así que puedes sustituir un archivo con el mismo nombre.
+  - Cada foto tiene varias versiones de distinto ancho (`-800`, `-1400`…), listadas en `media.json`. Al cambiar una foto hay que sustituir **todas** sus versiones, con las mismas medidas.
+  - Algunas fotos tienen también versión AVIF (campo `avif` en `media.json`, por ejemplo `grupo-bosque-bn-800.avif`). El navegador la prefiere a la WebP, así que si solo cambias la WebP seguirá viéndose la foto antigua: genera también las AVIF. Las pruebas comprueban que existen y que tienen las mismas medidas, no que sean la misma foto.
+- Documentos del EPK (`public/media/docs/`): PDF sin el correo escrito (las pruebas lo comprueban). Al sustituir uno, actualiza su `size` en `media.json`.
 - Fuentes (`public/fonts/`): se guardan un año en el navegador. Si alguna vez cambias una, ponle otro nombre al archivo y actualízalo en `src/styles/fonts.css`.
 
 ## Correo

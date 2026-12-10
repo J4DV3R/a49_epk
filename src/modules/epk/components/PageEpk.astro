@@ -3,15 +3,15 @@
  * Página `/epk` (WP9, RF-20 a RF-22) para salas, promotores y prensa: bios con botón de copiar,
  * kit de prensa (archivos sueltos y ZIP) y el bloque "Rider técnico" (rider, stage plot y
  * hospitality) con versión y fecha. Cada bloque
- * sale solo si tiene contenido aprobado.
+ * sale solo si tiene contenido aprobado. El h1 va en el primero; los bloques son h2 con tamaño de
+ * subtítulo.
  */
 import { site } from '@core/config/site';
-import { inLocale } from '@core/content/localized';
 import { formatDate } from '@core/domain/dates';
 import { t } from '@core/i18n';
 import { routeAlternates } from '@core/i18n/routes';
 import type { ModulePageProps } from '@core/modules';
-import { pageTitle } from '@core/pages';
+import { pageDescription, pageTitle } from '@core/pages';
 import Actions from '@ui/Actions.astro';
 import Button from '@ui/Button.astro';
 import CopyButton from '@ui/CopyButton.astro';
@@ -27,8 +27,7 @@ const { locale, path } = Astro.props;
 const { bios, kit, docs } = await epkContent(locale);
 /** Título completo de la página; el menú y el pie dicen solo "EPK" (`ui.nav.epk`). */
 const name = t('epk.title', locale);
-const description = inLocale(site.description, locale);
-if (!description) throw new Error(`Falta la descripción de la web en "${locale}"`);
+const description = pageDescription('epk.seo.description', locale);
 const zip = kit.length > 1 ? kitZipPath(locale) : undefined;
 /** El título de la página va en el primer bloque con contenido (sin bloques vacíos arriba). */
 const first = bios.length > 0 ? 'bios' : kit.length > 0 ? 'kit' : 'docs';
@@ -57,7 +56,9 @@ const details = (file: EpkFile) =>
       <h1 class="reveal">{name}</h1>
       {bios.map((bio) => (
         <div class="bio reveal">
-          <h2 id={`${bio.id}-titulo`}>{bio.title}</h2>
+          <h2 class="sub" id={`${bio.id}-titulo`}>
+            {bio.title}
+          </h2>
           <div id={bio.id} class="bio-text">
             {bio.paragraphs.map((paragraph) => (
               <p>{paragraph}</p>
@@ -74,7 +75,7 @@ const details = (file: EpkFile) =>
   {kit.length > 0 && (
     <Section id="kit">
       {first === 'kit' && <h1 class="reveal">{name}</h1>}
-      <h2 class="reveal">{t('epk.kit.title', locale)}</h2>
+      <h2 class="sub reveal">{t('epk.kit.title', locale)}</h2>
       <ul class="files">
         {kit.map((file) => (
           <li class="reveal">
@@ -97,7 +98,7 @@ const details = (file: EpkFile) =>
   {docs.length > 0 && (
     <Section id="tecnica">
       {first === 'docs' && <h1 class="reveal">{name}</h1>}
-      <h2 class="reveal">{t('epk.docs.title', locale)}</h2>
+      <h2 class="sub reveal">{t('epk.docs.title', locale)}</h2>
       <ul class="files">
         {docs.map((file) => (
           <li class="reveal">
@@ -119,8 +120,10 @@ const details = (file: EpkFile) =>
     max-width: 70ch;
   }
 
-  .bio h2 {
-    font-size: clamp(28px, 3.5vw, 44px);
+  /* Los bloques son subtítulos del h1 "Electronic Press Kit", no títulos de su tamaño (USR 2026-12-10) */
+  h2.sub {
+    font-size: clamp(32px, 4vw, 52px);
+    margin-bottom: 8px;
   }
 
   .bio-text p {

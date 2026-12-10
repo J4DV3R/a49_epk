@@ -92,6 +92,8 @@ export interface MediaVariant {
   path: string;
   width: number;
   height: number;
+  /** La misma variante en AVIF (mismas medidas), para fotos con mucho grano. */
+  avif?: string;
 }
 
 export const media = pgTable('media', {
@@ -129,6 +131,8 @@ export const members = pgTable('members', {
   /** Sin bio individual no hay ficha (R-04b). */
   bio: localized('bio'),
   photo_id: text('photo_id').references(() => media.id, { onDelete: 'set null' }),
+  /** Usuario de Instagram, sin `@` (AMP-1): enlace bajo el retrato y `sameAs` de la persona. */
+  instagram: text('instagram'),
   sort_order: sortOrder(),
   status: status(),
   ...timestamps,

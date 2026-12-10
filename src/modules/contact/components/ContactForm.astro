@@ -3,7 +3,7 @@
  * Formulario público de contacto (WP8). Solo se pinta cuando `capabilities.mail` está activo;
  * con el correo apagado (`false`) no genera HTML ni carga JavaScript en la portada.
  */
-import { getCapabilities } from '@core/capabilities';
+import { publicFormsEnabled } from '@core/capabilities';
 import { t } from '@core/i18n';
 import type { Locale } from '@core/i18n/locales';
 import Actions from '@ui/Actions.astro';
@@ -19,7 +19,7 @@ interface Props {
 
 const { locale: override } = Astro.props;
 const locale = resolveLocale(Astro.currentLocale, override);
-const mailEnabled = getCapabilities().mail;
+const mailEnabled = publicFormsEnabled();
 ---
 
 {mailEnabled && (

@@ -14,7 +14,8 @@
     "contact.form.errorCaptcha": "No pudimos validar la comprobación antispam. Inténtalo de nuevo.",
     "contact.form.errorGeneric": "No se ha podido enviar el mensaje ahora mismo.",
     "contact.form.fallback": "También puedes pulsar \"Ver correo\" más arriba o escribirnos desde Linktree.",
-    "contact.form.honeypot": "No rellenar este campo"
+    "contact.form.honeypot": "No rellenar este campo",
+    "contact.seo.description": "Contacto y contratación de A-49, banda de Sevilla: para organizar una actuación o hablar con la banda, por correo o en Instagram (@what.the.a49)."
   },
   "en": {}
 }

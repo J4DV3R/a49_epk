@@ -1,6 +1,6 @@
 ---
 import '@core/auth/admin.css';
-import { getCapabilities } from '@core/capabilities';
+import { publicFormsEnabled } from '@core/capabilities';
 import { t } from '@core/i18n';
 import { DEFAULT_LOCALE } from '@core/i18n/locales';
 import Actions from '@ui/Actions.astro';
@@ -10,7 +10,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
 export const prerender = false;
 
-if (!getCapabilities().mail) {
+if (!publicFormsEnabled()) {
   return new Response('Not Found', {
     status: 404,
     headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },

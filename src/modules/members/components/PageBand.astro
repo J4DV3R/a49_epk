@@ -10,7 +10,7 @@ import { inLocale } from '@core/content/localized';
 import { pageView } from '@core/content/view';
 import { formatDate } from '@core/domain/dates';
 import type { ModulePageProps } from '@core/modules';
-import { pageTitle } from '@core/pages';
+import { pageDescription, pageTitle } from '@core/pages';
 import { listConcerts, listVenues, splitPublishedConcerts } from '@modules/concerts/schema';
 import { concertReport, venueOf } from '@modules/concerts/view';
 import HomeSectionPress from '@modules/press/components/HomeSectionPress.astro';
@@ -54,7 +54,14 @@ const portraits: PortraitProps[] = members.map((member) => {
   const photo = view.image(member.photo_id);
   const role = inLocale(member.role, locale);
   if (!role) throw new Error(`Falta el rol de "${member.name}" en "${locale}"`);
-  return { image: photo.image, alt: photo.alt, name: member.name, role, tone: photo.tone };
+  return {
+    image: photo.image,
+    alt: photo.alt,
+    name: member.name,
+    role,
+    instagram: member.instagram ?? undefined,
+    tone: photo.tone,
+  };
 });
 
 // Crónicas de conciertos ya celebrados, de la más reciente a la más antigua
@@ -86,8 +93,7 @@ const chronicles = splitPublishedConcerts(concerts).past.flatMap((concert) => {
 });
 
 const name = uiText('ui.nav.band', locale);
-const description = inLocale(site.description, locale);
-if (!description) throw new Error(`Falta la descripción de la web en "${locale}"`);
+const description = pageDescription('members.seo.description', locale);
 const sections = [
   { href: `#${band.id}`, label: uiText('ui.nav.band', locale) },
   { href: `#${six.id}`, label: uiText('ui.nav.six', locale) },

@@ -13,6 +13,15 @@ import type { Locale } from '@core/i18n/locales';
 
 const localizedText = z.strictObject(localized(trimmedText).shape);
 
+/** Usuario de Instagram sin `@`: letras, números, puntos y guiones bajos (máx. 30). */
+const instagramHandle = z
+  .string()
+  .trim()
+  .regex(/^[a-z0-9._]{1,30}$/, 'Usuario de Instagram sin @ (letras minúsculas, números, . y _)');
+
+/** Perfil de Instagram de un usuario. */
+export const instagramUrl = (handle: string) => `https://www.instagram.com/${handle}/`;
+
 const memberFields = {
   id: slugId,
   slug: slugId,
@@ -21,6 +30,7 @@ const memberFields = {
   /** Bio individual: sin ella no hay ficha de miembro (R-04b). */
   bio: localizedText.nullable().optional(),
   photo_id: slugId.nullable().optional(),
+  instagram: instagramHandle.nullable().optional(),
   sort_order: sortOrderSchema,
   status: publicationStatusSchema,
 };
@@ -37,6 +47,7 @@ export const memberUpdateSchema = membersBase.update
     role: localizedText.optional(),
     bio: memberFields.bio,
     photo_id: memberFields.photo_id,
+    instagram: memberFields.instagram,
     sort_order: sortOrderSchema.optional(),
     status: publicationStatusSchema.optional(),
   })

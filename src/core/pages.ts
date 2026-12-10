@@ -1,4 +1,6 @@
-import { t } from '@core/i18n';
+import { site } from '@core/config/site';
+import { inLocale } from '@core/content/localized';
+import { hasText, t } from '@core/i18n';
 import type { Locale } from '@core/i18n/locales';
 import { HOME_ROUTE, localePrefix, routePath } from '@core/i18n/routes';
 import type { HomeSection, ModulePage, ModuleRegistry } from '@core/modules';
@@ -92,4 +94,15 @@ export function oneLine(text: string): string {
 /** Título de una página interior: `Conciertos · A-49` (la portada lleva el título de la web). */
 export function pageTitle(name: string, siteName: string): string {
   return `${oneLine(name)} · ${siteName}`;
+}
+
+/**
+ * Descripción de una página interior para Google: la suya (`<módulo>.seo.description`) o, si no
+ * existe en el idioma, la de la web.
+ */
+export function pageDescription(key: string, locale: Locale): string {
+  if (hasText(key, locale)) return t(key, locale);
+  const description = inLocale(site.description, locale);
+  if (!description) throw new Error(`Falta la descripción de la web en "${locale}"`);
+  return description;
 }

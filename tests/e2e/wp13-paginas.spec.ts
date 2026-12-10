@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { publishingProblem } from '../../src/core/seo/guards';
+import { applyChanges } from '../../src/core/seo/jsonld/__fixtures__/changes';
 
 /**
  * QA WP13 · Reparto en páginas (MVP). Sustituye a la paridad de la portada de una página (WP5):
@@ -30,14 +31,13 @@ const NAV_PATHS: readonly string[] = [
   '/contacto/',
 ];
 
+// El mismo JSON-LD esperado que las pruebas unitarias: el de main con los cambios con fuente.
 function expectedMainJsonLd(): Record<string, unknown> {
   const raw = readFileSync(
     new URL('../../src/core/seo/jsonld/__fixtures__/main-d8abd88.jsonld.json', import.meta.url),
     'utf8',
   );
-  const parsed = JSON.parse(raw) as { event: { startDate: string }[] };
-  for (const event of parsed.event) event.startDate = event.startDate.slice(0, 10);
-  return parsed;
+  return applyChanges(JSON.parse(raw));
 }
 
 async function jsonLdTypes(page: Page): Promise<string[]> {
@@ -102,7 +102,9 @@ test.describe('WP13 · Páginas del MVP', () => {
   }) => {
     await page.goto('/');
     await expect(page.locator('h1 img')).toHaveAttribute('alt', '');
-    await expect(page.locator('h1 .sr-only')).toHaveText('A-49 · Banda de rock de Sevilla');
+    await expect(page.locator('h1 .sr-only')).toHaveText(
+      'A-49 · Rock alternativo, funk y punk desde Sevilla',
+    );
     await expect(page.getByRole('heading', { name: 'Nos vemos en directo' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Síguenos' })).toBeVisible();
     // "La banda" vuelve como bloque breve con enlace a /banda (WP9); las secciones completas no.
@@ -142,16 +144,22 @@ test.describe('WP13 · Páginas del MVP', () => {
     await expect(page.locator('#gigs-past .gig')).toHaveCount(2);
     await page
       .locator('#gigs-past')
-      .getByRole('link', { name: 'Sala Malandar', exact: true })
+      .getByRole('link', { name: 'Malandar Music Club', exact: true })
       .click();
     await expect(page).toHaveURL(/\/conciertos\/malandar-2026-05-01\/$/);
-    await expect(page.locator('h1')).toHaveText('A-49 en Sala Malandar');
+    await expect(page.locator('h1')).toHaveText('A-49 en Malandar Music Club');
     await expect(page.getByText('Apertura de puertas: 19:30')).toBeVisible();
     for (const band of ['A-49', 'Sierpes', 'Anthill', 'Eighteen Weeks']) {
       await expect(page.locator('.lineup')).toContainText(band);
     }
     await expect(page.getByRole('link', { name: 'Entradas' })).toHaveCount(0);
-    await expect(page.locator('main')).not.toContainText('€');
+    // Precios del cartel (USR 2026-12-10), dirección con enlace al mapa y crédito del cartel.
+    await expect(page.getByText('Entradas: 6 € online · 8 € en taquilla')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Calle Torneo, 43, Sevilla' })).toHaveAttribute(
+      'href',
+      /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=Malandar/,
+    );
+    await expect(page.getByText('Cartel: @33spacioblanco')).toBeVisible();
     expect(await jsonLdTypes(page)).toEqual(['MusicEvent', 'BreadcrumbList']);
   });
 
@@ -172,27 +180,21 @@ test.describe('WP13 · Páginas del MVP', () => {
     await expect(page).toHaveURL(/\/prensa\/$/);
     await expect(page.locator('blockquote')).toContainText('primer paso sobre un escenario');
     await expect(
-      page.getByRole('img', { name: 'Primer concierto de A-49, en la sala Malandar' }),
+      page.getByRole('img', { name: 'Primer concierto de A-49, en Malandar Music Club' }),
     ).toBeVisible();
   });
 
-  test('CU-02: calendarios en la ficha de un concierto pasado (solo el feed) y .ics servidos', async ({
+  test('CU-02: sin calendarios en la ficha de un concierto pasado; feed en /conciertos y .ics servidos', async ({
     page,
     request,
   }) => {
-    // Los dos conciertos de las semillas ya pasaron: la ficha no ofrece "Añadir al calendario"
-    // (eso lo cubre el test de <CalendarLinks>), pero sí la suscripción al feed.
+    // Los dos conciertos de las semillas ya pasaron: su ficha no ofrece ningún calendario
+    // (USR 2026-12-10); los de un concierto futuro los cubre el test de <CalendarLinks>.
     await page.goto('/conciertos/fun-club-2026-12-04/');
     await expect(page.getByRole('group', { name: 'Añadir al calendario' })).toHaveCount(0);
-    const feed = page.getByRole('group', { name: 'Suscribirse al calendario de conciertos' });
-    await expect(feed.getByRole('link', { name: 'Google Calendar' })).toHaveAttribute(
-      'href',
-      'https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fa49epk.vercel.app%2Fconciertos.ics',
-    );
-    await expect(feed.getByRole('link', { name: 'Apple, Outlook y otros' })).toHaveAttribute(
-      'href',
-      'webcal://a49epk.vercel.app/conciertos.ics',
-    );
+    await expect(
+      page.getByRole('group', { name: 'Suscribirse al calendario de conciertos' }),
+    ).toHaveCount(0);
     for (const [href, uid] of [
       ['/conciertos/fun-club-2026-12-04.ics', 'fun-club-2026-12-04'],
       ['/conciertos.ics', 'malandar-2026-05-01'],
@@ -207,11 +209,15 @@ test.describe('WP13 · Páginas del MVP', () => {
 
     await page.goto('/conciertos/');
     await expect(page.getByRole('group', { name: 'Añadir al calendario' })).toHaveCount(0);
-    await expect(
-      page
-        .getByRole('group', { name: 'Suscribirse al calendario de conciertos' })
-        .getByRole('link', { name: 'Google Calendar' }),
-    ).toBeVisible();
+    const feed = page.getByRole('group', { name: 'Suscribirse al calendario de conciertos' });
+    await expect(feed.getByRole('link', { name: 'Google Calendar' })).toHaveAttribute(
+      'href',
+      'https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fa49epk.vercel.app%2Fconciertos.ics',
+    );
+    await expect(feed.getByRole('link', { name: 'Apple, Outlook y otros' })).toHaveAttribute(
+      'href',
+      'webcal://a49epk.vercel.app/conciertos.ics',
+    );
   });
 
   test('el cartel del listado lleva a la ficha, el visor solo en la ficha, y "Ver correo"', async ({

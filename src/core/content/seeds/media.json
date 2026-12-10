@@ -6,7 +6,7 @@
     "content_type": "image/webp",
     "width": 2000,
     "height": 1125,
-    "alt": { "es": "A-49 en directo en la sala Malandar" },
+    "alt": { "es": "A-49 en directo en Malandar Music Club" },
     "variants": [
       { "path": "/img/banda-directo-800.webp", "width": 800, "height": 450 },
       { "path": "/img/banda-directo-1400.webp", "width": 1400, "height": 788 },
@@ -132,7 +132,7 @@
     "content_type": "image/webp",
     "width": 800,
     "height": 1000,
-    "alt": { "es": "Nico, teclados de A-49" },
+    "alt": { "es": "Nico, teclado de A-49" },
     "bw_filter": "brightness(.94) contrast(1.1)",
     "variants": [
       { "path": "/img/retrato-nico-400.webp", "width": 400, "height": 500 },
@@ -146,7 +146,7 @@
     "content_type": "image/webp",
     "width": 1600,
     "height": 901,
-    "alt": { "es": "Primer concierto de A-49, en la sala Malandar" },
+    "alt": { "es": "Primer concierto de A-49, en Malandar Music Club" },
     "variants": [
       { "path": "/img/primer-paso-malandar-800.webp", "width": 800, "height": 450 },
       { "path": "/img/primer-paso-malandar-1200.webp", "width": 1200, "height": 676 },
@@ -161,9 +161,20 @@
     "width": 1000,
     "height": 1414,
     "alt": { "es": "Cartel del concierto en Fun Club" },
+    "credit": "@33spacioblanco",
     "variants": [
-      { "path": "/img/cartel-funclub-500.webp", "width": 500, "height": 707 },
-      { "path": "/img/cartel-funclub-1000.webp", "width": 1000, "height": 1414 }
+      {
+        "path": "/img/cartel-funclub-500.webp",
+        "width": 500,
+        "height": 707,
+        "avif": "/img/cartel-funclub-500.avif"
+      },
+      {
+        "path": "/img/cartel-funclub-1000.webp",
+        "width": 1000,
+        "height": 1414,
+        "avif": "/img/cartel-funclub-1000.avif"
+      }
     ]
   },
   {
@@ -173,10 +184,21 @@
     "content_type": "image/webp",
     "width": 1000,
     "height": 1414,
-    "alt": { "es": "Cartel del concierto en Sala Malandar" },
+    "alt": { "es": "Cartel del concierto en Malandar Music Club" },
+    "credit": "@33spacioblanco",
     "variants": [
-      { "path": "/img/cartel-malandar-500.webp", "width": 500, "height": 707 },
-      { "path": "/img/cartel-malandar-1000.webp", "width": 1000, "height": 1414 }
+      {
+        "path": "/img/cartel-malandar-500.webp",
+        "width": 500,
+        "height": 707,
+        "avif": "/img/cartel-malandar-500.avif"
+      },
+      {
+        "path": "/img/cartel-malandar-1000.webp",
+        "width": 1000,
+        "height": 1414,
+        "avif": "/img/cartel-malandar-1000.avif"
+      }
     ]
   },
   {
@@ -217,9 +239,24 @@
     "height": 1345,
     "alt": { "es": "Los integrantes de A-49 de pie en el bosque" },
     "variants": [
-      { "path": "/img/grupo-bosque-gracias-800.webp", "width": 800, "height": 538 },
-      { "path": "/img/grupo-bosque-gracias-1400.webp", "width": 1400, "height": 941 },
-      { "path": "/img/grupo-bosque-gracias-2000.webp", "width": 2000, "height": 1345 }
+      {
+        "path": "/img/grupo-bosque-gracias-800.webp",
+        "width": 800,
+        "height": 538,
+        "avif": "/img/grupo-bosque-gracias-800.avif"
+      },
+      {
+        "path": "/img/grupo-bosque-gracias-1400.webp",
+        "width": 1400,
+        "height": 941,
+        "avif": "/img/grupo-bosque-gracias-1400.avif"
+      },
+      {
+        "path": "/img/grupo-bosque-gracias-2000.webp",
+        "width": 2000,
+        "height": 1345,
+        "avif": "/img/grupo-bosque-gracias-2000.avif"
+      }
     ]
   },
   {
@@ -228,5 +265,12 @@
     "path": "/media/docs/a49-rider-tecnico.pdf",
     "content_type": "application/pdf",
     "size": 1150184
+  },
+  {
+    "id": "dossier",
+    "kind": "document",
+    "path": "/media/docs/a49-dossier.pdf",
+    "content_type": "application/pdf",
+    "size": 15678414
   }
 ]

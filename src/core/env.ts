@@ -17,6 +17,10 @@ export const envSchema = {
   // todas las rutas (parseBackendEnabled, en core/http/backendGate.ts).
   BACKEND_ENABLED: envField.string(optionalSecret),
 
+  // Formularios públicos (contacto, contratación, newsletter): solo "true" los enciende. Sin él,
+  // sus rutas dan 404 y no se pintan aunque el backend (panel) esté encendido.
+  PUBLIC_FORMS_ENABLED: envField.string(optionalSecret),
+
   // Base de datos: Postgres en Neon (UE)
   DATABASE_URL: envField.string(optionalSecret),
 

@@ -88,6 +88,7 @@ function personNode(input: PersonInput, site: SiteConfig): JsonLdNode {
     url: page(input.path, site),
     image: resource(input.image, site),
     description: input.description,
+    sameAs: input.sameAs?.length ? [...input.sameAs] : undefined,
   });
 }
 

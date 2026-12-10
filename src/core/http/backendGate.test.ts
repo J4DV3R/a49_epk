@@ -1,6 +1,14 @@
 import type { APIContext } from 'astro';
 import { describe, expect, it, vi } from 'vitest';
-import { backendGate, isAlwaysOnPath, isBackendPath, normalizePath } from './backendGate';
+import {
+  backendGate,
+  isAlwaysOnPath,
+  isBackendPath,
+  isPublicFormPath,
+  normalizePath,
+  parsePublicFormsEnabled,
+  publicFormsGate,
+} from './backendGate';
 
 describe('interruptor del backend (BACKEND_ENABLED)', () => {
   it.each([
@@ -78,6 +86,96 @@ describe('interruptor del backend (BACKEND_ENABLED)', () => {
   it('encendido: deja pasar el backend', async () => {
     const next = vi.fn(async () => new Response('ruta'));
     const response = await backendGate(() => true)(context('/api/altcha/challenge'), next);
+    expect(await response?.text()).toBe('ruta');
+  });
+});
+
+describe('interruptor de los formularios públicos (PUBLIC_FORMS_ENABLED)', () => {
+  const context = (path: string) => ({ url: new URL(`https://a49.test${path}`) }) as APIContext;
+
+  it.each([
+    '/api/contact',
+    '/api/booking',
+    '/api/newsletter',
+    '/api/newsletter/confirm',
+    '/api/newsletter/unsubscribe',
+    '/api/altcha/challenge',
+    '/API/Contact',
+    '//api//booking',
+    '/%61pi/newsletter',
+    '/api/%63ontact',
+    '/\\api\\altcha/challenge',
+    '/api;x/contact',
+    '/api/contact;x',
+    '/api/contact.json',
+  ])('%s es de un formulario público', (path) => {
+    expect(isPublicFormPath(path)).toBe(true);
+  });
+
+  it.each([
+    '/api/auth/login',
+    '/api/account',
+    '/api/admin/modules',
+    '/api/admin/newsletter/export',
+    '/api/cron/daily',
+    '/admin',
+    '/api/contactos',
+    '/contacto',
+    '/newsletter/confirmar',
+  ])('%s no es de un formulario público', (path) => {
+    expect(isPublicFormPath(path)).toBe(false);
+  });
+
+  it('solo "true" lo enciende; una errata lo apaga y avisa', () => {
+    const warn = vi.fn();
+    expect(parsePublicFormsEnabled('true', warn)).toBe(true);
+    expect(parsePublicFormsEnabled(' TRUE ', warn)).toBe(true);
+    expect(parsePublicFormsEnabled(undefined, warn)).toBe(false);
+    expect(parsePublicFormsEnabled('false', warn)).toBe(false);
+    expect(warn).not.toHaveBeenCalled();
+    expect(parsePublicFormsEnabled('si', warn)).toBe(false);
+    expect(warn).toHaveBeenCalledOnce();
+  });
+
+  it('panel encendido y formularios apagados: los formularios dan 404 y el panel pasa', async () => {
+    const next = vi.fn(async () => new Response('ruta'));
+    const backend = backendGate(() => true);
+    const forms = publicFormsGate(() => false);
+    const run = async (path: string) => {
+      const response = await backend(
+        context(path),
+        async () => (await forms(context(path), next)) as Response,
+      );
+      return response as Response;
+    };
+    for (const path of [
+      '/api/contact',
+      '/api/booking',
+      '/api/newsletter',
+      '/api/newsletter/confirm',
+      '/api/altcha/challenge',
+      '/API//Contact',
+      '/%61pi/booking',
+    ]) {
+      const response = await run(path);
+      expect(response.status, path).toBe(404);
+      expect(response.headers.get('Cache-Control')).toBe('no-store');
+    }
+    expect(next).not.toHaveBeenCalled();
+    for (const path of [
+      '/admin',
+      '/admin/login',
+      '/api/auth/login',
+      '/api/account',
+      '/api/admin/modules',
+    ]) {
+      expect(await (await run(path)).text(), path).toBe('ruta');
+    }
+  });
+
+  it('formularios encendidos: dejan pasar sus rutas', async () => {
+    const next = vi.fn(async () => new Response('ruta'));
+    const response = await publicFormsGate(() => true)(context('/api/contact'), next);
     expect(await response?.text()).toBe('ruta');
   });
 });

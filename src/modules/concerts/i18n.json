@@ -2,6 +2,10 @@
   "es": {
     "concerts.detail.doors": "Apertura de puertas: {time}",
     "concerts.detail.lineup": "En el cartel",
+    "concerts.detail.prices": "Entradas: {prices}",
+    "concerts.detail.price.online": "{price} online",
+    "concerts.detail.price.door": "{price} en taquilla",
+    "concerts.detail.poster_credit": "Cartel: {credit}",
     "concerts.ics.event": "Añadir al calendario",
     "concerts.ics.feed": "Suscribirse al calendario de conciertos",
     "concerts.calendar.google": "Google Calendar",
@@ -9,7 +13,8 @@
     "concerts.home.next": "Próximo concierto",
     "concerts.home.last": "Último concierto",
     "concerts.home.all": "Ver todos los conciertos",
-    "concerts.detail.gallery": "Ver la galería"
+    "concerts.detail.gallery": "Ver la galería",
+    "concerts.seo.description": "Conciertos de A-49, banda de rock alternativo, funk y punk de Sevilla: próximas fechas con entradas y calendario, y conciertos anteriores con su cartel."
   },
   "en": {}
 }

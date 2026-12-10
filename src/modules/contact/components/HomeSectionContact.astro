@@ -3,7 +3,7 @@
  * Sección "Contacto y contratación" en portada: redes desde `site.social`, botón "Ver correo"
  * (sin escribir la dirección en el HTML) y foto circular en blanco y negro.
  */
-import { getCapabilities } from '@core/capabilities';
+import { publicFormsEnabled } from '@core/capabilities';
 import type { SocialProfile } from '@core/config/site';
 import ContactForm from './ContactForm.astro';
 import type { Locale } from '@core/i18n/locales';
@@ -44,7 +44,7 @@ const {
 } = Astro.props;
 const Heading = level === 1 ? 'h1' : 'h2';
 const locale = resolveLocale(Astro.currentLocale, override);
-const mailEnabled = getCapabilities().mail;
+const mailEnabled = publicFormsEnabled();
 ---
 
 <Section id={id}>

@@ -144,6 +144,7 @@
   "panel.field.role": "Rol o instrumento",
   "panel.field.bio": "Biografía",
   "panel.field.photo_id": "ID de foto",
+  "panel.field.instagram": "Instagram (usuario, sin @)",
   "panel.field.sort_order": "Orden",
   "panel.field.status": "Estado de publicación",
   "panel.field.date": "Fecha (DD-MM-AAAA)",
