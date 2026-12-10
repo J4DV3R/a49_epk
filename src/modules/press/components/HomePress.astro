@@ -1,41 +1,41 @@
 ---
 /**
  * Bloque de portada de prensa (WP9, petición del usuario 2026-12-09): la primera mención
- * publicada con cita, con su enlace a la publicación, y el botón a `/prensa`.
+ * publicada con cita, con su enlace a la publicación, su foto al lado como en `/prensa` (petición
+ * del usuario 2026-12-10) y el botón a `/prensa`.
  */
-import { inLocale } from '@core/content/localized';
-import { isPublished } from '@core/domain/visibility';
+import { pageView } from '@core/content/view';
 import { routePath } from '@core/i18n/routes';
 import type { HomeSectionProps } from '@core/modules';
 import Actions from '@ui/Actions.astro';
 import Button from '@ui/Button.astro';
-import Quote from '@ui/Quote.astro';
 import Section from '@ui/Section.astro';
 import { uiText } from '@ui/text';
 import { PRESS_ROUTE } from '../routes';
 import { listPress } from '../schema';
+import { mentionView, publishedMentions } from '../view';
+import Mention from './Mention.astro';
 
 type Props = HomeSectionProps;
 
 const { locale } = Astro.props;
-const mention = (await listPress())
-  .filter((item) => isPublished.isSatisfiedBy(item))
-  .find((item) => item.quote && inLocale(item.quote, locale));
-const quote = mention?.quote ? inLocale(mention.quote, locale) : undefined;
+const [view, press] = await Promise.all([pageView(locale), listPress()]);
+const mention = publishedMentions(press)
+  .map((item) => mentionView(item, view))
+  .find((item) => item.quote);
 const pressPath = routePath(PRESS_ROUTE, locale);
 ---
 
-{mention && quote && (
+{mention && (
   <Section id="inicio-prensa">
-    <Quote cite={{ href: mention.url, label: `${mention.outlet}, ${mention.title}` }} reveal>
-      {quote}
-    </Quote>
-    {pressPath && (
-      <Actions reveal={0.1}>
-        <Button href={pressPath} variant="ghost">
-          {uiText('ui.nav.press', locale)}
-        </Button>
-      </Actions>
-    )}
+    <Mention mention={mention}>
+      {pressPath && (
+        <Actions reveal={0.1}>
+          <Button href={pressPath} variant="ghost">
+            {uiText('ui.nav.press', locale)}
+          </Button>
+        </Actions>
+      )}
+    </Mention>
   </Section>
 )}

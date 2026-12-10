@@ -153,11 +153,9 @@ Los datos de cada concierto están en §4.
 - **Botones** (WEB:482-483): `Entradas` (oculto si no hay próximo concierto) y `Síguenos`, que lleva al Linktree. Antes era "Síguenos en Instagram"; se cambió el 2026-12-06 (USR, `GIT 39d0f90`).
 - **Foto de fondo** (WEB:476): `grupo-bosque-gracias`, con alt `Los integrantes de A-49 de pie en el bosque`. Es la foto de DOS pág. 10, sin el rótulo "Gracias".
 
-### 2.11 Bio corta del EPK (sección `bio-corta`)
+### 2.11 Bio corta del EPK (retirada)
 
-- **Título:** `Bio corta`.
-- **Texto:** `A-49 es una banda de Sevilla formada por seis músicos que mezcla rock alternativo, funk y punk con matices de rock progresivo, metal y jazz fusion. Dio su primer concierto el 1 de mayo de 2026 en Malandar Music Club.`
-- **Fuente:** redactada a partir de DOS págs. 3, 5 y 8 y de §4.2 (nombre de la sala); aprobada por el usuario el 2026-12-10 (opción A de `docs/textos-pendientes.md`, la recomendada). Resuelve la duda 1.
+Aprobada el 2026-12-10 (opción A de `docs/textos-pendientes.md`) y retirada ese mismo día a petición del usuario ("me parece innecesario"): `/epk` no lleva bios.
 
 ### 2.10 Textos de interfaz
 

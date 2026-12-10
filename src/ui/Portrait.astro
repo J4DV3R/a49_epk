@@ -125,19 +125,21 @@ const { image, alt, name, role, instagram, tone, sizes, delay = 0 } = Astro.prop
     line-height: 1;
   }
 
+  /* Con aspecto de enlace (USR 2026-12-10): subrayado siempre, rojo al pasar o enfocar */
   .member figcaption .handle {
     display: inline-block;
     margin-top: 4px;
     padding-block: 10px;
     font-size: 14px;
-    color: var(--muted);
-    text-decoration: none;
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: var(--red-soft);
+    text-underline-offset: 4px;
   }
 
   .member figcaption .handle:hover,
   .member figcaption .handle:focus-visible {
-    color: var(--fg);
-    text-decoration: underline;
+    color: var(--red-soft);
   }
 
   .member figcaption span {

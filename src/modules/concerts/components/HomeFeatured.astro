@@ -1,50 +1,92 @@
 ---
 /**
- * Bloque de portada del concierto destacado (WP9, petición del usuario 2026-12-09): el próximo,
- * con Entradas si las tiene, o, si no hay ninguno, el último. Es la fila del listado (cartel,
- * fecha, sala y ciudad, con enlace a la ficha) con su rótulo, más el enlace a `/conciertos`.
+ * Bloque de portada del concierto destacado (WP9, ampliado a petición del usuario 2026-12-10):
+ * el próximo o, si no hay ninguno anunciado, el último. Lleva lo mismo que la ficha (nombre,
+ * fecha, sala, dirección, puertas, precios y bandas, con `ConcertInfo`) y el cartel grande, que
+ * con el nombre lleva a la ficha; Entradas solo si es futuro, y el enlace a `/conciertos`.
  */
+import { listMedia } from '@core/content/media';
+import { inLocale } from '@core/content/localized';
 import { pageView } from '@core/content/view';
 import { t } from '@core/i18n';
 import { routePath } from '@core/i18n/routes';
 import type { HomeSectionProps } from '@core/modules';
 import Actions from '@ui/Actions.astro';
 import Button from '@ui/Button.astro';
-import EventList from '@ui/EventList.astro';
+import Row from '@ui/Row.astro';
 import Section from '@ui/Section.astro';
+import { uiText } from '@ui/text';
 import { CONCERTS_ROUTE } from '../routes';
 import { listConcerts, listVenues, splitPublishedConcerts } from '../schema';
-import { concertEventItem } from '../view';
+import { concertPath, concertPoster, venueOf } from '../view';
+import ConcertInfo from './ConcertInfo.astro';
+import ConcertPoster from './ConcertPoster.astro';
 
 type Props = HomeSectionProps;
 
 const { locale } = Astro.props;
-const [view, concerts, venues] = await Promise.all([
+const [view, concerts, venues, media] = await Promise.all([
   pageView(locale),
   listConcerts(),
   listVenues(),
+  listMedia(),
 ]);
 const { upcoming, past } = splitPublishedConcerts(concerts);
 const next = upcoming[0];
 const concert = next ?? past[0];
-const item = concert && concertEventItem(concert, venues, view, Boolean(next));
+const venue = concert && venueOf(concert, venues);
+const name = concert && inLocale(concert.name, locale);
+const href = concert && concertPath(concert, locale);
+const poster = concert && concertPoster(concert, view, 800);
+const credit = concert?.poster_id ? media.get(concert.poster_id)?.credit : undefined;
 const listPath = routePath(CONCERTS_ROUTE, locale);
 ---
 
-{item && (
+{concert && venue && name && (
   <Section id="inicio-concierto">
-    <EventList
-      variant={next ? 'upcoming' : 'past'}
-      label={t(next ? 'concerts.home.next' : 'concerts.home.last', locale)}
-      items={[item]}
-      locale={locale}
-    />
-    {listPath && (
-      <Actions reveal={0.1}>
-        <Button href={listPath} variant="ghost">
-          {t('concerts.home.all', locale)}
-        </Button>
-      </Actions>
-    )}
+    <Row align="start">
+      <div>
+        <p class="eyebrow reveal">
+          {t(next ? 'concerts.home.next' : 'concerts.home.last', locale)}
+        </p>
+        <h2 class="reveal">{href ? <a href={href}>{name}</a> : name}</h2>
+        <ConcertInfo concert={concert} venue={venue} locale={locale} />
+        {((next && concert.tickets_url) || listPath) && (
+          <Actions reveal={0.25}>
+            {next && concert.tickets_url && (
+              <Button href={concert.tickets_url} external>
+                {uiText('ui.concerts.tickets', locale)}
+              </Button>
+            )}
+            {listPath && (
+              <Button href={listPath} variant="ghost">
+                {t('concerts.home.all', locale)}
+              </Button>
+            )}
+          </Actions>
+        )}
+      </div>
+      {poster && (
+        <ConcertPoster
+          poster={poster}
+          href={href}
+          label={uiText('ui.event.poster', locale, { venue: venue.name })}
+          locale={locale}
+          credit={credit}
+        />
+      )}
+    </Row>
   </Section>
 )}
+
+<style>
+  h2 a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  h2 a:hover,
+  h2 a:focus-visible {
+    text-decoration: underline;
+  }
+</style>

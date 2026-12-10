@@ -3,7 +3,8 @@
  * Página `/epk` (WP9, RF-20 a RF-22) para salas, promotores y prensa: bios con botón de copiar,
  * kit de prensa (archivos sueltos y ZIP) y el bloque "Rider técnico" (rider, stage plot y
  * hospitality) con versión y fecha. Cada bloque
- * sale solo si tiene contenido aprobado.
+ * sale solo si tiene contenido aprobado. El h1 va en el primero; los bloques son h2 con tamaño de
+ * subtítulo.
  */
 import { site } from '@core/config/site';
 import { formatDate } from '@core/domain/dates';
@@ -55,7 +56,9 @@ const details = (file: EpkFile) =>
       <h1 class="reveal">{name}</h1>
       {bios.map((bio) => (
         <div class="bio reveal">
-          <h2 id={`${bio.id}-titulo`}>{bio.title}</h2>
+          <h2 class="sub" id={`${bio.id}-titulo`}>
+            {bio.title}
+          </h2>
           <div id={bio.id} class="bio-text">
             {bio.paragraphs.map((paragraph) => (
               <p>{paragraph}</p>
@@ -72,7 +75,7 @@ const details = (file: EpkFile) =>
   {kit.length > 0 && (
     <Section id="kit">
       {first === 'kit' && <h1 class="reveal">{name}</h1>}
-      <h2 class="reveal">{t('epk.kit.title', locale)}</h2>
+      <h2 class="sub reveal">{t('epk.kit.title', locale)}</h2>
       <ul class="files">
         {kit.map((file) => (
           <li class="reveal">
@@ -95,7 +98,7 @@ const details = (file: EpkFile) =>
   {docs.length > 0 && (
     <Section id="tecnica">
       {first === 'docs' && <h1 class="reveal">{name}</h1>}
-      <h2 class="reveal">{t('epk.docs.title', locale)}</h2>
+      <h2 class="sub reveal">{t('epk.docs.title', locale)}</h2>
       <ul class="files">
         {docs.map((file) => (
           <li class="reveal">
@@ -117,8 +120,10 @@ const details = (file: EpkFile) =>
     max-width: 70ch;
   }
 
-  .bio h2 {
-    font-size: clamp(28px, 3.5vw, 44px);
+  /* Los bloques son subtítulos del h1 "Electronic Press Kit", no títulos de su tamaño (USR 2026-12-10) */
+  h2.sub {
+    font-size: clamp(32px, 4vw, 52px);
+    margin-bottom: 8px;
   }
 
   .bio-text p {
