@@ -1,7 +1,7 @@
 ---
 /**
  * Calendarios de conciertos, en dos grupos con su rótulo:
- * - "Añadir al calendario" (solo en la ficha): el concierto en Google Calendar o en un `.ics`
+ * - "Añadir al calendario" (solo en la ficha de un concierto futuro): el concierto en Google Calendar o en un `.ics`
  *   para Apple, Outlook y el resto;
  * - "Suscribirse al calendario de conciertos": el feed en Google Calendar o con `webcal://`,
  *   que abre la suscripción en la aplicación de calendario del sistema.
@@ -18,7 +18,7 @@ import { CONCERTS_FEED_PATH } from '../routes';
 
 interface Props {
   locale: Locale;
-  /** Solo en la ficha: el concierto en Google Calendar y su `.ics`. */
+  /** Solo en la ficha de un concierto futuro: el concierto en Google Calendar y su `.ics`. */
   event?: { google?: string | undefined; ics: string } | undefined;
   reveal?: Reveal;
 }
