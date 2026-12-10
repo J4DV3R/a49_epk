@@ -8,5 +8,15 @@
     "media_id": "rider-tecnico",
     "sort_order": 0,
     "status": "published"
+  },
+  {
+    "id": "dossier",
+    "kind": "dossier",
+    "title": {
+      "es": "Dossier de banda"
+    },
+    "media_id": "dossier",
+    "sort_order": 1,
+    "status": "published"
   }
 ]

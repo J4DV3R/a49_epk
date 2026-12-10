@@ -18,7 +18,12 @@ const funClub: MusicEventInput = {
   doorTime: '2026-12-04T20:30+01:00',
   endDate: '2026-12-04',
   eventStatus: 'scheduled',
-  location: { name: 'Fun Club', locality: 'Sevilla', country: 'ES' },
+  location: {
+    name: 'Fun Club',
+    streetAddress: 'Alameda de Hércules, 61',
+    locality: 'Sevilla',
+    country: 'ES',
+  },
   organizer: 'Fun Club',
   performers: ['Mar de Plata', 'A-49'],
   ticketsUrl: 'https://entradium.com/events/concierto-a-49-mar-de-plata',
