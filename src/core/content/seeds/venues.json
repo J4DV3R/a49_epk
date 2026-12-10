@@ -4,7 +4,15 @@
     "name": "Fun Club",
     "city": "Sevilla",
     "address": "Alameda de Hércules, 61",
+    "map_url": "https://www.google.com/maps/search/?api=1&query=Fun+Club%2C+Alameda+de+H%C3%A9rcules+61%2C+Sevilla",
     "country": "ES"
   },
-  { "id": "sala-malandar", "name": "Sala Malandar", "city": "Sevilla", "country": "ES" }
+  {
+    "id": "sala-malandar",
+    "name": "Malandar Music Club",
+    "city": "Sevilla",
+    "address": "Calle Torneo, 43",
+    "map_url": "https://www.google.com/maps/search/?api=1&query=Malandar+Music+Club%2C+Calle+Torneo+43%2C+Sevilla",
+    "country": "ES"
+  }
 ]

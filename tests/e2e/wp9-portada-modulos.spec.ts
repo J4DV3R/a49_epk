@@ -100,7 +100,7 @@ test.describe('WP9 · EPK (CU-09)', () => {
 
     const block = page.locator('#tecnica');
     await expect(block.getByRole('heading', { level: 2, name: 'Rider técnico' })).toBeAttached();
-    await expect(block.locator('.file-meta')).toHaveText(/^PDF · \d+(,\d)? MB$/);
+    await expect(block.locator('.file-meta')).toHaveText(/^10-12-2026 · PDF · \d+(,\d)? MB$/);
     const download = block.getByRole('link', { name: 'Descargar' });
     await expect(download).toHaveAttribute('href', '/media/docs/a49-rider-tecnico.pdf');
     await expect(download).toHaveAttribute('download', 'a49-rider-tecnico.pdf');

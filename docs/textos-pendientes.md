@@ -345,3 +345,27 @@ Hoy todas las páginas usan la descripción de la web (`site.description`, la de
 | `press.seo.description` | `src/modules/press/i18n.json` | Lo que se ha escrito sobre A-49, banda de rock alternativo, funk y punk de Sevilla: reseñas y menciones en prensa, con enlace a cada artículo. | Descripción de `/prensa` | pendiente |
 | `epk.seo.description` | `src/modules/epk/i18n.json` | Electronic Press Kit de A-49 para salas, promotores y prensa: dossier de la banda y rider técnico en PDF, listos para descargar. | Descripción de `/epk`. Si se añaden fotos o logo al kit, hay que ampliarla | pendiente |
 | `contact.seo.description` | `src/modules/contact/i18n.json` | Contacto y contratación de A-49, banda de Sevilla: para organizar una actuación o hablar con la banda, por correo o en Instagram (@what.the.a49). | Descripción de `/contacto`. Sigue el texto de DOS pág. 9, sin escribir el correo | pendiente |
+
+## Datos del usuario (2026-12-10)
+
+Textos para mostrar los datos que dio el usuario el 2026-12-10: precios de los carteles, crédito del cartel e Instagram de los miembros en el panel. Las palabras "online" y "taquilla" son las de los carteles (`docs/fuentes.md` §4).
+
+| Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
+|---|---|---|---|---|
+| `concerts.detail.prices` | `src/modules/concerts/i18n.json` | Entradas: {prices} | Línea de precios de la ficha del concierto; `{prices}` son los de abajo separados por " · " (`Entradas: 7 € online · 10 € en taquilla`) | pendiente |
+| `concerts.detail.price.online` | `src/modules/concerts/i18n.json` | {price} online | Precio de la entrada anticipada | pendiente |
+| `concerts.detail.price.door` | `src/modules/concerts/i18n.json` | {price} en taquilla | Precio en taquilla | pendiente |
+| `concerts.detail.poster_credit` | `src/modules/concerts/i18n.json` | Cartel: {credit} | Crédito bajo el cartel de la ficha (`Cartel: @33spacioblanco`) | pendiente |
+| `panel.field.instagram` | `src/core/i18n/es.json` | Instagram (usuario, sin @) | Etiqueta del campo del panel para el Instagram de cada miembro | pendiente |
+
+## Bio corta y subtítulo (2026-12-10)
+
+Propuestas a petición del usuario. Solo usan datos con fuente: DOS págs. 3, 4, 5 y 8, y §4.2 de `docs/fuentes.md`. La bio corta iría en la sección `bio-corta` del EPK, con su botón de copiar. El subtítulo sustituiría a "Banda de rock de Sevilla" en el título, en `og:title`, en el h1 accesible y en el alt de la imagen OG; debe conservar "Sevilla" para no confundirse con la autovía ni con la otra A-49.
+
+| Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
+|---|---|---|---|---|
+| `bio-corta` (opción A) | `src/core/content/seeds/sections.json` | A-49 es una banda de Sevilla formada por seis músicos que mezcla rock alternativo, funk y punk con matices de rock progresivo, metal y jazz fusion. Dio su primer concierto el 1 de mayo de 2026 en Malandar Music Club. | Bio corta del EPK, informativa, para salas y prensa | pendiente |
+| `bio-corta` (opción B) | `src/core/content/seeds/sections.json` | Seis músicos de Sevilla, seis formas de entender la música. A-49 nació entre ensayos y amistad, y mezcla rock alternativo, funk y punk en un sonido que sigue en construcción. | Bio corta del EPK, más de la banda | pendiente |
+| `site.tagline` (opción 1) | `src/core/config/site.ts` | Rock alternativo, funk y punk desde Sevilla | Subtítulo: `A-49 · Rock alternativo, funk y punk desde Sevilla` | pendiente |
+| `site.tagline` (opción 2) | `src/core/config/site.ts` | Seis formas de entender la música | Subtítulo: `A-49 · Seis formas de entender la música`, el título del dossier; el más original, pero sin "Sevilla" ni "banda" | pendiente |
+| `site.tagline` (opción 3) | `src/core/config/site.ts` | Seis músicos de Sevilla, un sonido en construcción | Subtítulo: `A-49 · Seis músicos de Sevilla, un sonido en construcción` | pendiente |

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { publishingProblem } from '../../src/core/seo/guards';
+import { applyChanges } from '../../src/core/seo/jsonld/__fixtures__/changes';
 
 /**
  * QA WP13 · Reparto en páginas (MVP). Sustituye a la paridad de la portada de una página (WP5):
@@ -30,19 +31,13 @@ const NAV_PATHS: readonly string[] = [
   '/contacto/',
 ];
 
+// El mismo JSON-LD esperado que las pruebas unitarias: el de main con los cambios con fuente.
 function expectedMainJsonLd(): Record<string, unknown> {
   const raw = readFileSync(
     new URL('../../src/core/seo/jsonld/__fixtures__/main-d8abd88.jsonld.json', import.meta.url),
     'utf8',
   );
-  const parsed = JSON.parse(raw) as {
-    event: { startDate: string; location: { address: Record<string, string> } }[];
-  };
-  for (const event of parsed.event) event.startDate = event.startDate.slice(0, 10);
-  // Dirección de Fun Club, de la web de la sala (docs/fuentes.md §4.1).
-  const funClub = parsed.event[0]?.location.address;
-  if (funClub) funClub.streetAddress = 'Alameda de Hércules, 61';
-  return parsed;
+  return applyChanges(JSON.parse(raw));
 }
 
 async function jsonLdTypes(page: Page): Promise<string[]> {
@@ -147,16 +142,22 @@ test.describe('WP13 · Páginas del MVP', () => {
     await expect(page.locator('#gigs-past .gig')).toHaveCount(2);
     await page
       .locator('#gigs-past')
-      .getByRole('link', { name: 'Sala Malandar', exact: true })
+      .getByRole('link', { name: 'Malandar Music Club', exact: true })
       .click();
     await expect(page).toHaveURL(/\/conciertos\/malandar-2026-05-01\/$/);
-    await expect(page.locator('h1')).toHaveText('A-49 en Sala Malandar');
+    await expect(page.locator('h1')).toHaveText('A-49 en Malandar Music Club');
     await expect(page.getByText('Apertura de puertas: 19:30')).toBeVisible();
     for (const band of ['A-49', 'Sierpes', 'Anthill', 'Eighteen Weeks']) {
       await expect(page.locator('.lineup')).toContainText(band);
     }
     await expect(page.getByRole('link', { name: 'Entradas' })).toHaveCount(0);
-    await expect(page.locator('main')).not.toContainText('€');
+    // Precios del cartel (USR 2026-12-10), dirección con enlace al mapa y crédito del cartel.
+    await expect(page.getByText('Entradas: 6 € online · 8 € en taquilla')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Calle Torneo, 43, Sevilla' })).toHaveAttribute(
+      'href',
+      /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=Malandar/,
+    );
+    await expect(page.getByText('Cartel: @33spacioblanco')).toBeVisible();
     expect(await jsonLdTypes(page)).toEqual(['MusicEvent', 'BreadcrumbList']);
   });
 
@@ -177,7 +178,7 @@ test.describe('WP13 · Páginas del MVP', () => {
     await expect(page).toHaveURL(/\/prensa\/$/);
     await expect(page.locator('blockquote')).toContainText('primer paso sobre un escenario');
     await expect(
-      page.getByRole('img', { name: 'Primer concierto de A-49, en la sala Malandar' }),
+      page.getByRole('img', { name: 'Primer concierto de A-49, en Malandar Music Club' }),
     ).toBeVisible();
   });
 

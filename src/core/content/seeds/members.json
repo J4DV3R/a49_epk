@@ -3,8 +3,11 @@
     "id": "marina",
     "slug": "marina",
     "name": "Marina",
-    "role": { "es": "Voz" },
+    "role": {
+      "es": "Voz"
+    },
     "photo_id": "retrato-marina",
+    "instagram": "lost.in.entropy",
     "sort_order": 1,
     "status": "published"
   },
@@ -12,8 +15,11 @@
     "id": "javi",
     "slug": "javi",
     "name": "Javi",
-    "role": { "es": "Guitarra" },
+    "role": {
+      "es": "Guitarra"
+    },
     "photo_id": "retrato-javi",
+    "instagram": "jadver2005",
     "sort_order": 2,
     "status": "published"
   },
@@ -21,8 +27,11 @@
     "id": "carlos",
     "slug": "carlos",
     "name": "Carlos",
-    "role": { "es": "Guitarra" },
+    "role": {
+      "es": "Guitarra"
+    },
     "photo_id": "retrato-carlos",
+    "instagram": "carlxs.llrn",
     "sort_order": 3,
     "status": "published"
   },
@@ -30,8 +39,11 @@
     "id": "jesus",
     "slug": "jesus",
     "name": "Jesús",
-    "role": { "es": "Bajo" },
+    "role": {
+      "es": "Bajo"
+    },
     "photo_id": "retrato-jesus",
+    "instagram": "usseless_one",
     "sort_order": 4,
     "status": "published"
   },
@@ -39,8 +51,11 @@
     "id": "guille",
     "slug": "guille",
     "name": "Guille",
-    "role": { "es": "Batería" },
+    "role": {
+      "es": "Batería"
+    },
     "photo_id": "retrato-guille",
+    "instagram": "okmrwody",
     "sort_order": 5,
     "status": "published"
   },
@@ -48,8 +63,11 @@
     "id": "nico",
     "slug": "nico",
     "name": "Nico",
-    "role": { "es": "Teclados" },
+    "role": {
+      "es": "Teclado"
+    },
     "photo_id": "retrato-nico",
+    "instagram": "nicogespinosa",
     "sort_order": 6,
     "status": "published"
   }

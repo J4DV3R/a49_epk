@@ -31,7 +31,10 @@ describe('módulo members', () => {
   it('membersJsonLdInputs y memberJsonLd generan nodos Person válidos', async () => {
     const inputs = await membersJsonLdInputs('es');
     expect(inputs).toHaveLength(6);
-    expect(inputs[0]).toEqual({ name: 'Marina' });
+    expect(inputs[0]).toEqual({
+      name: 'Marina',
+      sameAs: ['https://www.instagram.com/lost.in.entropy/'],
+    });
 
     const withBio = memberSchema.parse({
       id: 'marina',

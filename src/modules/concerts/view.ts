@@ -1,7 +1,8 @@
 import { inLocale } from '@core/content/localized';
 import type { PageView, ViewImage } from '@core/content/view';
 import { formatDate, formatTime } from '@core/domain/dates';
-import type { Locale } from '@core/i18n/locales';
+import { t } from '@core/i18n';
+import { LOCALE_TAGS, type Locale } from '@core/i18n/locales';
 import { routePath } from '@core/i18n/routes';
 import type { EventItem } from '@ui/EventList.astro';
 import { largestPath } from '@ui/media';
@@ -80,6 +81,35 @@ export function nextConcertClosing(
 /** Hora de puertas para mostrar (`20:30`), si se conoce. */
 export function doorsLabel(concert: Concert): string | undefined {
   return concert.doors_at ? formatTime(concert.doors_at) : undefined;
+}
+
+/** Precio en euros sin decimales si son redondos (`7 €`, `7,50 €`). */
+export function formatEuros(cents: number, locale: Locale): string {
+  return new Intl.NumberFormat(LOCALE_TAGS[locale], {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
+  }).format(cents / 100);
+}
+
+/**
+ * Precios del cartel (online y taquilla), también en conciertos pasados (decisión del usuario,
+ * 2026-12-10): `Entradas: 7 € online · 10 € en taquilla`. Sin ningún precio, nada.
+ */
+export function pricesLabel(concert: Concert, locale: Locale): string | undefined {
+  const parts = [
+    concert.price_online_cents != null &&
+      t('concerts.detail.price.online', locale, {
+        price: formatEuros(concert.price_online_cents, locale),
+      }),
+    concert.price_door_cents != null &&
+      t('concerts.detail.price.door', locale, {
+        price: formatEuros(concert.price_door_cents, locale),
+      }),
+  ].filter((part): part is string => typeof part === 'string');
+  return parts.length > 0
+    ? t('concerts.detail.prices', locale, { prices: parts.join(' · ') })
+    : undefined;
 }
 
 /** Crónica del concierto ("El primer paso"), si existe en el idioma y tiene foto. */

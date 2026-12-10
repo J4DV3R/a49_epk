@@ -213,12 +213,12 @@ describe('semillas', () => {
       'Carlos · Guitarra',
       'Jesús · Bajo',
       'Guille · Batería',
-      'Nico · Teclados',
+      'Nico · Teclado',
     ]);
     expect(members.every((m) => m.bio == null)).toBe(true);
   });
 
-  it('conciertos: día obligatorio, sin hora de inicio, sin precios ni entradas (duda 9)', async () => {
+  it('conciertos: día obligatorio, sin hora de inicio, con los precios del cartel y sin entradas', async () => {
     for (const concert of await listConcerts()) {
       expect(concert.date, concert.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       // ADR-0003: sin hora de inicio conocida, no hay `starts_at` (nunca la hora de puertas). El
@@ -229,9 +229,17 @@ describe('semillas', () => {
         new RegExp(`^${concert.date}T`),
       );
       expect(concert.tickets_url, concert.id).toBeUndefined();
-      expect(concert.price_online_cents, concert.id).toBeUndefined();
-      expect(concert.price_door_cents, concert.id).toBeUndefined();
     }
+    // Duda 9 resuelta (USR 2026-12-10): los precios de los carteles se muestran.
+    const prices = (await listConcerts()).map((c) => [
+      c.id,
+      c.price_online_cents,
+      c.price_door_cents,
+    ]);
+    expect(prices).toEqual([
+      ['fun-club-2026-12-04', 700, 1000],
+      ['malandar-2026-05-01', 600, 800],
+    ]);
   });
 
   it('con los nombres finales de ADR-0003, sin campos de más y válidas con drizzle-zod', () => {

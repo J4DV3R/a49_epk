@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EVENT_STATUSES } from '@core/domain/enums';
 import { site } from '@core/config/site';
-import { expectedFromMain } from './__fixtures__/main';
+import { expectedFromMain, MEMBER_INSTAGRAM } from './__fixtures__/main';
 import { bandId } from './builders';
 import { JSONLD_TYPES, JsonLdFactory, jsonLdDocument, serializeJsonLd } from './factory';
 import type { MusicEventInput } from './types';
@@ -12,11 +12,11 @@ const factory = new JsonLdFactory({ locale: 'es', now });
 
 const funClub: MusicEventInput = {
   name: 'A-49 y Mar de Plata en Fun Club',
-  description: 'Concierto de Mar de Plata y A-49 en Fun Club, Sevilla.',
+  description: 'Concierto de A-49 y Mar de Plata en Fun Club, Sevilla.',
   image: '/img/cartel-funclub-1000.webp',
   startDate: '2026-12-04',
   doorTime: '2026-12-04T20:30+01:00',
-  endDate: '2026-12-04',
+  endDate: '2026-12-04T22:30+01:00',
   eventStatus: 'scheduled',
   location: {
     name: 'Fun Club',
@@ -24,25 +24,31 @@ const funClub: MusicEventInput = {
     locality: 'Sevilla',
     country: 'ES',
   },
-  organizer: 'Fun Club',
-  performers: ['Mar de Plata', 'A-49'],
+  performers: ['A-49', 'Mar de Plata'],
   ticketsUrl: 'https://entradium.com/events/concierto-a-49-mar-de-plata',
 };
 
 const malandar: MusicEventInput = {
-  name: 'A-49 en Sala Malandar',
+  name: 'A-49 en Malandar Music Club',
   description:
     'Concierto de A-49, Sierpes, Anthill y Eighteen Weeks en Malandar Music Club, Sevilla.',
   image: '/img/cartel-malandar-1000.webp',
   startDate: '2026-05-01',
   doorTime: '2026-05-01T19:30+02:00',
-  endDate: '2026-05-01',
-  location: { name: 'Sala Malandar', locality: 'Sevilla', country: 'ES' },
-  organizer: 'Malandar Music Club',
+  endDate: '2026-05-01T23:30+02:00',
+  location: {
+    name: 'Malandar Music Club',
+    streetAddress: 'Calle Torneo, 43',
+    locality: 'Sevilla',
+    country: 'ES',
+  },
   performers: ['A-49', 'Sierpes', 'Anthill', 'Eighteen Weeks'],
 };
 
-const members = ['Marina', 'Javi', 'Carlos', 'Jesús', 'Guille', 'Nico'].map((name) => ({ name }));
+const members = ['Marina', 'Javi', 'Carlos', 'Jesús', 'Guille', 'Nico'].map((name) => ({
+  name,
+  sameAs: [`https://www.instagram.com/${MEMBER_INSTAGRAM[name] ?? ''}/`],
+}));
 const bolosur = {
   headline: 'A-49, la unión ante el caos',
   url: 'https://bolosur.substack.com/p/a-49-la-union-ante-el-caos',
@@ -187,7 +193,7 @@ describe('MusicEvent', () => {
     expect(node.eventStatus).toBe('https://schema.org/EventPostponed');
     expect(node.location).toEqual({
       '@type': 'Place',
-      name: 'Sala Malandar',
+      name: 'Malandar Music Club',
       address: {
         '@type': 'PostalAddress',
         streetAddress: 'Calle X, 1',

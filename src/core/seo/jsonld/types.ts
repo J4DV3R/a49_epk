@@ -25,6 +25,8 @@ export interface PersonInput {
   image?: string | undefined;
   /** Bio individual, si existe. */
   description?: string | undefined;
+  /** Perfiles propios (Instagram), URLs completas. */
+  sameAs?: readonly string[] | undefined;
 }
 
 /** Mención de prensa (`subjectOf` de la banda). */

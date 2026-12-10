@@ -36,6 +36,13 @@
       "when": 1796844794176,
       "tag": "0004_prensa_foto",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796935046347,
+      "tag": "0005_miembros_instagram",
+      "breakpoints": true
     }
   ]
 }

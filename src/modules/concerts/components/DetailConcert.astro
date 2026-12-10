@@ -2,7 +2,8 @@
 /**
  * Ficha de concierto `/conciertos/<slug>/` (WP13, R-19): cartel (abre en el visor), fecha, hora de
  * puertas, sala y ciudad, bandas del cartel, Entradas y "Añadir al calendario" (`.ics` del
- * concierto) solo si es futuro, la suscripción al feed, y el enlace a su galería si está publicada (WP9). Sin precios. Su imagen OG es la generada con el cartel y el logo (WP10, RF-41). La crónica de un concierto ("El primer paso") no va
+ * concierto) solo si es futuro, la suscripción al feed, y el enlace a su galería si está publicada (WP9). Precios del
+ * cartel y dirección con enlace al mapa si constan (decisión del usuario, 2026-12-10). Su imagen OG es la generada con el cartel y el logo (WP10, RF-41). La crónica de un concierto ("El primer paso") no va
  * aquí sino al final de `/banda` (decisión del usuario, 2026-12-09).
  */
 import { site } from '@core/config/site';
@@ -32,7 +33,7 @@ import { googleCalendarEventUrl } from '../ics';
 import { concertEventInput } from '../jsonld';
 import { CONCERT_ROUTE, CONCERTS_ROUTE, concertIcsPath, concertOgPath } from '../routes';
 import { listVenues, splitPublishedConcerts, type Concert } from '../schema';
-import { concertPoster, doorsLabel, venueOf } from '../view';
+import { concertPoster, doorsLabel, pricesLabel, venueOf } from '../view';
 
 type Props = ModulePageProps;
 
@@ -56,6 +57,8 @@ const venue = venueOf(concert, venues);
 const isUpcoming = splitPublishedConcerts([concert]).upcoming.length > 0;
 const poster = concertPoster(concert, view, 800);
 const doors = doorsLabel(concert);
+const prices = pricesLabel(concert, locale);
+const posterCredit = concert.poster_id ? media.get(concert.poster_id)?.credit : undefined;
 
 const description =
   (concert.description && inLocale(concert.description, locale)) ??
@@ -93,9 +96,23 @@ const jsonld = event ? [new JsonLdFactory({ locale }).create('MusicEvent', event
           <time datetime={concert.date}>{formatDate(concert.date, locale, 'long')}</time> ·
           {venue.name}, {venue.city}
         </Eyebrow>
+        {venue.address && (
+          <p {...reveal(0.12)} class="address">
+            {venue.map_url ? (
+              <a href={venue.map_url} target="_blank" rel="noopener">
+                {venue.address}, {venue.city}
+              </a>
+            ) : (
+              <>
+                {venue.address}, {venue.city}
+              </>
+            )}
+          </p>
+        )}
         {doors && (
           <p {...reveal(0.15, 'lead')}>{t('concerts.detail.doors', locale, { time: doors })}</p>
         )}
+        {prices && <p {...reveal(0.17)}>{prices}</p>}
         {concert.lineup.length > 0 && (
           <div {...reveal(0.2)}>
             <p class="eyebrow">{t('concerts.detail.lineup', locale)}</p>
@@ -135,22 +152,29 @@ const jsonld = event ? [new JsonLdFactory({ locale }).create('MusicEvent', event
         />
       </div>
       {poster && (
-        <a
-          class="poster detail-poster"
-          href={poster.href}
-          target="_blank"
-          rel="noopener"
-          aria-label={uiText('ui.event.poster', locale, { venue: venue.name })}
-          data-lightbox
-        >
-          <Picture
-            image={poster.image}
-            alt={poster.alt}
-            sizes="(max-width: 820px) 280px, 460px"
-            loading="eager"
-            fetchpriority="high"
-          />
-        </a>
+        <figure class="detail-figure">
+          <a
+            class="poster detail-poster"
+            href={poster.href}
+            target="_blank"
+            rel="noopener"
+            aria-label={uiText('ui.event.poster', locale, { venue: venue.name })}
+            data-lightbox
+          >
+            <Picture
+              image={poster.image}
+              alt={poster.alt}
+              sizes="(max-width: 820px) 280px, 460px"
+              loading="eager"
+              fetchpriority="high"
+            />
+          </a>
+          {posterCredit && (
+            <figcaption class="poster-credit">
+              {t('concerts.detail.poster_credit', locale, { credit: posterCredit })}
+            </figcaption>
+          )}
+        </figure>
       )}
     </Row>
   </Section>
@@ -167,6 +191,20 @@ const jsonld = event ? [new JsonLdFactory({ locale }).create('MusicEvent', event
     font-family: var(--font-display);
     font-size: clamp(24px, 2.6vw, 32px);
     letter-spacing: 0.04em;
+  }
+
+  .address a {
+    color: inherit;
+  }
+
+  .detail-figure {
+    margin: 0;
+  }
+
+  .poster-credit {
+    margin: 8px 0 0;
+    font-size: 14px;
+    color: var(--muted);
   }
 
   .detail-poster {

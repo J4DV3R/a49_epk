@@ -7,7 +7,10 @@ import type { Locale } from '@core/i18n/locales';
 import { JsonLdFactory } from '@core/seo/jsonld/factory';
 import type { PersonInput } from '@core/seo/jsonld/types';
 import type { JsonLdNode } from '@core/seo/types';
-import { listMembers, type Member } from './schema';
+import { instagramUrl, listMembers, type Member } from './schema';
+
+const sameAs = (member: Member) =>
+  member.instagram ? [instagramUrl(member.instagram)] : undefined;
 
 /** Entradas `PersonInput` de los miembros visibles en `locale` para `MusicGroup`. */
 export async function membersJsonLdInputs(
@@ -16,7 +19,9 @@ export async function membersJsonLdInputs(
 ): Promise<PersonInput[]> {
   const items = await listMembers(service);
   const visible = isItemVisible<Member>(locale, (m) => [m.role]);
-  return items.filter((m) => visible.isSatisfiedBy(m)).map((m) => ({ name: m.name }));
+  return items
+    .filter((m) => visible.isSatisfiedBy(m))
+    .map((m) => ({ name: m.name, sameAs: sameAs(m) }));
 }
 
 /** Nodo JSON-LD `Person` para la ficha individual de un miembro (WP13). */
@@ -33,5 +38,6 @@ export function memberJsonLd(
     path,
     image: photo ? largestVariant(photo).path : undefined,
     description: bio,
+    sameAs: sameAs(member),
   });
 }
