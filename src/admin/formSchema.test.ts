@@ -19,6 +19,7 @@ describe('WP7 · derivación de formularios del panel desde schema.ts', () => {
       'role',
       'bio',
       'photo_id',
+      'instagram',
       'sort_order',
       'status',
     ]);

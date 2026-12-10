@@ -5,10 +5,12 @@ import type { LinkEntry, Reveal } from './types';
 
 interface Props {
   cite: LinkEntry;
+  /** Fecha de la publicación citada, ya en el formato de la web. */
+  date?: { iso: string; label: string } | undefined;
   reveal?: Reveal;
 }
 
-const { cite, reveal = false } = Astro.props;
+const { cite, date, reveal = false } = Astro.props;
 ---
 
 <blockquote class={cx('quote', reveal !== false && 'reveal')} style={revealDelay(reveal)}>
@@ -17,6 +19,12 @@ const { cite, reveal = false } = Astro.props;
     <a href={cite.href} target="_blank" rel="noopener">
       {cite.label}
     </a>
+    {date && (
+      <>
+        {' · '}
+        <time datetime={date.iso}>{date.label}</time>
+      </>
+    )}
   </cite>
 </blockquote>
 

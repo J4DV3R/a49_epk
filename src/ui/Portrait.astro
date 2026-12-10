@@ -1,7 +1,8 @@
 ---
 /**
  * Retrato 4:5 en blanco y negro que recupera el color al pasar el ratón o al enfocar su
- * contenido, con marco rojo desplazado y pie con nombre y rol (main:index.html, "Seis formas").
+ * contenido, con marco rojo desplazado y pie con nombre, rol y, si lo hay, su Instagram
+ * (main:index.html, "Seis formas"; AMP-1).
  * `tone` ajusta el brillo y el contraste del blanco y negro de cada foto (filtros CSS).
  */
 import { cx, revealDelay } from './attrs';
@@ -13,6 +14,8 @@ export interface PortraitProps {
   alt: string;
   name: string;
   role: string;
+  /** Usuario de Instagram sin `@`: enlace bajo el rol. */
+  instagram?: string | undefined;
   /** Filtros del blanco y negro, p. ej. `brightness(1.02) contrast(1)`. */
   tone?: string;
   sizes?: string;
@@ -23,7 +26,7 @@ interface Props extends PortraitProps {
   delay?: number | false;
 }
 
-const { image, alt, name, role, tone, sizes, delay = 0 } = Astro.props;
+const { image, alt, name, role, instagram, tone, sizes, delay = 0 } = Astro.props;
 ---
 
 <figure class={cx('member', delay !== false && 'reveal')} style={revealDelay(delay || undefined)}>
@@ -33,6 +36,16 @@ const { image, alt, name, role, tone, sizes, delay = 0 } = Astro.props;
   <figcaption>
     <b>{name}</b>
     <span>{role}</span>
+    {instagram && (
+      <a
+        class="handle"
+        href={`https://www.instagram.com/${instagram}/`}
+        target="_blank"
+        rel="noopener"
+      >
+        @{instagram}
+      </a>
+    )}
   </figcaption>
 </figure>
 
@@ -110,6 +123,21 @@ const { image, alt, name, role, tone, sizes, delay = 0 } = Astro.props;
     font-weight: 400;
     letter-spacing: 0.05em;
     line-height: 1;
+  }
+
+  .member figcaption .handle {
+    display: inline-block;
+    margin-top: 4px;
+    padding-block: 10px;
+    font-size: 14px;
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .member figcaption .handle:hover,
+  .member figcaption .handle:focus-visible {
+    color: var(--fg);
+    text-decoration: underline;
   }
 
   .member figcaption span {

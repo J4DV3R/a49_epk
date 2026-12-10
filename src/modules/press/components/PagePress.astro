@@ -1,12 +1,13 @@
 ---
 /**
  * Página `/prensa` (WP13, ADR-0002 §3): cada mención publicada con su cita y el enlace a la
- * publicación (título y medio, como en la portada del Hito 1). Si la mención tiene foto
+ * publicación (título y medio, como en la portada del Hito 1) y su fecha si consta. Si la mención tiene foto
  * (`photo_id`, una de la banda que aparece en el artículo), va al lado con su marco.
  */
 import { site } from '@core/config/site';
 import { inLocale } from '@core/content/localized';
 import { pageView } from '@core/content/view';
+import { formatDate } from '@core/domain/dates';
 import { isPublished } from '@core/domain/visibility';
 import { routeAlternates } from '@core/i18n/routes';
 import type { ModulePageProps } from '@core/modules';
@@ -31,6 +32,9 @@ const mentions = press
     id: item.id,
     href: item.url,
     citeLabel: `${item.outlet}, ${item.title}`,
+    date: item.published_on
+      ? { iso: item.published_on, label: formatDate(item.published_on, locale, 'long') }
+      : undefined,
     quote: item.quote ? inLocale(item.quote, locale) : undefined,
     photo: view.maybeImage(item.photo_id, 1200),
   }));
@@ -54,7 +58,11 @@ if (!description) throw new Error(`Falta la descripción de la web en "${locale}
     <h1 class="reveal">{name}</h1>
     {mentions.map((mention, index) => {
       const body = mention.quote ? (
-        <Quote cite={{ href: mention.href, label: mention.citeLabel }} reveal={0.1 * (index + 1)}>
+        <Quote
+          cite={{ href: mention.href, label: mention.citeLabel }}
+          date={mention.date}
+          reveal={0.1 * (index + 1)}
+        >
           {mention.quote}
         </Quote>
       ) : (
@@ -62,6 +70,12 @@ if (!description) throw new Error(`Falta la descripción de la web en "${locale}
           <a href={mention.href} target="_blank" rel="noopener">
             {mention.citeLabel}
           </a>
+          {mention.date && (
+            <>
+              {' · '}
+              <time datetime={mention.date.iso}>{mention.date.label}</time>
+            </>
+          )}
         </p>
       );
       return mention.photo ? (

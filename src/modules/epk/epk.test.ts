@@ -66,7 +66,7 @@ describe('módulo epk', () => {
         contentType: 'application/pdf',
         size: expect.any(Number),
         version: undefined,
-        issuedOn: undefined,
+        issuedOn: '2026-12-10',
       },
     ]);
     expect(hasEpkContent(content)).toBe(true);

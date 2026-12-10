@@ -177,7 +177,7 @@ Nombres: solo el nombre de pila; no hay apellidos en ninguna fuente.
 | 3 | Carlos | `Guitarra` | `img/retrato-carlos-400.webp` / `-800.webp` | `Carlos, guitarra de A-49` | WEB:408; DOS pág. 7 |
 | 4 | Jesús | `Bajo`; en el texto, "el ritmo del bajo de Jesús" | `img/retrato-jesus-400.webp` / `-800.webp` | `Jesús, bajo de A-49` | WEB:409; DOS pág. 7 |
 | 5 | Guille | `Batería`; en el texto, "la batería de Guille" | `img/retrato-guille-400.webp` / `-800.webp` | `Guille, batería de A-49` | WEB:410; DOS págs. 3 y 7 |
-| 6 | Nico | `Teclados`; en el texto, **"el teclado de Nico"** (singular) | `img/retrato-nico-400.webp` / `-800.webp` | `Nico, teclados de A-49` | WEB:411; DOS pág. 7; foto cambiada en `GIT 91dc838` (USR) |
+| 6 | Nico | `Teclado` (USR 2026-12-10: "Teclado"); hasta entonces la etiqueta era `Teclados`; en el texto, "el teclado de Nico" | `img/retrato-nico-400.webp` / `-800.webp` | `Nico, teclado de A-49` | WEB:411; DOS pág. 7; foto cambiada en `GIT 91dc838` (USR) |
 
 - **Orden en otras fuentes** (ver duda 10):
   - Texto "Seis formas" (WEB:372, DOS pág. 4): Marina, Javi, Guille, Jesús, Carlos, Nico.
@@ -185,7 +185,20 @@ Nombres: solo el nombre de pila; no hay apellidos en ninguna fuente.
   - DOS-W, bajo los retratos: Javi · Guitarra, Carlos · Guitarra, Jesús · Bajo, Guille · Batería, Nico · Teclados, Marina · Voz.
   - DOS pág. 7: los seis retratos sin nombres. El reparto de cada nombre a su foto lo confirmó el usuario (USR 2026-12-06), no el dossier original.
 - **Estilo de los retratos:** 4:5 (800×1000). Los archivos están **en color**; el blanco y negro y el color al pasar el ratón los aplica el CSS. Cada `<img>` lleva un ajuste propio `--bn` (brillo y contraste) en WEB:406-411.
-- **Sin fuente:** bios individuales, apellidos, otros roles (coros, composición…), redes personales y fecha de incorporación. RF-02 pide "una ficha por miembro": hoy solo hay nombre, rol y foto.
+- **Instagram de cada miembro** (USR 2026-12-10), sin `@` en los datos; sale bajo el retrato y en el `sameAs` de la persona (AMP-1):
+
+  | Miembro | Instagram |
+  |---|---|
+  | Marina | `lost.in.entropy` |
+  | Javi | `jadver2005` |
+  | Carlos | `carlxs.llrn` |
+  | Jesús | `usseless_one` |
+  | Guille | `okmrwody` |
+  | Nico | `nicogespinosa` |
+
+- **Orden de los miembros:** da igual (USR 2026-12-10); se mantiene el de los retratos.
+- **Otros roles:** ninguno en la web. El micrófono secundario para casos puntuales va en el rider (USR 2026-12-10).
+- **Sin fuente:** bios individuales, apellidos y fecha de incorporación. RF-02 pide "una ficha por miembro": hoy hay nombre, rol, foto e Instagram.
 
 ---
 
@@ -197,19 +210,20 @@ Nombres: solo el nombre de pila; no hay apellidos en ninguna fuente.
 |---|---|---|---|
 | Fecha | 2026-12-04 | CF ("4 DICIEMBRE", **sin año**); WEB-FUN ("Viernes 4 de diciembre de 2026", "04/12/2026"); WEB:444, WEB:446 (`4 dic 2026`); WEB:61; año en `GIT 143a3d0` | El año lo confirma WEB-FUN. |
 | Hora de puertas | 20:30 | CF ("20:30 PUERTAS"); WEB:62 `doorTime` | |
-| Hora de inicio | **en conflicto** | WEB-FUN: "Inicio: 20:30"; CF: "20:30 PUERTAS" | La sala llama inicio a la misma hora que el cartel llama puertas (D1, duda 3). Se mantiene como hora de puertas (USR: la hora del calendario es la de puertas). |
-| Hora de fin | **sin fuente** | — | WEB:63 `endDate` = `2026-12-04`, sin hora. |
+| Hora de inicio | **sin hora** | WEB-FUN: "Inicio: 20:30"; CF: "20:30 PUERTAS" | 20:30 es la hora de puertas (USR 2026-12-10). No hay hora de inicio. |
+| Hora de fin | 22:30 (`2026-12-04T22:30+01:00`) | USR 2026-12-10: el segundo concierto duró 2 horas (desde la apertura de puertas) | Sale en el calendario (`.ics`, Google) y en el JSON-LD `endDate`. |
 | Sala | `Fun Club` | CF (cabecera "FUN CLUB"); WEB:444, WEB:447, WEB:66 | |
-| Dirección | `Alameda de Hércules, 61` (C. P. 41002) | WEB-FUN: "Fun Club Sevilla, Alameda de Hércules, 61, Sevilla"; mapa: "Alameda de Hercules 61, 41002, Casco Antiguo, Sevilla" | Se publica en el JSON-LD (`streetAddress`) y en la ubicación del `.ics`. |
+| Dirección | `Alameda de Hércules, 61` (C. P. 41002) | WEB-FUN: "Fun Club Sevilla, Alameda de Hércules, 61, Sevilla"; mapa: "Alameda de Hercules 61, 41002, Casco Antiguo, Sevilla" | Se publica en la ficha, en el JSON-LD (`streetAddress`) y en la ubicación del `.ics`. |
+| Enlace al mapa | `https://www.google.com/maps/search/?api=1&query=Fun+Club%2C+Alameda+de+H%C3%A9rcules+61%2C+Sevilla` | Búsqueda de Google Maps con el nombre y la dirección de WEB-FUN | La dirección de la ficha enlaza aquí (RF-04). |
 | Ciudad | Sevilla | WEB-FUN; WEB:447 (`data-city`), WEB:66 | No está en CF; la confirma WEB-FUN (duda 6). |
-| Bandas | Mar de Plata y A-49 | CF: "MAR DE PLATA y A49"; WEB-FUN: "Mar de plata + A49", en ese orden | CF y WEB-FUN coinciden en el orden; solo el `name` del JSON-LD lo invierte (D3). |
-| Precio online | 7 € | CF ("7€ ONLINE"); WEB-FUN ("Entradas: 7 €", sin distinguir online y taquilla) | Estuvo en JSON-LD `offers` (`GIT f99c38c`) y se quitó en `GIT d8abd88` por ser concierto pasado. |
-| Precio en taquilla | 10 € | CF ("10€ TAQUILLA") | Igual que el anterior. |
+| Bandas | A-49 y Mar de Plata | USR 2026-12-10: "A-49 y Mar de Plata es el orden" | CF y WEB-FUN ponen Mar de Plata primero; manda el usuario (D3). |
+| Precio online | 7 € | CF ("7€ ONLINE"); WEB-FUN ("Entradas: 7 €", sin distinguir online y taquilla) | Se muestra en la ficha aunque el concierto haya pasado (USR 2026-12-10). En el JSON-LD `offers` solo van los futuros. |
+| Precio en taquilla | 10 € | CF ("10€ TAQUILLA") | Se muestra en la ficha (USR 2026-12-10). |
 | URL de entradas | `https://entradium.com/events/concierto-a-49-mar-de-plata` | `GIT 143a3d0` (`data-tickets`, botón Entradas); `GIT f99c38c` (offers) | Ya no está en la web: el concierto es pasado (README:43). |
-| Organizador (JSON-LD) | `Fun Club` | WEB:67 (`GIT f99c38c`) | Deducido de la cabecera del cartel; ninguna fuente dice quién organiza, tampoco WEB-FUN (duda 8). |
-| Cartel | `img/cartel-funclub-1000.webp` / `-500.webp`, con alt `Cartel del concierto en Fun Club` | WEB:445; WEB:60 | Autoría de la ilustración: sin fuente. |
+| Organizador | Las propias bandas | USR 2026-12-10 | El JSON-LD ya no lleva `organizer` (antes, `Fun Club`, deducido del cartel): el modelo solo guarda un organizador externo. |
+| Cartel | `img/cartel-funclub-1000.webp` / `-500.webp`, con alt `Cartel del concierto en Fun Club` | WEB:445; WEB:60 | Ilustración de `@33spacioblanco` (USR 2026-12-10), acreditada bajo el cartel. |
 | Nombre (JSON-LD) | `A-49 y Mar de Plata en Fun Club` | WEB:58 | |
-| Descripción (JSON-LD) | `Concierto de Mar de Plata y A-49 en Fun Club, Sevilla.` | WEB:59 | |
+| Descripción (JSON-LD) | `Concierto de A-49 y Mar de Plata en Fun Club, Sevilla.` | WEB:59, con el orden de bandas del usuario (USR 2026-12-10) | |
 | Estado | `EventScheduled` | WEB:64 | No hay fuente de cancelación ni de aplazamiento. |
 | Otras fuentes | LT: enlace "4/12 FUN CLUB CON MAR DE PLATA" | LT | Hay grabación del concierto (USR 2026-12-08), sin publicar (ver §7). |
 
@@ -219,18 +233,19 @@ Nombres: solo el nombre de pila; no hay apellidos en ninguna fuente.
 |---|---|---|---|
 | Fecha | 2026-05-01 | CM ("1 DE MAYO", **sin año**); WEB-MAL ("FECHA: 1 MAY", sin año); WEB-FUN ("el 1 de mayo de 2026 en la Sala Malandar de Sevilla"); WEB:418; DOS pág. 8 | El año sale de DOS y WEB-FUN. |
 | Hora de puertas | 19:30 | CM ("PUERTAS: 19:30"); WEB:76 `doorTime` | |
-| Hora de inicio | **en conflicto** | WEB-MAL: "HORA: 19:30" (sin decir si es inicio o puertas); CM: "PUERTAS: 19:30" | Igual que en Fun Club (D1, duda 3). Se mantiene como hora de puertas. |
-| Hora de fin | **sin fuente** | — | `endDate` = `2026-05-01` (WEB:77). |
-| Sala | Visible: `Sala Malandar` (WEB:418, WEB:452, DOS pág. 8). Cartel: `MALANDAR MUSIC CLUB` (logo de CM). WEB-MAL: título del sitio "Malandar Music Club" y alt del logo "Logotipo de la Sala Malandar". | | La propia sala usa los dos nombres (D2). |
-| Dirección | **sin fuente** | — | No está en WEB-MAL (ni en la ficha ni en la página de contacto). |
+| Hora de inicio | **sin hora** | WEB-MAL: "HORA: 19:30"; CM: "PUERTAS: 19:30" | 19:30 es la hora de puertas (USR 2026-12-10). |
+| Hora de fin | 23:30 (`2026-05-01T23:30+02:00`) | USR 2026-12-10: el primer concierto duró 4 horas (desde la apertura de puertas) | Calendario y JSON-LD `endDate`. |
+| Sala | `Malandar Music Club` | USR 2026-12-10; CM (logo); WEB-MAL (título del sitio); Google Maps | Nombre en los datos, la ficha, el JSON-LD y los alt. Los textos literales del dossier y de Bolosur siguen diciendo "sala Malandar" (D2). |
+| Dirección | `Calle Torneo, 43` (C. P. 41002) | Google Maps, ficha "Malandar Music Club": "C. Torneo, 43, Casco Antiguo, 41002 Sevilla" (consultada el 2026-12-10 a petición del usuario) | No está en WEB-MAL. |
+| Enlace al mapa | `https://www.google.com/maps/search/?api=1&query=Malandar+Music+Club%2C+Calle+Torneo+43%2C+Sevilla` | Búsqueda de Google Maps con el nombre y la dirección | |
 | Ciudad | Sevilla | CM ("SEVILLA"); WEB:452; DOS pág. 8 | |
 | Bandas | A49, Sierpes, Anthill, Eighteen Weeks | CM, en ese orden; WEB-MAL ("A49 + Sierpes + Anthill + Eighteen Weeks"); WEB:82 `performer`; WEB:73 | |
-| Precio online | 6 € | CM ("ONLINE 6€"); WEB-MAL ("y todo por 6€") | Estuvo en `offers` (`GIT f99c38c`) y se quitó en `GIT d8abd88`. |
-| Precio en taquilla | 8 € | CM ("TAKILLA 8€"; así, con K, en el cartel) | Igual que el anterior. |
+| Precio online | 6 € | CM ("ONLINE 6€"); WEB-MAL ("y todo por 6€") | Se muestra en la ficha (USR 2026-12-10). |
+| Precio en taquilla | 8 € | CM ("TAKILLA 8€"; así, con K, en el cartel) | Se muestra en la ficha (USR 2026-12-10). |
 | URL de entradas | `https://entradium.com/events/a49-sierpes-anthill-eighteen-weeks-1-mayo-sala-malandar-music-club` | WEB-MAL (botón "COMPRAR ENTRADAS") | No se publica: el concierto es pasado. |
-| Organizador (JSON-LD) | `Malandar Music Club` | WEB:81 | Deducido del logo del cartel; WEB-MAL tampoco dice quién organiza (duda 8). |
-| Cartel | `img/cartel-malandar-1000.webp` / `-500.webp`, con alt `Cartel del concierto en Sala Malandar` | WEB:450; WEB:74 | Autoría de la ilustración: sin fuente. |
-| Nombre (JSON-LD) | `A-49 en Sala Malandar` | WEB:72 | No nombra a las otras bandas. |
+| Organizador | Las propias bandas | USR 2026-12-10 | Sin `organizer` en el JSON-LD, como en §4.1. |
+| Cartel | `img/cartel-malandar-1000.webp` / `-500.webp`, con alt `Cartel del concierto en Malandar Music Club` | WEB:450; WEB:74 | Ilustración de `@33spacioblanco` (USR 2026-12-10), acreditada bajo el cartel. |
+| Nombre | `A-49 en Malandar Music Club` | WEB:72 (`A-49 en Sala Malandar`) con el nombre de sala del usuario (USR 2026-12-10) | No nombra a las otras bandas. |
 | Descripción (JSON-LD) | `Concierto de A-49, Sierpes, Anthill y Eighteen Weeks en Malandar Music Club, Sevilla.` | WEB:73 | |
 | Crónica o prensa | BOLOSUR (ver §5) | WEB:420-421 | |
 | Fotos del concierto | `banda-directo`, `directo-escenario`, `primer-paso-malandar` (según su alt) y `directo-banda` (su alt no dice sala) | WEB:364, 375, 415, 401 | Ver duda 14. |
@@ -280,14 +295,14 @@ No hay metadatos EXIF ni XMP de autor o copyright en ningún archivo, ni en los 
 | `img/logo.jpg`, `logo-600.webp`, `logo-1080.webp` | 1080², 600², 1080² | `""` (el texto lo da el `sr-only` del h1) | Ilustración en blanco y negro con rojo: un conejo negro delante de la parte trasera de un coche, con destellos rojos y "A-49" pintado en el asfalto | Portada; JSON-LD `logo`; DOS pág. 1 | Sin fuente (autoría del logo) |
 | `og-image.jpg` | 1200×630 | `og:image:alt` = `A-49, banda de rock de Sevilla` | El logo centrado sobre fondo negro | OG, JSON-LD `image` | Sin fuente |
 | `favicon.png`, `apple-touch-icon.png` | 64², 180² | — | El logo | Pestaña e icono | Sin fuente |
-| `img/banda-directo-{800,1400,2000}.webp` | 16:9 | `A-49 en directo en la sala Malandar` | Los seis en directo con luz azul; el logo en la pantalla del fondo | La banda (WEB:364); DOS pág. 3 (en círculo) | Sin fuente |
+| `img/banda-directo-{800,1400,2000}.webp` | 16:9 | `A-49 en directo en Malandar Music Club` | Los seis en directo con luz azul; el logo en la pantalla del fondo | La banda (WEB:364); DOS pág. 3 (en círculo) | Sin fuente |
 | `img/directo-escenario-{800,1400,1800}.webp` | 16:9 | `A-49 tocando en el escenario de Malandar` | Directo, plano más abierto; teclista a la izquierda | Seis formas (WEB:375); DOS pág. 4 (en franjas) | Sin fuente |
 | `img/grupo-bosque-sentados-{800,1400,2000}.webp` | 3:2 | `Los seis integrantes de A-49 sentados en el bosque` | Sesión exterior: los seis sentados sobre una roca, con luz cálida | Sonido (WEB:389); DOS pág. 5 | Sin fuente |
 | `img/directo-banda-{800,1400,1800}.webp` | 16:9 | `A-49 en directo sobre el escenario` | Directo; cantante en el centro, focos | Del ensayo al escenario (WEB:401); DOS pág. 6 | Sin fuente |
 | `img/retrato-{marina,javi,carlos,jesus,guille,nico}-{400,800}.webp` | 4:5 | `<Nombre>, <rol> de A-49` | Retratos individuales en color, en exterior o bosque. Jesús, con el bajo. | Retratos (WEB:406-411); DOS pág. 7 | Sin fuente. Nico: foto nueva del usuario (`GIT 91dc838`) |
-| `img/primer-paso-malandar-{800,1200,1600}.webp` | 16:9 | `Primer concierto de A-49, en la sala Malandar` | Directo visto desde el público, con dos pantallas con el logo | El primer paso (WEB:415); DOS pág. 8 | Sin fuente |
-| `img/cartel-funclub-{500,1000}.webp` | 1000×1414 | `Cartel del concierto en Fun Club` | Cartel ilustrado (conejo rosa, ola) con los datos de §4.1 | Conciertos (WEB:445); JSON-LD | Sin fuente (ilustrador) |
-| `img/cartel-malandar-{500,1000}.webp` | 1000×1414 | `Cartel del concierto en Sala Malandar` | Cartel ilustrado (animales, serpiente) con los datos de §4.2 | Conciertos (WEB:450); JSON-LD | Sin fuente (ilustrador) |
+| `img/primer-paso-malandar-{800,1200,1600}.webp` | 16:9 | `Primer concierto de A-49, en Malandar Music Club` | Directo visto desde el público, con dos pantallas con el logo | El primer paso (WEB:415); DOS pág. 8 | Sin fuente |
+| `img/cartel-funclub-{500,1000}.webp` | 1000×1414 | `Cartel del concierto en Fun Club` | Cartel ilustrado (conejo rosa, ola) con los datos de §4.1 | Conciertos (WEB:445); JSON-LD | `@33spacioblanco` (USR 2026-12-10) |
+| `img/cartel-malandar-{500,1000}.webp` | 1000×1414 | `Cartel del concierto en Malandar Music Club` | Cartel ilustrado (animales, serpiente) con los datos de §4.2 | Conciertos (WEB:450); JSON-LD | `@33spacioblanco` (USR 2026-12-10) |
 | `img/grupo-bosque-bn-{600,1100}.webp` | 600×786, 1100×1440 | `A-49 en el bosque, en blanco y negro` | Los seis entre eucaliptos, en blanco y negro y en plano inclinado | Contacto (WEB:471), en círculo; DOS pág. 9 | Sin fuente |
 | `img/grupo-bosque-gracias-{800,1400,2000}.webp` | 3:2 | `Los integrantes de A-49 de pie en el bosque` | Los seis de pie en el bosque; uno con baquetas y otros con instrumentos | Cierre (WEB:476); DOS pág. 10 (con "GRACIAS" encima) | Sin fuente |
 
@@ -322,7 +337,7 @@ Ninguno de estos datos puede aparecer en la web (ni en menú, rutas, sitemap o J
 | Titular legal (LSSI art. 10): nombre o asociación, NIF, correo | No se publicarán datos personales; solo los de una asociación, si se constituye (duda 24) | Plan §4.9; USR 2026-12-09 |
 | Textos legales (aviso legal, privacidad, cookies) | No existen | — |
 | Fotógrafos y créditos de fotos | Sin fuente (§6) | — |
-| Autoría del logo y de los carteles | Sin fuente | — |
+| Autoría del logo y de los carteles | **Resuelto:** logo de `@lem0nsoup` y carteles de `@33spacioblanco`, en Instagram. El crédito del cartel sale en su ficha; el del logo, cuando el logo entre en el kit de prensa | USR 2026-12-10 |
 | Fotos en alta para el kit de prensa | Solo hay las variantes WebP, de hasta 2000 px. Los JPG originales del historial tienen hasta 2200 px. | `GIT 5a34449` |
 | Logo en PNG o vectorial | Solo hay `logo.jpg` 1080² y WebP | — |
 | Dossier en PDF | **Publicado (2026-12-10)**: el usuario pasó DOS en PDF y está en «Kit de prensa» de `/epk` (§6.1). DOS-W sigue sin exportar. | USR 2026-12-07, USR 2026-12-09, USR 2026-12-10 |
@@ -330,7 +345,7 @@ Ninguno de estos datos puede aparecer en la web (ni en menú, rutas, sitemap o J
 | Galerías | Solo las fotos sueltas de §6; no hay galerías por concierto | — |
 | Setlists y crónicas propias | No existen | — |
 | Próximos conciertos | No hay ninguno anunciado | USR 2026-12-06 |
-| Direcciones y mapa de las salas | Sin fuente | — |
+| Direcciones y mapa de las salas | **Resuelto** (§4.1 y §4.2) | 2026-12-10 |
 | Merchandising | LT anuncia "PRE-VENTA DE CAMISETAS A-49"; no hay más datos (ni precio ni enlace) y no está en el alcance | LT |
 | MusicBrainz y otros perfiles para `sameAs` | Pendiente del usuario | USR 2026-12-06 |
 | Correo sin "a49rockband" | Pendiente; hasta entonces, solo con "Ver correo" | USR 2026-12-06 |
@@ -341,34 +356,34 @@ Ninguno de estos datos puede aparecer en la web (ni en menú, rutas, sitemap o J
 
 ## 8. Dudas y discrepancias para el usuario
 
-1. **Bio corta.** La meta description `A-49 es una banda de Sevilla formada por seis músicos. Rock alternativo, funk y punk.` no está en el dossier: es un resumen. ¿Se puede usar como "bio corta" del EPK (RF-20), o la escribe la banda? El texto de "La banda" del dossier es la única bio larga con fuente.
-2. **Subtítulo "Banda de rock de Sevilla"** (título, og:title, h1 accesible, alt de OG). Está pendiente de decidir desde el 2026-12-06. ¿Se mantiene en la web nueva?
-3. **Hora de inicio de los conciertos** (D1). Los carteles solo dan la hora de puertas (Fun Club 20:30, Malandar 19:30). ¿Se conoce la hora de inicio? Si no, ¿se guarda solo la de puertas y el JSON-LD deja de presentarla como `startDate`? **Novedad (2026-12-10):** las webs de las salas dan esa misma hora como inicio (WEB-FUN "Inicio: 20:30"; WEB-MAL "HORA: 19:30"). ¿Es la hora de puertas o la de inicio?
-4. **Nombre de la sala de Malandar** (D2). ¿Se usa "Sala Malandar" (como en el texto y el dossier) o "Malandar Music Club" (como en el cartel)? ¿Uno visible y el otro como nombre oficial en los datos?
-5. **Orden de bandas en Fun Club** (D3). El cartel pone "Mar de Plata y A49", pero el `name` del JSON-LD pone "A-49 y Mar de Plata". ¿Se respeta el orden del cartel? WEB-FUN también pone Mar de Plata primero (2026-12-10).
+1. **Bio corta.** La meta description `A-49 es una banda de Sevilla formada por seis músicos. Rock alternativo, funk y punk.` no está en el dossier: es un resumen. ¿Se puede usar como "bio corta" del EPK (RF-20), o la escribe la banda? El texto de "La banda" del dossier es la única bio larga con fuente. **Pendiente (2026-12-10):** el usuario pide alternativas; propuestas en `docs/textos-pendientes.md`.
+2. **Subtítulo "Banda de rock de Sevilla"** (título, og:title, h1 accesible, alt de OG). Está pendiente de decidir desde el 2026-12-06. ¿Se mantiene en la web nueva? **Pendiente (2026-12-10):** el usuario pide algo más original; propuestas en `docs/textos-pendientes.md`.
+3. **Hora de inicio de los conciertos** (D1). Los carteles solo dan la hora de puertas (Fun Club 20:30, Malandar 19:30). ¿Se conoce la hora de inicio? Si no, ¿se guarda solo la de puertas y el JSON-LD deja de presentarla como `startDate`? **Novedad (2026-12-10):** las webs de las salas dan esa misma hora como inicio (WEB-FUN "Inicio: 20:30"; WEB-MAL "HORA: 19:30"). ¿Es la hora de puertas o la de inicio? **Resuelta (USR 2026-12-10):** es la hora de puertas; no hay hora de inicio.
+4. **Nombre de la sala de Malandar** (D2). ¿Se usa "Sala Malandar" (como en el texto y el dossier) o "Malandar Music Club" (como en el cartel)? ¿Uno visible y el otro como nombre oficial en los datos? **Resuelta (USR 2026-12-10):** "Malandar Music Club".
+5. **Orden de bandas en Fun Club** (D3). El cartel pone "Mar de Plata y A49", pero el `name` del JSON-LD pone "A-49 y Mar de Plata". ¿Se respeta el orden del cartel? WEB-FUN también pone Mar de Plata primero (2026-12-10). **Resuelta (USR 2026-12-10):** el orden es A-49 y Mar de Plata.
 6. **Ciudad y dirección de Fun Club.** El cartel no dice ciudad. ¿Confirmas Sevilla? ¿Hay dirección de Fun Club y de Malandar para el enlace al mapa (RF-04)? **Fun Club resuelto (WEB-FUN, 2026-12-10):** Sevilla, Alameda de Hércules, 61. **Falta la dirección de Malandar** (WEB-MAL no la da).
 7. **Año de los carteles.** Ninguno lo trae. ¿Confirmas 2026 para los dos? **Resuelta (2026-12-10):** WEB-FUN da 2026 para los dos.
-8. **Organizador** (JSON-LD `organizer`: "Fun Club", "Malandar Music Club"). Se dedujo del cartel. ¿Fueron ellos los organizadores, o fue una promotora o la propia banda?
-9. **Precios en las fichas de conciertos pasados.** Los carteles dan 7/10 € (Fun Club) y 6/8 € (Malandar). Hoy no se muestran. ¿Se guardan en la base de datos solo como histórico, sin mostrarlos?
-10. **Orden canónico de los miembros.** Hay tres órdenes distintos:
+8. **Organizador** (JSON-LD `organizer`: "Fun Club", "Malandar Music Club"). Se dedujo del cartel. ¿Fueron ellos los organizadores, o fue una promotora o la propia banda? **Resuelta (USR 2026-12-10):** los organizaron las propias bandas.
+9. **Precios en las fichas de conciertos pasados.** Los carteles dan 7/10 € (Fun Club) y 6/8 € (Malandar). Hoy no se muestran. ¿Se guardan en la base de datos solo como histórico, sin mostrarlos? **Resuelta (USR 2026-12-10):** se muestran en la ficha.
+10. **Orden canónico de los miembros.** Hay tres órdenes distintos: **Resuelta (USR 2026-12-10):** da igual; se mantiene el de los retratos.
     - texto: Marina, Javi, Guille, Jesús, Carlos, Nico;
     - retratos y JSON-LD: Marina, Javi, Carlos, Jesús, Guille, Nico;
     - DOS-W: Javi, Carlos, Jesús, Guille, Nico, Marina.
 
     ¿Cuál usan las fichas `/banda/[miembro]`?
-11. **Rol de Nico.** La etiqueta dice "Teclados" y el texto del dossier, "el teclado de Nico". Se mantienen literales en cada sitio. ¿Cuál va en su ficha?
-12. **Otros roles.** La web solo da un instrumento por persona. ¿Hay coros u otros roles que deban constar en las fichas? Hoy no hay fuente.
+11. **Rol de Nico.** La etiqueta dice "Teclados" y el texto del dossier, "el teclado de Nico". Se mantienen literales en cada sitio. ¿Cuál va en su ficha? **Resuelta (USR 2026-12-10):** "Teclado".
+12. **Otros roles.** La web solo da un instrumento por persona. ¿Hay coros u otros roles que deban constar en las fichas? Hoy no hay fuente. **Resuelta (USR 2026-12-10):** ninguno en la web; el micrófono secundario para casos puntuales va en el rider.
 13. **Fichas de miembro (RF-02).** Solo hay nombre, rol y foto. ¿Habrá bio individual o apellidos? Si no, ¿la ficha por miembro se queda en esos tres datos o no se crea la ruta individual?
 14. **Lugar de las fotos de directo.** Los alt dicen Malandar para `banda-directo`, `directo-escenario` y `primer-paso-malandar`; el de `directo-banda` no dice sala. ¿Son las cuatro del 1 de mayo en Malandar? Hace falta saberlo para asignarlas a una galería.
-15. **Fotos de la pág. 2 del dossier** (tres miembros paseando y un directo con luz roja). No están en el repo. ¿Se añaden a la web o al kit de prensa? Si es así, faltan los archivos.
+15. **Fotos de la pág. 2 del dossier** (tres miembros paseando y un directo con luz roja). No están en el repo. ¿Se añaden a la web o al kit de prensa? Si es así, faltan los archivos. **Resuelta (USR 2026-12-10):** no hacen falta.
 16. **Créditos de las fotos.** No consta ningún fotógrafo, ni de la sesión del bosque, ni de los directos, ni de los retratos. RF-09 pide crédito en las galerías. ¿Quién hizo cada foto? ¿Se puede publicar sin crédito?
-17. **Autoría del logo y de los carteles.** ¿Hay que acreditar al ilustrador? ¿Hay permiso para usarlos en el kit de prensa?
-18. **Fecha de la reseña de Bolosur.** Substack da el 20 de mayo de 2026, y la web no la muestra. ¿Se añade a la ficha de prensa (RF-11)?
+17. **Autoría del logo y de los carteles.** ¿Hay que acreditar al ilustrador? ¿Hay permiso para usarlos en el kit de prensa? **Resuelta (USR 2026-12-10):** logo de @lem0nsoup y carteles de @33spacioblanco.
+18. **Fecha de la reseña de Bolosur.** Substack da el 20 de mayo de 2026, y la web no la muestra. ¿Se añade a la ficha de prensa (RF-11)? **Resuelta (USR 2026-12-10):** se muestra en `/prensa`.
 19. **Correo en el dossier PDF.** DOS y DOS-W escriben la dirección completa. **2026-12-10:** el usuario pasó el PDF de DOS y se publica una copia sin la línea del correo, igual que el rider (§6.1). Si se quiere el correo en el PDF, basta con cambiar la copia. Si el PDF se publica para descargar (RF-21), la dirección quedará accesible en la web, aunque no esté en el HTML. ¿Se acepta, o se quita del PDF?
-20. **Grabación de Fun Club.** Existe una versión final del directo. ¿Se publicará? Hasta que lo digas, el módulo de música sigue latente y no aparece.
-21. **Rider v7.** ¿Está aprobado para el EPK? Sin aprobación no se publica. **Resuelta (USR 2026-12-09):** se publica el PDF que dio el usuario, sin la línea del correo y sin versión ni fecha (§6.1). Queda por saber si es la v7 y su fecha.
+20. **Grabación de Fun Club.** Existe una versión final del directo. ¿Se publicará? Hasta que lo digas, el módulo de música sigue latente y no aparece. **2026-12-10:** se publicará; falta decidir cómo y dónde.
+21. **Rider v7.** ¿Está aprobado para el EPK? Sin aprobación no se publica. **Resuelta (USR 2026-12-09):** se publica el PDF que dio el usuario, sin la línea del correo y sin versión ni fecha (§6.1). Queda por saber si es la v7 y su fecha. **2026-12-10:** sin versión; fecha del rider, la del día en que se dio por bueno (USR: "pon la fecha hoy").
 22. **Textos del Linktree.** La bio de Linktree tiene una frase de desambiguación propia y anuncia una preventa de camisetas. Nada de eso está en la web ni en el dossier. ¿Se ignora (es lo que se propone) o se quiere algo en la web?
-23. **Datos geográficos añadidos por SEO** ("Banda española", Andalucía, ES). Están publicados y aprobados para desambiguar, pero no vienen del dossier. ¿Se mantienen en el JSON-LD de la web nueva?
+23. **Datos geográficos añadidos por SEO** ("Banda española", Andalucía, ES). Están publicados y aprobados para desambiguar, pero no vienen del dossier. ¿Se mantienen en el JSON-LD de la web nueva? **Resuelta (USR 2026-12-10):** se mantienen.
 24. **Titular legal y textos legales.** Faltan el nombre o la asociación, el NIF si lo hay y el correo de contacto, y hay que aprobar los textos (plan §4.9). **Decidido (USR 2026-12-09):** no se publican datos personales de ningún miembro. La banda no está constituida; las páginas legales con titular quedan desactivadas y solo se activarán con los datos de una asociación, si se constituye.
-25. **Textos en inglés.** No existen. Sin ellos no se genera ninguna página en `/en`. ¿Los escribirá la banda?
+25. **Textos en inglés.** No existen. Sin ellos no se genera ninguna página en `/en`. ¿Los escribirá la banda? **2026-12-10:** sigue aparcado.
 26. **README:39** dice que `startDate` y `doorTime` llevan la hora de puertas. Habrá que corregirlo cuando se separen las dos horas (D8). Es un aviso para el equipo; no hace falta respuesta.

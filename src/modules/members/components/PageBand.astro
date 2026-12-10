@@ -54,7 +54,14 @@ const portraits: PortraitProps[] = members.map((member) => {
   const photo = view.image(member.photo_id);
   const role = inLocale(member.role, locale);
   if (!role) throw new Error(`Falta el rol de "${member.name}" en "${locale}"`);
-  return { image: photo.image, alt: photo.alt, name: member.name, role, tone: photo.tone };
+  return {
+    image: photo.image,
+    alt: photo.alt,
+    name: member.name,
+    role,
+    instagram: member.instagram ?? undefined,
+    tone: photo.tone,
+  };
 });
 
 // Crónicas de conciertos ya celebrados, de la más reciente a la más antigua
