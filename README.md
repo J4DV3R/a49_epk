@@ -1,7 +1,8 @@
 # A-49 · Web de la banda
 
 Web de A-49 hecha con [Astro](https://astro.build) y TypeScript. Las páginas públicas se generan
-estáticas; la API y el panel de administración se ejecutarán como funciones de Vercel (región `fra1`).
+estáticas; la API y el panel de administración son funciones de Vercel (región `fra1`), hoy apagadas
+(ver [Backend](#backend-base-de-datos-y-api)).
 
 ## Estructura
 
@@ -22,9 +23,6 @@ playwright.config.ts  Pruebas e2e a 1440, 1024, 768 y 375 px, y 1024×6000
 vercel.json           Cabeceras de seguridad, caché de fuentes y región
 .env.example          Variables de entorno previstas, sin valores
 ```
-
-Mientras dure la migración (hasta el Hito 1), la web de una sola página anterior sigue en la rama
-`main` (`git show main:index.html`).
 
 ## Arrancar en local
 
@@ -115,25 +113,43 @@ Cada `git push` a `main` la vuelve a publicar sola en uno o dos minutos; las dem
 vista previa con su propia dirección, sin tocar la web publicada. No hace falta activar GitHub Pages:
 tener la misma web en dos direcciones solo confunde a Google.
 
-## Añadir un concierto (provisional)
+### Reconstrucción diaria
 
-Hasta que esté el panel de administración, los conciertos se añaden en el código. Con el panel se
-crearán desde un formulario y la web se publicará sola; esta sección se actualizará entonces.
+Vercel Cron llama cada día a las 03:00 UTC a `/api/cron/daily` (`vercel.json`). Es la única ruta de
+`/api` que funciona con el backend apagado, y solo responde si la petición lleva `CRON_SECRET`.
 
-Para Google, cada concierto debe llevar los datos del cartel: quién toca y dónde, la imagen del
-cartel, la fecha, la hora de puertas y la sala.
+- **Con el backend apagado** (hoy): solo lanza el deploy hook (`VERCEL_DEPLOY_HOOK_URL`) para volver
+  a generar la web. Así, el día después de un concierto este pasa solo a "anteriores" y pierde las
+  entradas y el botón de calendario, sin tocar nada.
+- **Con el backend encendido**: además borra los datos personales que han cumplido su plazo de
+  conservación.
+- Las dos variables se configuran en Vercel (**Project → Settings → Environment Variables**), nunca en
+  el repositorio. Sin `VERCEL_DEPLOY_HOOK_URL` el cron responde bien, pero no reconstruye nada.
 
-- La hora de puertas va aparte (`doorTime`). La hora de inicio solo se pone si la banda la da; si no,
-  la fecha de inicio va sin hora.
+## Añadir un concierto (sin panel)
+
+Mientras el backend esté apagado, el contenido sale de las semillas de `src/core/content/seeds/`. Un
+concierto nuevo es un registro en `concerts.json`; su sala va en `venues.json` y su cartel en
+`media.json` (con los archivos en `public/img/`). Al subirlo a `main`, la web se publica sola.
+
+Cada concierto lleva los datos del cartel: quién toca y dónde, la imagen del cartel, la fecha, la
+hora de puertas y la sala. Todo dato nuevo necesita su fuente en `docs/fuentes.md`.
+
+- La hora de puertas va en `doors_at`. La hora de inicio (`starts_at`) solo se pone si la banda la
+  da; si no, Google recibe la fecha sin hora.
 - Las horas llevan la zona horaria de España: `+01:00` en invierno y `+02:00` en verano.
-- Los precios y el enlace de venta (`offers`) solo van en los conciertos futuros. Cuando el concierto
-  ha pasado, se quitan.
+- La dirección de la sala (`address`) solo si consta en una fuente.
+- El enlace de entradas solo se muestra mientras el concierto es futuro: cuando pasa, la
+  reconstrucción diaria lo quita sola (no hay que borrarlo a mano).
 
 Google solo destaca los conciertos futuros.
 
 ## Cambiar una foto o una fuente
 
 - Fotos (`public/img/`): el navegador las vuelve a comprobar en cada visita, así que puedes sustituir un archivo con el mismo nombre.
+  - Cada foto tiene varias versiones de distinto ancho (`-800`, `-1400`…), listadas en `media.json`. Al cambiar una foto hay que sustituir **todas** sus versiones, con las mismas medidas.
+  - Algunas fotos tienen también versión AVIF (campo `avif` en `media.json`, por ejemplo `grupo-bosque-bn-800.avif`). El navegador la prefiere a la WebP, así que si solo cambias la WebP seguirá viéndose la foto antigua: genera también las AVIF. Las pruebas comprueban que existen y que tienen las mismas medidas, no que sean la misma foto.
+- Documentos del EPK (`public/media/docs/`): PDF sin el correo escrito (las pruebas lo comprueban). Al sustituir uno, actualiza su `size` en `media.json`.
 - Fuentes (`public/fonts/`): se guardan un año en el navegador. Si alguna vez cambias una, ponle otro nombre al archivo y actualízalo en `src/styles/fonts.css`.
 
 ## Correo
