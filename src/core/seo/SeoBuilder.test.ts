@@ -56,10 +56,9 @@ describe('SeoBuilder', () => {
       content: 'https://a49epk.vercel.app/img/cartel-funclub-1000.webp',
     });
     expect(content('robots')).toEqual({ name: 'robots', content: 'noindex' });
-    expect(head.tags).toContainEqual({
-      tag: 'link',
-      attrs: { rel: 'canonical', href: 'https://a49epk.vercel.app/conciertos/' },
-    });
+    // noindex: sin canonical ni og:url (la 404 se sirve en cualquier ruta)
+    expect(head.tags.some((t) => t.tag === 'link' && t.attrs.rel === 'canonical')).toBe(false);
+    expect(content('og:url')).toBeUndefined();
   });
 
   it('sin traducción no publica hreflang', () => {

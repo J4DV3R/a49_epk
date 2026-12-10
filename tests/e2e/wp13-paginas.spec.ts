@@ -176,25 +176,15 @@ test.describe('WP13 · Páginas del MVP', () => {
     ).toBeVisible();
   });
 
-  test('CU-02: calendario del concierto y feed desde la ficha (Google Calendar u otra app)', async ({
+  test('CU-02: calendarios en la ficha de un concierto pasado (solo el feed) y .ics servidos', async ({
     page,
     request,
   }) => {
+    // Los dos conciertos de las semillas ya pasaron: la ficha no ofrece "Añadir al calendario"
+    // (eso lo cubre el test de <CalendarLinks>), pero sí la suscripción al feed.
     await page.goto('/conciertos/fun-club-2026-12-04/');
-    const event = page.getByRole('group', { name: 'Añadir al calendario' });
+    await expect(page.getByRole('group', { name: 'Añadir al calendario' })).toHaveCount(0);
     const feed = page.getByRole('group', { name: 'Suscribirse al calendario de conciertos' });
-    const eventGoogle = new URL(
-      (await event.getByRole('link', { name: 'Google Calendar' }).getAttribute('href')) ?? '',
-    );
-    expect(eventGoogle.origin + eventGoogle.pathname).toBe(
-      'https://calendar.google.com/calendar/render',
-    );
-    expect(eventGoogle.searchParams.get('dates')).toBe('20261204T203000/20261204T223000');
-    expect(eventGoogle.searchParams.get('ctz')).toBe('Europe/Madrid');
-    await expect(event.getByRole('link', { name: 'Apple, Outlook y otros' })).toHaveAttribute(
-      'href',
-      '/conciertos/fun-club-2026-12-04.ics',
-    );
     await expect(feed.getByRole('link', { name: 'Google Calendar' })).toHaveAttribute(
       'href',
       'https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fa49epk.vercel.app%2Fconciertos.ics',

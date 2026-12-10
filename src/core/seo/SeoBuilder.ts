@@ -31,6 +31,7 @@ const ogLocale = (locale: Locale) => LOCALE_TAGS[locale].replace('-', '_');
  *
  * - La imagen por defecto es la OG de la web (`site.ogImage`).
  * - `hreflang` solo se publica entre páginas que existen, y solo si existen en más de un idioma.
+ * - Una página `noindex` no lleva canonical ni `og:url`.
  */
 export class SeoBuilder {
   readonly #site: SiteConfig;
@@ -160,8 +161,14 @@ export class SeoBuilder {
       meta('property', 'og:title', title),
       meta('property', 'og:site_name', this.#site.name),
       meta('property', 'og:description', description),
-      { tag: 'link', attrs: { rel: 'canonical', href: canonical } },
-      meta('property', 'og:url', canonical),
+      // Una página `noindex` (404, admin, newsletter) no declara URL canónica: la 404 se sirve en
+      // cualquier ruta, y `/404/` no existe como página.
+      ...(this.#noindex
+        ? []
+        : [
+            { tag: 'link', attrs: { rel: 'canonical', href: canonical } } satisfies HeadTag,
+            meta('property', 'og:url', canonical),
+          ]),
       meta('property', 'og:image', resourceUrl(image.src, this.#site.url)),
       meta('property', 'og:image:width', String(image.width)),
       meta('property', 'og:image:height', String(image.height)),
