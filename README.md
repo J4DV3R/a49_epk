@@ -40,6 +40,37 @@ Para las partes con backend, copia `.env.example` a `.env` y rellena los valores
 El backend está integrado pero apagado: mientras `BACKEND_ENABLED` no valga `true`, `/api/*` y
 `/admin/*` responden 404 y la web publicada es solo la parte estática.
 
+Hay un segundo interruptor, `PUBLIC_FORMS_ENABLED`, para los formularios públicos (contacto,
+contratación y newsletter). Sin él valiendo `true`, `/api/contact`, `/api/booking`,
+`/api/newsletter*` y `/api/altcha/*` responden 404 y los formularios no se pintan, aunque el backend
+esté encendido. Así se puede encender **solo el panel**, que únicamente usan los miembros de la
+banda, sin tratar datos del público (los formularios necesitan además correo y textos legales).
+
+### Encender solo el panel
+
+1. En Vercel (**Project → Settings → Environment Variables**), primero solo en **Preview** para
+   probar y después en **Production**:
+   - `BACKEND_ENABLED=true`
+   - `DATABASE_URL`: cadena de conexión de Neon (región UE)
+   - `TOTP_ENCRYPTION_KEY`: 32 bytes aleatorios en base64 (`openssl rand -base64 32`). No se cambia
+     una vez creada la primera cuenta: cifra los secretos del 2FA.
+   - `IP_HASH_SECRET`: valor aleatorio largo
+   - `CRON_SECRET` y `VERCEL_DEPLOY_HOOK_URL`: ya están en Production
+   - `GITHUB_TOKEN` (fine-grained, solo este repositorio, `contents: write`), `GITHUB_REPO`
+     (`J4DV3R/a49_epk`) y `GITHUB_BRANCH` (`main` en Production; en Preview, la rama de la vista
+     previa)
+   - **No** definir `PUBLIC_FORMS_ENABLED`, `ALTCHA_HMAC_KEY` ni las de correo.
+2. En local, con `DATABASE_URL` en `.env` (sin subirlo): `npm run db:migrate`, `npm run db:seed` y
+   `npm run admin:bootstrap -- --email … --name … --origin https://<dirección de la web>`. El último
+   imprime el enlace de invitación de la primera cuenta, de un solo uso y válido 48 h.
+3. Volver a desplegar (las variables se leen en el build) y, en una vista previa, entrar en
+   `/admin`, guardar un cambio, publicar y comprobar que la web lo muestra.
+
+**Sin correo** (`capabilities.mail = false`) el panel funciona igual: las invitaciones y los
+restablecimientos de contraseña generan un enlace que el administrador ve en pantalla y entrega en
+mano, y los avisos de inicio de sesión desde un dispositivo nuevo y de cambio de contraseña no se
+envían (quedan en `audit_log` y en el log). Ninguna pantalla del panel depende de enviar correos.
+
 - **Modelo de datos**: las tablas de Drizzle (`src/core/db/schema/`) son la única fuente de verdad
   (ADR-0003). Sus nombres de columna son los de las semillas, los esquemas y los formularios.
 - **Primera puesta en marcha** (con `DATABASE_URL` en `.env`): `npm run db:migrate` crea las tablas y
@@ -57,9 +88,9 @@ El backend está integrado pero apagado: mientras `BACKEND_ENABLED` no valga `tr
     exactamente lo mismo que leídas del repositorio.
 - **Cambiar el esquema**: edita `src/core/db/schema/`, ejecuta `npm run db:generate` y sube la
   migración nueva junto con el cambio. Nunca se editan migraciones ya aplicadas.
-- **En producción son obligatorias** `DATABASE_URL`, `IP_HASH_SECRET` y `ALTCHA_HMAC_KEY` (ver
-  `.env.example`); sin ellas, el rate limit y el anti-replay quedan en memoria o los formularios
-  responden 503.
+- **En producción son obligatorias** `DATABASE_URL` e `IP_HASH_SECRET`, y `ALTCHA_HMAC_KEY` si los
+  formularios públicos están encendidos (ver `.env.example`); sin ellas, el rate limit y el
+  anti-replay quedan en memoria o los formularios responden 503.
 - **Pruebas**: la base de datos se prueba con PGlite (Postgres en memoria) y la API de GitHub con
   respuestas simuladas; no hace falta cuenta de Neon ni tokens.
 - **Comprobación de origen**: la hace `src/middleware.ts` (`originCheck`), no Astro

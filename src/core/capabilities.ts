@@ -1,4 +1,5 @@
-import { MAIL_FROM, MAIL_TO, RESEND_API_KEY } from 'astro:env/server';
+import { MAIL_FROM, MAIL_TO, PUBLIC_FORMS_ENABLED, RESEND_API_KEY } from 'astro:env/server';
+import { parsePublicFormsEnabled } from './http/backendGate';
 
 /**
  * Capacidades del despliegue (Specification, ADR-0002 §1.1). Las consultan los `isVisible()`
@@ -44,4 +45,25 @@ export function setCapabilitiesOverride(next: Capabilities | undefined): void {
 
 export function hasCapabilitiesOverride(): boolean {
   return override !== undefined;
+}
+
+let formsFlag: boolean | undefined;
+let formsOverride: boolean | undefined;
+
+/**
+ * ¿Se muestran los formularios públicos (contacto, contratación, newsletter)? Necesitan el
+ * correo (`capabilities.mail`) y además `PUBLIC_FORMS_ENABLED=true`, que es independiente del
+ * panel. En pruebas, un override de capacidades sin `setPublicFormsOverride` los da por
+ * encendidos, para que solo dependan de `mail`.
+ */
+export function publicFormsEnabled(): boolean {
+  if (!getCapabilities().mail) return false;
+  if (formsOverride !== undefined) return formsOverride;
+  if (override !== undefined) return true;
+  return (formsFlag ??= parsePublicFormsEnabled(PUBLIC_FORMS_ENABLED));
+}
+
+/** Sustituye en pruebas el interruptor de los formularios públicos (`undefined` lo restablece). */
+export function setPublicFormsOverride(next: boolean | undefined): void {
+  formsOverride = next;
 }

@@ -3,7 +3,7 @@
  * Formulario de alta en la newsletter (doble opt-in, WP8).
  * Invisible cuando `capabilities.mail` es `false`: no emite HTML ni JavaScript.
  */
-import { getCapabilities } from '@core/capabilities';
+import { publicFormsEnabled } from '@core/capabilities';
 import { hasText, t } from '@core/i18n';
 import type { Locale } from '@core/i18n/locales';
 import Actions from '@ui/Actions.astro';
@@ -22,7 +22,7 @@ interface Props {
 
 const { locale: override } = Astro.props;
 const locale = resolveLocale(Astro.currentLocale, override);
-const mailEnabled = getCapabilities().mail;
+const mailEnabled = publicFormsEnabled();
 const fields = fieldsFromSchema(subscribeFormSchema);
 const fieldTexts: FieldTexts = {
   label: (spec) =>

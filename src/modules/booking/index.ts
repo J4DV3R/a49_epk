@@ -1,4 +1,4 @@
-import { getCapabilities } from '@core/capabilities';
+import { publicFormsEnabled } from '@core/capabilities';
 import { site } from '@core/config/site';
 import { hasLocale } from '@core/content/localized';
 import { defineModule } from '@core/modules';
@@ -14,7 +14,7 @@ export default defineModule({
   schema: bookingRecordSchema,
   repository: bookingRepository,
   async isVisible({ locale }) {
-    return getCapabilities().mail && hasLocale(site.title, locale);
+    return publicFormsEnabled() && hasLocale(site.title, locale);
   },
   admin,
   events,

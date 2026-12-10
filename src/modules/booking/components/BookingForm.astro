@@ -3,7 +3,7 @@
  * Formulario público de contratación (WP8, RF-33). Solo se pinta cuando `capabilities.mail`
  * está activo; con `false` no genera HTML ni carga JavaScript.
  */
-import { getCapabilities } from '@core/capabilities';
+import { publicFormsEnabled } from '@core/capabilities';
 import { t } from '@core/i18n';
 import type { Locale } from '@core/i18n/locales';
 import Actions from '@ui/Actions.astro';
@@ -19,7 +19,7 @@ interface Props {
 
 const { locale: override } = Astro.props;
 const locale = resolveLocale(Astro.currentLocale, override);
-const mailEnabled = getCapabilities().mail;
+const mailEnabled = publicFormsEnabled();
 ---
 
 {mailEnabled && (

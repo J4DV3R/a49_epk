@@ -467,6 +467,10 @@ Convenciones (las fija WP0):
   - Las dos formas dan lo mismo a las páginas (`toContentRecord`: un `null` es "sin valor"; `parity.test.ts`).
   - De paso: `db:seed` perdía la variante `avif` de las fotos (`media.variants`); ya no.
   - **Pendiente al encender el backend**: `npm run db:migrate` y `npm run db:seed` antes del primer build con `BACKEND_ENABLED=true`, y comprobar en una vista previa que guardar en el panel y publicar cambia la web.
+- **Ajuste (2026-12-10): panel sin formularios.** Nuevo interruptor `PUBLIC_FORMS_ENABLED`, independiente de `BACKEND_ENABLED`: sin él, `/api/contact`, `/api/booking`, `/api/newsletter*` y `/api/altcha/*` dan 404 (`publicFormsGate` en `src/core/http/backendGate.ts`, con la misma normalización anti-bypass) y los formularios y las páginas de la newsletter no se pintan (`publicFormsEnabled()` en `src/core/capabilities.ts`). `/admin/*`, `/api/auth/*`, `/api/account/*` y `/api/admin/*` siguen con `BACKEND_ENABLED`. Así se enciende solo el panel, sin parte legal (su única cookie es la de sesión).
+  - Sin correo, el panel no se rompe: invitación y restablecimiento dan un enlace en pantalla; los avisos de seguridad no se envían (quedan en `audit_log`). La primera cuenta se crea con `npm run admin:bootstrap`.
+  - En Vercel (Preview primero, luego Production): `BACKEND_ENABLED=true`, `DATABASE_URL`, `TOTP_ENCRYPTION_KEY`, `IP_HASH_SECRET`, `CRON_SECRET`, `VERCEL_DEPLOY_HOOK_URL`, `GITHUB_TOKEN`, `GITHUB_REPO`, `GITHUB_BRANCH`. Sin `PUBLIC_FORMS_ENABLED`, `ALTCHA_HMAC_KEY` ni las de correo.
+  - Pasos: `npm run db:migrate`, `npm run db:seed`, `npm run admin:bootstrap`, desplegar y comprobar en una vista previa que guardar en el panel y publicar cambia la web (README, «Encender solo el panel»).
 
 ### Ampliaciones para el final (si da tiempo)
 Peticiones del usuario (2026-12-09) que no entran en el MVP. Se hacen al final, después del Hito 2 y solo si da tiempo; no bloquean ningún WP.
