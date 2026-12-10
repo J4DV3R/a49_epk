@@ -59,6 +59,38 @@ export function parseBackendEnabled(
   return false;
 }
 
+/**
+ * Rutas que solo usan los formularios públicos (contacto, contratación, newsletter y su reto
+ * ALTCHA). Con `PUBLIC_FORMS_ENABLED` apagado responden 404 aunque el backend esté encendido:
+ * así se puede abrir solo el panel de la banda sin tratar datos del público.
+ */
+export const PUBLIC_FORM_PREFIXES = [
+  '/api/contact',
+  '/api/booking',
+  '/api/newsletter',
+  '/api/altcha',
+] as const;
+
+export function isPublicFormPath(pathname: string): boolean {
+  const path = normalizePath(pathname);
+  return PUBLIC_FORM_PREFIXES.some(
+    (prefix) => path === prefix || path.startsWith(`${prefix}/`) || path.startsWith(`${prefix}.`),
+  );
+}
+
+/** Valor de `PUBLIC_FORMS_ENABLED`, con las mismas reglas que `BACKEND_ENABLED`. */
+export function parsePublicFormsEnabled(
+  value: string | undefined,
+  warn: (message: string) => void = (message) => console.warn(message),
+): boolean {
+  const normalized = (value ?? '').trim().toLowerCase();
+  if (normalized === 'true') return true;
+  if (normalized !== '' && normalized !== 'false') {
+    warn('[backend] PUBLIC_FORMS_ENABLED no es "true" ni "false": los formularios quedan apagados');
+  }
+  return false;
+}
+
 function textResponse(status: number, body: string): Response {
   return new Response(body, {
     status,
@@ -84,6 +116,14 @@ export function backendGate(isEnabled: () => boolean): MiddlewareHandler {
   return (context, next) => {
     const { pathname } = context.url;
     if (isBackendPath(pathname) && !isAlwaysOnPath(pathname) && !isEnabled()) return notFound();
+    return next();
+  };
+}
+
+/** Middleware que corta las rutas de los formularios públicos si `isEnabled()` es `false`. */
+export function publicFormsGate(isEnabled: () => boolean): MiddlewareHandler {
+  return (context, next) => {
+    if (isPublicFormPath(context.url.pathname) && !isEnabled()) return notFound();
     return next();
   };
 }

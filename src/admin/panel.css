@@ -5,6 +5,23 @@
   padding: 28px var(--gutter-right) 64px var(--gutter-left);
 }
 
+/* Escala de títulos propia: los h1/h2 de la web pública (hasta 110 px) desbordan las tarjetas. */
+.panel-shell h1:not(.logo) {
+  font-size: clamp(36px, 5vw, 64px);
+  margin-bottom: 0;
+}
+
+.panel-shell h2 {
+  font-size: clamp(24px, 2.4vw, 32px);
+  line-height: 1;
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+
+.panel-shell h3 {
+  font-size: 18px;
+}
+
 .panel-wrap {
   max-width: var(--wrap);
   margin: 0 auto;
