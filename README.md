@@ -46,6 +46,17 @@ El backend está integrado pero apagado: mientras `BACKEND_ENABLED` no valga `tr
   (ADR-0003). Sus nombres de columna son los de las semillas, los esquemas y los formularios.
 - **Primera puesta en marcha** (con `DATABASE_URL` en `.env`): `npm run db:migrate` crea las tablas y
   `npm run db:seed` carga las semillas de `src/core/content/seeds/` (se puede repetir sin duplicar).
+- **De dónde lee la web su contenido** (`src/core/content/source.ts`):
+  - Con el backend apagado, de las semillas del repositorio: el build no necesita base de datos.
+    Así se construyen hoy producción, las vistas previas sin `BACKEND_ENABLED` y las pruebas.
+  - Con `BACKEND_ENABLED=true`, de la base de datos, que es donde guarda el panel. Así, al publicar
+    (deploy hook), la web lleva lo guardado. Cada colección se lee una vez por build.
+  - **Antes de encender el backend**, carga las semillas en la base de datos (`npm run db:seed`):
+    a partir de entonces el contenido vive allí y las semillas ya no se publican.
+  - Con el backend encendido nunca se vuelve a las semillas: si falta `DATABASE_URL` o la base de
+    datos no responde, el build falla y sigue publicada la versión anterior.
+  - `parity.test.ts` comprueba que las semillas cargadas en la base de datos dan a las páginas
+    exactamente lo mismo que leídas del repositorio.
 - **Cambiar el esquema**: edita `src/core/db/schema/`, ejecuta `npm run db:generate` y sube la
   migración nueva junto con el cambio. Nunca se editan migraciones ya aplicadas.
 - **En producción son obligatorias** `DATABASE_URL`, `IP_HASH_SECRET` y `ALTCHA_HMAC_KEY` (ver

@@ -460,6 +460,12 @@ Convenciones (las fija WP0):
   - `CRON_SECRET`: valor aleatorio; Vercel lo envía como `Authorization: Bearer …` al llamar al cron.
   - `VERCEL_DEPLOY_HOOK_URL`: deploy hook de la rama `main` (Settings → Git → Deploy Hooks).
   - Sin ellas, el cron responde 503 o no hace nada: la web funciona igual, pero sin recompilación diaria.
+- **Corrección (2026-12-10): origen del contenido del build.** Hasta ahora la web leía siempre las semillas (`SeedSource`) y nunca la base de datos, así que con el backend encendido lo guardado en el panel no habría llegado a la web. Ahora `src/core/content/source.ts` elige el origen:
+  - backend apagado: las semillas (como hasta hoy; el build no necesita base de datos);
+  - `BACKEND_ENABLED=true`: la base de datos (`DbSource`, una lectura por colección y build). Sin `DATABASE_URL`, o si la base de datos falla, el build falla y no publica las semillas.
+  - Las dos formas dan lo mismo a las páginas (`toContentRecord`: un `null` es "sin valor"; `parity.test.ts`).
+  - De paso: `db:seed` perdía la variante `avif` de las fotos (`media.variants`); ya no.
+  - **Pendiente al encender el backend**: `npm run db:migrate` y `npm run db:seed` antes del primer build con `BACKEND_ENABLED=true`, y comprobar en una vista previa que guardar en el panel y publicar cambia la web.
 
 ### Ampliaciones para el final (si da tiempo)
 Peticiones del usuario (2026-12-09) que no entran en el MVP. Se hacen al final, después del Hito 2 y solo si da tiempo; no bloquean ningún WP.

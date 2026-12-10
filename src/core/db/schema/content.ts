@@ -92,6 +92,8 @@ export interface MediaVariant {
   path: string;
   width: number;
   height: number;
+  /** La misma variante en AVIF (mismas medidas), para fotos con mucho grano. */
+  avif?: string;
 }
 
 export const media = pgTable('media', {

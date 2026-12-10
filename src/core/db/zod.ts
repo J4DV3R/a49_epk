@@ -69,14 +69,20 @@ export const settingsBase = {
   update: forUpdate(factory.createUpdateSchema(settings, { modules: moduleSettings })),
 };
 
-/** Variantes de menor a mayor ancho, sin repetir (ADR-0003). */
+/**
+ * Variantes de menor a mayor ancho, sin repetir (ADR-0003). Estricto: una clave que no esté aquí
+ * es un error, no se descarta (así no se pierde, por ejemplo, la variante `avif` al cargar las
+ * semillas).
+ */
 const mediaVariants = () =>
   z
     .array(
-      z.object({
+      z.strictObject({
         path: z.string().min(1),
         width: z.number().int().positive(),
         height: z.number().int().positive(),
+        /** La misma variante en AVIF (mismas medidas). */
+        avif: z.string().min(1).optional(),
       }),
     )
     .min(1)
