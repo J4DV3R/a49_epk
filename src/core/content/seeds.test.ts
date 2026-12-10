@@ -195,7 +195,7 @@ describe('semillas', () => {
       press.length,
       sections.length,
       epk.length,
-    ]).toEqual([17, 2, 6, 2, 1, 7, 2]);
+    ]).toEqual([17, 2, 6, 2, 1, 8, 2]);
   });
 
   it('ids únicos en cada colección', () => {

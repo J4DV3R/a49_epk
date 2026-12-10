@@ -34,8 +34,8 @@ Abreviaturas de fuentes:
 | Nombres alternativos | `["A49", "what.the.a49"]` | WEB:31 | Decidido en `GIT d8abd88`, que sustituye a `["A49", "A 49"]` (`GIT 39d0f90`). `A49` está escrito así en CF y CM. `what.the.a49` es el usuario de las redes. **Prohibido:** "A-49 Sevilla", que es la autovía (USR 2026-12-08). |
 | Descripción corta (meta, OG, JSON-LD) | `A-49 es una banda de Sevilla formada por seis músicos. Rock alternativo, funk y punk.` | WEB:7, WEB:14, WEB:35 | Está en la web desde la primera versión (`GIT 5a34449`). **No está literal en el dossier**: es un resumen del texto de "La banda" (ver duda 1). La bio de LT repite esta misma frase. |
 | Descripción de desambiguación | `Banda española de rock alternativo, funk y punk de Sevilla, formada por seis músicos (Marina, Javi, Carlos, Jesús, Guille y Nico). En redes: @what.the.a49.` | WEB:36 | Añadida en `GIT d8abd88` con la aprobación del usuario (USR 2026-12-08: vale todo lo que diferencie de la otra A-49 sin cambiar el aspecto). No viene del dossier. |
-| Título de la página | `A-49 · Banda de rock de Sevilla` | WEB:6, WEB:12 (og:title), WEB:352 (texto `sr-only` del h1) | El dossier no tiene subtítulo. El usuario lo ve genérico y está pendiente de decidir (USR 2026-12-06). |
-| Texto alternativo de la imagen OG | `A-49, banda de rock de Sevilla` | WEB:21, WEB:24 | |
+| Título de la página | `A-49 · Rock alternativo, funk y punk desde Sevilla` | USR 2026-12-10 (opción 1 de `docs/textos-pendientes.md`, la recomendada); sustituye a `A-49 · Banda de rock de Sevilla` (WEB:6, WEB:12, WEB:352) | También en `og:title` y en el texto `sr-only` del h1. Conserva "Sevilla" para no confundirse con la autovía ni con la otra A-49. |
+| Texto alternativo de la imagen OG | `A-49, rock alternativo, funk y punk desde Sevilla` | USR 2026-12-10, con el subtítulo nuevo; antes `A-49, banda de rock de Sevilla` (WEB:21, WEB:24) | |
 | `og:site_name` | `A-49` | WEB:13 | |
 | Géneros | `["Rock alternativo", "Funk", "Punk"]` | WEB:37 (JSON-LD); DOS pág. 3: "rock alternativo, funk y punk" | En el texto de Sonido (DOS pág. 5) se citan como influencias el rock progresivo, el metal, el jazz fusion y el funk. No son géneros declarados. |
 | Ciudad | Sevilla | DOS pág. 3: "A-49 es una banda de Sevilla"; WEB:38-39 | |
@@ -152,6 +152,12 @@ Los datos de cada concierto están en §4.
 - **Línea del próximo concierto** (WEB:480 + script WEB:546): `D de <mes> de AAAA · <sala> · <ciudad>`. Hoy está oculta porque no hay conciertos futuros.
 - **Botones** (WEB:482-483): `Entradas` (oculto si no hay próximo concierto) y `Síguenos`, que lleva al Linktree. Antes era "Síguenos en Instagram"; se cambió el 2026-12-06 (USR, `GIT 39d0f90`).
 - **Foto de fondo** (WEB:476): `grupo-bosque-gracias`, con alt `Los integrantes de A-49 de pie en el bosque`. Es la foto de DOS pág. 10, sin el rótulo "Gracias".
+
+### 2.11 Bio corta del EPK (sección `bio-corta`)
+
+- **Título:** `Bio corta`.
+- **Texto:** `A-49 es una banda de Sevilla formada por seis músicos que mezcla rock alternativo, funk y punk con matices de rock progresivo, metal y jazz fusion. Dio su primer concierto el 1 de mayo de 2026 en Malandar Music Club.`
+- **Fuente:** redactada a partir de DOS págs. 3, 5 y 8 y de §4.2 (nombre de la sala); aprobada por el usuario el 2026-12-10 (opción A de `docs/textos-pendientes.md`, la recomendada). Resuelve la duda 1.
 
 ### 2.10 Textos de interfaz
 

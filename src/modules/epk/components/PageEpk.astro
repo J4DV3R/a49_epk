@@ -6,12 +6,11 @@
  * sale solo si tiene contenido aprobado.
  */
 import { site } from '@core/config/site';
-import { inLocale } from '@core/content/localized';
 import { formatDate } from '@core/domain/dates';
 import { t } from '@core/i18n';
 import { routeAlternates } from '@core/i18n/routes';
 import type { ModulePageProps } from '@core/modules';
-import { pageTitle } from '@core/pages';
+import { pageDescription, pageTitle } from '@core/pages';
 import Actions from '@ui/Actions.astro';
 import Button from '@ui/Button.astro';
 import CopyButton from '@ui/CopyButton.astro';
@@ -27,8 +26,7 @@ const { locale, path } = Astro.props;
 const { bios, kit, docs } = await epkContent(locale);
 /** Título completo de la página; el menú y el pie dicen solo "EPK" (`ui.nav.epk`). */
 const name = t('epk.title', locale);
-const description = inLocale(site.description, locale);
-if (!description) throw new Error(`Falta la descripción de la web en "${locale}"`);
+const description = pageDescription('epk.seo.description', locale);
 const zip = kit.length > 1 ? kitZipPath(locale) : undefined;
 /** El título de la página va en el primer bloque con contenido (sin bloques vacíos arriba). */
 const first = bios.length > 0 ? 'bios' : kit.length > 0 ? 'kit' : 'docs';

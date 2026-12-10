@@ -78,7 +78,7 @@ test.describe('WP9 · Módulos vacíos ausentes', () => {
 });
 
 test.describe('WP9 · EPK (CU-09)', () => {
-  test('dossier y rider técnico: sin bios, cada uno con su descarga en PDF y sin el correo', async ({
+  test('bio corta para copiar, dossier y rider técnico con su PDF sin el correo', async ({
     page,
     request,
   }) => {
@@ -86,8 +86,11 @@ test.describe('WP9 · EPK (CU-09)', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Electronic Press Kit' }),
     ).toBeAttached();
-    await expect(page.locator('#epk')).toHaveCount(0);
-    await expect(page.locator('button[data-copy]')).toHaveCount(0);
+    // Bio corta (aprobada el 2026-12-10) con su botón de copiar; sin bio larga.
+    const bios = page.locator('#epk');
+    await expect(bios.getByRole('heading', { level: 2, name: 'Bio corta' })).toBeAttached();
+    await expect(bios.locator('#bio-corta')).toContainText('Malandar Music Club');
+    await expect(page.locator('button[data-copy]')).toHaveCount(1);
 
     // Kit de prensa: solo el dossier, así que sin ZIP.
     const kit = page.locator('#kit');

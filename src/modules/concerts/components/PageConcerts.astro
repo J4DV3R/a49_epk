@@ -5,11 +5,10 @@
  * conciertos en Google Calendar o en otra aplicación (`webcal://`).
  */
 import { site } from '@core/config/site';
-import { inLocale } from '@core/content/localized';
 import { pageView } from '@core/content/view';
 import { routeAlternates } from '@core/i18n/routes';
 import type { ModulePageProps } from '@core/modules';
-import { pageTitle } from '@core/pages';
+import { pageDescription, pageTitle } from '@core/pages';
 import { uiText } from '@ui/text';
 import SiteLayout from '../../../layouts/SiteLayout.astro';
 import { CONCERTS_ROUTE } from '../routes';
@@ -28,8 +27,7 @@ const [view, concerts, venues] = await Promise.all([
 ]);
 const { upcoming, past } = splitPublishedConcerts(concerts);
 const title = view.sectionTitle('conciertos') ?? uiText('ui.nav.concerts', locale);
-const description = inLocale(site.description, locale);
-if (!description) throw new Error(`Falta la descripción de la web en "${locale}"`);
+const description = pageDescription('concerts.seo.description', locale);
 ---
 
 <SiteLayout

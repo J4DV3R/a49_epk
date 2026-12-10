@@ -40,9 +40,17 @@ const asset = (over: Partial<EpkAsset> & Pick<EpkAsset, 'id' | 'kind' | 'media_i
   });
 
 describe('módulo epk', () => {
-  it('hoy tiene el dossier y el rider técnico (sin bios), y con ellos es visible', async () => {
+  it('hoy tiene la bio corta, el dossier y el rider técnico, y con ellos es visible', async () => {
     const content = await epkContent('es');
-    expect(content.bios).toEqual([]);
+    expect(content.bios).toEqual([
+      {
+        id: 'bio-corta',
+        title: 'Bio corta',
+        paragraphs: [
+          expect.stringMatching(/^A-49 es una banda de Sevilla .* Malandar Music Club\.$/),
+        ],
+      },
+    ]);
     expect(content.kit).toEqual([
       {
         id: 'dossier',

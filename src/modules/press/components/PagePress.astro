@@ -11,7 +11,7 @@ import { formatDate } from '@core/domain/dates';
 import { isPublished } from '@core/domain/visibility';
 import { routeAlternates } from '@core/i18n/routes';
 import type { ModulePageProps } from '@core/modules';
-import { pageTitle } from '@core/pages';
+import { pageDescription, pageTitle } from '@core/pages';
 import Photo from '@ui/Photo.astro';
 import Quote from '@ui/Quote.astro';
 import Row from '@ui/Row.astro';
@@ -40,8 +40,7 @@ const mentions = press
   }));
 
 const name = uiText('ui.nav.press', locale);
-const description = inLocale(site.description, locale);
-if (!description) throw new Error(`Falta la descripción de la web en "${locale}"`);
+const description = pageDescription('press.seo.description', locale);
 ---
 
 <SiteLayout

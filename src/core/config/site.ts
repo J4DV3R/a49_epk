@@ -37,7 +37,7 @@ export const site = {
   url: 'https://a49epk.vercel.app/',
   name: 'A-49',
   alternateName: ['A49', 'what.the.a49'],
-  title: { es: 'A-49 · Banda de rock de Sevilla' },
+  title: { es: 'A-49 · Rock alternativo, funk y punk desde Sevilla' },
   description: {
     es: 'A-49 es una banda de Sevilla formada por seis músicos. Rock alternativo, funk y punk.',
   },
@@ -71,6 +71,6 @@ export const site = {
     path: '/og-image.jpg',
     width: 1200,
     height: 630,
-    alt: { es: 'A-49, banda de rock de Sevilla' },
+    alt: { es: 'A-49, rock alternativo, funk y punk desde Sevilla' },
   },
 } as const satisfies SiteConfig;

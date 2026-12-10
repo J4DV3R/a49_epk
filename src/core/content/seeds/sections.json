@@ -2,7 +2,9 @@
   {
     "id": "banda",
     "sort_order": 1,
-    "title": { "es": "La banda" },
+    "title": {
+      "es": "La banda"
+    },
     "paragraphs": [
       {
         "text": {
@@ -23,7 +25,9 @@
   {
     "id": "seis",
     "sort_order": 2,
-    "title": { "es": "Seis formas de\nentender la música" },
+    "title": {
+      "es": "Seis formas de\nentender la música"
+    },
     "paragraphs": [
       {
         "text": {
@@ -42,7 +46,9 @@
   {
     "id": "sonido",
     "sort_order": 3,
-    "title": { "es": "Un sonido\nen construcción" },
+    "title": {
+      "es": "Un sonido\nen construcción"
+    },
     "paragraphs": [
       {
         "text": {
@@ -67,7 +73,9 @@
   {
     "id": "escenario",
     "sort_order": 4,
-    "title": { "es": "Del ensayo\nal escenario" },
+    "title": {
+      "es": "Del ensayo\nal escenario"
+    },
     "paragraphs": [
       {
         "text": {
@@ -94,14 +102,18 @@
   {
     "id": "conciertos",
     "sort_order": 5,
-    "title": { "es": "Conciertos" },
+    "title": {
+      "es": "Conciertos"
+    },
     "paragraphs": [],
     "status": "published"
   },
   {
     "id": "contacto",
     "sort_order": 6,
-    "title": { "es": "Contacto y\ncontratación" },
+    "title": {
+      "es": "Contacto y\ncontratación"
+    },
     "paragraphs": [
       {
         "text": {
@@ -116,9 +128,26 @@
   {
     "id": "cierre",
     "sort_order": 7,
-    "title": { "es": "Nos vemos en directo" },
+    "title": {
+      "es": "Nos vemos en directo"
+    },
     "paragraphs": [],
     "image_id": "grupo-bosque-gracias",
+    "status": "published"
+  },
+  {
+    "id": "bio-corta",
+    "sort_order": 8,
+    "title": {
+      "es": "Bio corta"
+    },
+    "paragraphs": [
+      {
+        "text": {
+          "es": "A-49 es una banda de Sevilla formada por seis músicos que mezcla rock alternativo, funk y punk con matices de rock progresivo, metal y jazz fusion. Dio su primer concierto el 1 de mayo de 2026 en Malandar Music Club."
+        }
+      }
+    ],
     "status": "published"
   }
 ]

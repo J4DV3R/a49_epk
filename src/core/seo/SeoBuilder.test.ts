@@ -7,7 +7,7 @@ import { SeoBuilder, type HeadTag } from './SeoBuilder';
 import type { SeoInput } from './types';
 
 const home: SeoInput = {
-  title: 'A-49 · Banda de rock de Sevilla',
+  title: 'A-49 · Rock alternativo, funk y punk desde Sevilla',
   description:
     'A-49 es una banda de Sevilla formada por seis músicos. Rock alternativo, funk y punk.',
   locale: 'es',
@@ -19,11 +19,16 @@ const attrsOf = (tags: readonly HeadTag[]) => tags.map((t) => ({ [t.tag]: t.attr
 describe('SeoBuilder', () => {
   it('reproduce el head de la portada de main', () => {
     const head = SeoBuilder.from(home).build();
-    expect(head.title).toBe('A-49 · Banda de rock de Sevilla');
+    expect(head.title).toBe('A-49 · Rock alternativo, funk y punk desde Sevilla');
     expect(attrsOf(head.tags)).toEqual([
       { meta: { name: 'description', content: home.description } },
       { meta: { property: 'og:type', content: 'website' } },
-      { meta: { property: 'og:title', content: 'A-49 · Banda de rock de Sevilla' } },
+      {
+        meta: {
+          property: 'og:title',
+          content: 'A-49 · Rock alternativo, funk y punk desde Sevilla',
+        },
+      },
       { meta: { property: 'og:site_name', content: 'A-49' } },
       { meta: { property: 'og:description', content: home.description } },
       { link: { rel: 'canonical', href: 'https://a49epk.vercel.app/' } },
@@ -31,10 +36,20 @@ describe('SeoBuilder', () => {
       { meta: { property: 'og:image', content: 'https://a49epk.vercel.app/og-image.jpg' } },
       { meta: { property: 'og:image:width', content: '1200' } },
       { meta: { property: 'og:image:height', content: '630' } },
-      { meta: { property: 'og:image:alt', content: 'A-49, banda de rock de Sevilla' } },
+      {
+        meta: {
+          property: 'og:image:alt',
+          content: 'A-49, rock alternativo, funk y punk desde Sevilla',
+        },
+      },
       { meta: { property: 'og:locale', content: 'es_ES' } },
       { meta: { name: 'twitter:card', content: 'summary_large_image' } },
-      { meta: { name: 'twitter:image:alt', content: 'A-49, banda de rock de Sevilla' } },
+      {
+        meta: {
+          name: 'twitter:image:alt',
+          content: 'A-49, rock alternativo, funk y punk desde Sevilla',
+        },
+      },
     ]);
     expect(head.jsonld).toBeUndefined();
   });
@@ -186,7 +201,7 @@ describe('<Seo>', () => {
     const container = await AstroContainer.create();
     const jsonld = [new JsonLdFactory({ locale: 'es' }).create('MusicGroup', {})];
     const html = await container.renderToString(Seo, { props: { ...home, jsonld } });
-    expect(html).toContain('<title>A-49 · Banda de rock de Sevilla</title>');
+    expect(html).toContain('<title>A-49 · Rock alternativo, funk y punk desde Sevilla</title>');
     expect(html).toContain('<link rel="canonical" href="https://a49epk.vercel.app/">');
     expect(html).toContain('<meta property="og:locale" content="es_ES">');
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image">');
