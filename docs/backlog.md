@@ -292,7 +292,7 @@ Convenciones (las fija WP0):
 - **Responsable**: A. **Rama**: `feat/wp7-panel`.
 - **Objetivo**: interfaz del panel que funciona para cualquier módulo registrado.
 - **Tareas**:
-  1. `src/pages/admin/index.astro` y `src/pages/admin/[module]/[[id]].astro`: listado y formulario genéricos (islas Preact) desde el `schema.ts` del módulo con `FieldFactory`, contra la API de WP4.
+  1. `src/pages/admin/index.astro` y `src/pages/admin/[module]/[...id].astro`: listado y formulario genéricos (islas Preact) desde el `schema.ts` del módulo con `FieldFactory`, contra la API de WP4.
   2. `src/admin/`:
      - media: reducción de la imagen en el navegador (canvas, por debajo de ~4 MB) antes de subirla; alt `{es, en}`, crédito; aviso si un PDF pasa de ~4,5 MB;
      - módulos (activar, desactivar, ordenar), usuarios (invitar mostrando el enlace para entregar en mano, rol, borrar, restablecimiento asistido), auditoría;

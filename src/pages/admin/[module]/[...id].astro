@@ -17,9 +17,11 @@ if (!principal) return Astro.redirect('/admin/login');
 if (principal.state === 'pending_2fa') return Astro.redirect('/admin/2fa');
 
 const moduleKey = Astro.params.module ?? '';
-const idParam = Astro.params.id;
+// Parámetro opcional (`[...id]`): `/admin/<módulo>` es el listado y `/admin/<módulo>/<id>` la
+// ficha. Más de un segmento no es ninguna página del panel.
+const idParam = Astro.params.id || undefined;
 const mod = registry.get(moduleKey);
-if (!mod || moduleKey === 'contact') {
+if (!mod || moduleKey === 'contact' || idParam?.includes('/')) {
   return new Response('Not Found', {
     status: 404,
     headers: { 'Cache-Control': 'no-store' },
