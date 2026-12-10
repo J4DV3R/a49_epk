@@ -1,0 +1,72 @@
+---
+/**
+ * Datos de un concierto bajo su título, comunes a la ficha y al bloque de portada: fecha, sala y
+ * ciudad; dirección con enlace al mapa; hora de puertas; precios del cartel y bandas del cartel.
+ * Lo que no consta no se pinta.
+ */
+import { formatDate } from '@core/domain/dates';
+import { t } from '@core/i18n';
+import type { Locale } from '@core/i18n/locales';
+import { reveal } from '@ui/attrs';
+import Eyebrow from '@ui/Eyebrow.astro';
+import type { Concert, Venue } from '../schema';
+import { doorsLabel, pricesLabel } from '../view';
+
+interface Props {
+  concert: Concert;
+  venue: Venue;
+  locale: Locale;
+}
+
+const { concert, venue, locale } = Astro.props;
+const doors = doorsLabel(concert);
+const prices = pricesLabel(concert, locale);
+---
+
+<Eyebrow variant="date" reveal={0.1}>
+  <time datetime={concert.date}>{formatDate(concert.date, locale, 'long')}</time>
+  {` · ${venue.name}, ${venue.city}`}
+</Eyebrow>
+{venue.address && (
+  <p {...reveal(0.12)} class="address">
+    {venue.map_url ? (
+      <a href={venue.map_url} target="_blank" rel="noopener">
+        {venue.address}, {venue.city}
+      </a>
+    ) : (
+      <>
+        {venue.address}, {venue.city}
+      </>
+    )}
+  </p>
+)}
+{doors && <p {...reveal(0.15, 'lead')}>{t('concerts.detail.doors', locale, { time: doors })}</p>}
+{prices && <p {...reveal(0.17)}>{prices}</p>}
+{concert.lineup.length > 0 && (
+  <div {...reveal(0.2)}>
+    <p class="eyebrow">{t('concerts.detail.lineup', locale)}</p>
+    <ul class="lineup">
+      {concert.lineup.map((band) => (
+        <li>{band}</li>
+      ))}
+    </ul>
+  </div>
+)}
+
+<style>
+  .lineup {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    font-family: var(--font-display);
+    font-size: clamp(24px, 2.6vw, 32px);
+    letter-spacing: 0.04em;
+  }
+
+  .address a {
+    color: inherit;
+  }
+</style>

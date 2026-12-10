@@ -364,7 +364,7 @@ Propuestas a petición del usuario. El 2026-12-10 quedaron aprobadas las recomen
 
 | Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
 |---|---|---|---|---|
-| `bio-corta` (opción A) | `src/core/content/seeds/sections.json` | A-49 es una banda de Sevilla formada por seis músicos que mezcla rock alternativo, funk y punk con matices de rock progresivo, metal y jazz fusion. Dio su primer concierto el 1 de mayo de 2026 en Malandar Music Club. | Bio corta del EPK, informativa, para salas y prensa | aprobado USR 2026-12-10 |
+| `bio-corta` (opción A) | `src/core/content/seeds/sections.json` | A-49 es una banda de Sevilla formada por seis músicos que mezcla rock alternativo, funk y punk con matices de rock progresivo, metal y jazz fusion. Dio su primer concierto el 1 de mayo de 2026 en Malandar Music Club. | Bio corta del EPK, informativa, para salas y prensa. Retirada de la web el 2026-12-10 a petición del usuario | aprobado USR 2026-12-10 |
 | `bio-corta` (opción B) | `src/core/content/seeds/sections.json` | Seis músicos de Sevilla, seis formas de entender la música. A-49 nació entre ensayos y amistad, y mezcla rock alternativo, funk y punk en un sonido que sigue en construcción. | Bio corta del EPK, más de la banda | rechazado |
 | `site.tagline` (opción 1) | `src/core/config/site.ts` | Rock alternativo, funk y punk desde Sevilla | Subtítulo: `A-49 · Rock alternativo, funk y punk desde Sevilla` | aprobado USR 2026-12-10 |
 | `site.tagline` (opción 2) | `src/core/config/site.ts` | Seis formas de entender la música | Subtítulo: `A-49 · Seis formas de entender la música`, el título del dossier; el más original, pero sin "Sevilla" ni "banda" | rechazado |

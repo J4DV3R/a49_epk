@@ -184,23 +184,17 @@ test.describe('WP13 · Páginas del MVP', () => {
     ).toBeVisible();
   });
 
-  test('CU-02: calendarios en la ficha de un concierto pasado (solo el feed) y .ics servidos', async ({
+  test('CU-02: sin calendarios en la ficha de un concierto pasado; feed en /conciertos y .ics servidos', async ({
     page,
     request,
   }) => {
-    // Los dos conciertos de las semillas ya pasaron: la ficha no ofrece "Añadir al calendario"
-    // (eso lo cubre el test de <CalendarLinks>), pero sí la suscripción al feed.
+    // Los dos conciertos de las semillas ya pasaron: su ficha no ofrece ningún calendario
+    // (USR 2026-12-10); los de un concierto futuro los cubre el test de <CalendarLinks>.
     await page.goto('/conciertos/fun-club-2026-12-04/');
     await expect(page.getByRole('group', { name: 'Añadir al calendario' })).toHaveCount(0);
-    const feed = page.getByRole('group', { name: 'Suscribirse al calendario de conciertos' });
-    await expect(feed.getByRole('link', { name: 'Google Calendar' })).toHaveAttribute(
-      'href',
-      'https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fa49epk.vercel.app%2Fconciertos.ics',
-    );
-    await expect(feed.getByRole('link', { name: 'Apple, Outlook y otros' })).toHaveAttribute(
-      'href',
-      'webcal://a49epk.vercel.app/conciertos.ics',
-    );
+    await expect(
+      page.getByRole('group', { name: 'Suscribirse al calendario de conciertos' }),
+    ).toHaveCount(0);
     for (const [href, uid] of [
       ['/conciertos/fun-club-2026-12-04.ics', 'fun-club-2026-12-04'],
       ['/conciertos.ics', 'malandar-2026-05-01'],
@@ -215,11 +209,15 @@ test.describe('WP13 · Páginas del MVP', () => {
 
     await page.goto('/conciertos/');
     await expect(page.getByRole('group', { name: 'Añadir al calendario' })).toHaveCount(0);
-    await expect(
-      page
-        .getByRole('group', { name: 'Suscribirse al calendario de conciertos' })
-        .getByRole('link', { name: 'Google Calendar' }),
-    ).toBeVisible();
+    const feed = page.getByRole('group', { name: 'Suscribirse al calendario de conciertos' });
+    await expect(feed.getByRole('link', { name: 'Google Calendar' })).toHaveAttribute(
+      'href',
+      'https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fa49epk.vercel.app%2Fconciertos.ics',
+    );
+    await expect(feed.getByRole('link', { name: 'Apple, Outlook y otros' })).toHaveAttribute(
+      'href',
+      'webcal://a49epk.vercel.app/conciertos.ics',
+    );
   });
 
   test('el cartel del listado lleva a la ficha, el visor solo en la ficha, y "Ver correo"', async ({

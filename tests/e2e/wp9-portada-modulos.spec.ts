@@ -31,6 +31,15 @@ test.describe('WP9 · Portada con bloques de los módulos', () => {
       concert.locator('a[href="/conciertos/fun-club-2026-12-04/"]').first(),
     ).toBeAttached();
     await expect(concert.locator('[data-lightbox]')).toHaveCount(0);
+    // Ampliado (USR 2026-12-10): lo mismo que la ficha, y el nombre y el cartel llevan a ella.
+    await expect(
+      concert.getByRole('heading', { level: 2, name: 'A-49 y Mar de Plata en Fun Club' }),
+    ).toBeAttached();
+    await expect(concert).toContainText('Alameda de Hércules, 61, Sevilla');
+    await expect(concert).toContainText('Apertura de puertas: 20:30');
+    await expect(concert).toContainText('Entradas: 7 € online · 10 € en taquilla');
+    await expect(concert).toContainText('Cartel: @33spacioblanco');
+    await expect(concert.getByRole('link', { name: 'Entradas' })).toHaveCount(0);
     await expect(concert.getByRole('link', { name: 'Ver todos los conciertos' })).toHaveAttribute(
       'href',
       '/conciertos/',
@@ -42,6 +51,8 @@ test.describe('WP9 · Portada con bloques de los módulos', () => {
       press.locator('a[href="https://bolosur.substack.com/p/a-49-la-union-ante-el-caos"]'),
     ).toBeAttached();
     await expect(press.getByRole('link', { name: 'Prensa' })).toHaveAttribute('href', '/prensa/');
+    // Con su foto, como en /prensa (USR 2026-12-10).
+    await expect(press.locator('img')).toHaveCount(1);
   });
 
   test('las imágenes de los bloques cargan en diferido (no compiten con el logo)', async ({
@@ -78,7 +89,7 @@ test.describe('WP9 · Módulos vacíos ausentes', () => {
 });
 
 test.describe('WP9 · EPK (CU-09)', () => {
-  test('bio corta para copiar, dossier y rider técnico con su PDF sin el correo', async ({
+  test('dossier y rider técnico con su PDF sin el correo, bajo el h1 y sin bios', async ({
     page,
     request,
   }) => {
@@ -86,11 +97,9 @@ test.describe('WP9 · EPK (CU-09)', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Electronic Press Kit' }),
     ).toBeAttached();
-    // Bio corta (aprobada el 2026-12-10) con su botón de copiar; sin bio larga.
-    const bios = page.locator('#epk');
-    await expect(bios.getByRole('heading', { level: 2, name: 'Bio corta' })).toBeAttached();
-    await expect(bios.locator('#bio-corta')).toContainText('Malandar Music Club');
-    await expect(page.locator('button[data-copy]')).toHaveCount(1);
+    // Sin bios (el usuario quitó la bio corta el 2026-12-10).
+    await expect(page.locator('#epk')).toHaveCount(0);
+    await expect(page.locator('button[data-copy]')).toHaveCount(0);
 
     // Kit de prensa: solo el dossier, así que sin ZIP.
     const kit = page.locator('#kit');

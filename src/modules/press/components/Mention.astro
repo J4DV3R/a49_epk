@@ -1,0 +1,60 @@
+---
+/**
+ * Una mención de prensa: la cita con el enlace a la publicación y su fecha (o, sin cita, solo el
+ * enlace), y al lado su foto con marco si la tiene. Común a `/prensa` y al bloque de portada
+ * (petición del usuario 2026-12-10: la cita de portada, con su imagen). Lo que se pase en el slot
+ * (el botón de la portada) va bajo la cita.
+ */
+import Photo from '@ui/Photo.astro';
+import Quote from '@ui/Quote.astro';
+import Row from '@ui/Row.astro';
+import type { MentionView } from '../view';
+
+interface Props {
+  mention: MentionView;
+  /** Retraso del revelado de la cita. */
+  delay?: number;
+}
+
+const { mention, delay = 0.1 } = Astro.props;
+const Wrapper = mention.photo ? Row : 'div';
+const wrapperProps = mention.photo ? { space: '2xl' as const } : {};
+---
+
+<Wrapper {...wrapperProps}>
+  <div>
+    {mention.quote ? (
+      <Quote
+        cite={{ href: mention.href, label: mention.citeLabel }}
+        date={mention.date}
+        reveal={delay}
+      >
+        {mention.quote}
+      </Quote>
+    ) : (
+      <p class="lead reveal">
+        <a href={mention.href} target="_blank" rel="noopener">
+          {mention.citeLabel}
+        </a>
+        {mention.date && (
+          <>
+            {' · '}
+            <time datetime={mention.date.iso}>{mention.date.label}</time>
+          </>
+        )}
+      </p>
+    )}
+    <slot />
+  </div>
+  {mention.photo && (
+    <Photo
+      image={mention.photo.image}
+      alt={mention.photo.alt}
+      ratio="16:9"
+      frame
+      reveal="rise"
+      media
+      sizes="(max-width: 820px) 92vw, (max-width: 1240px) 46vw, 560px"
+    />
+  )}
+</Wrapper>
