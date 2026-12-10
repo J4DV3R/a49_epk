@@ -221,8 +221,9 @@ describe('semillas', () => {
   it('conciertos: día obligatorio, sin hora de inicio, sin precios ni entradas (duda 9)', async () => {
     for (const concert of await listConcerts()) {
       expect(concert.date, concert.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      // ADR-0003: sin hora de inicio conocida, `starts_at` es null (nunca la hora de puertas).
-      expect(concert.starts_at, concert.id).toBeNull();
+      // ADR-0003: sin hora de inicio conocida, no hay `starts_at` (nunca la hora de puertas). El
+      // `null` de la semilla se lee como "sin valor", igual que una columna vacía de la BD.
+      expect(concert.starts_at, concert.id).toBeUndefined();
       expect(concert.doors_at, concert.id).toBeInstanceOf(Date);
       expect(toSchemaDate(concert.doors_at as Date), concert.id).toMatch(
         new RegExp(`^${concert.date}T`),

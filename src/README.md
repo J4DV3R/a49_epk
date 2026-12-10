@@ -14,7 +14,8 @@ core/
   i18n/               Idiomas, t() y textos del núcleo; rutas por idioma (routes.ts);
                       test de aprobación de textos (approval.ts, RELEASE=1)
   seo/                <Seo> y SeoBuilder; JsonLdFactory (jsonld/); sitemap y robots.txt
-  content/            localized(), esquemas, ContentService y SeedSource; semillas en seeds/
+  content/            localized(), esquemas, ContentService y SeedSource; origen del contenido
+                      del build (source.ts: semillas o BD según BACKEND_ENABLED); semillas en seeds/
                       (solo datos con fuente en docs/fuentes.md)
   events/             EventBus, publicación limitada (una cada 60 s) y deploy hook (WP3)
   http/               Pipeline de la API y sus pasos: rateLimit, validate, altcha, csrf, audit;

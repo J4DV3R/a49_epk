@@ -1,5 +1,6 @@
 import type { z } from 'astro/zod';
 import type { ContentSource } from '@core/content/ContentService';
+import { toContentRecord } from '@core/content/record';
 import type { Id } from '@core/domain/types';
 import type { DatabaseProvider } from '../db/client';
 import {
@@ -19,9 +20,9 @@ import { BaseRepository, type TableWithId } from './BaseRepository';
 
 /**
  * Contenido publicado desde la base de datos (implementa `ContentSource`, WP0). Las páginas no
- * lo usan directamente: leen a través de `ContentService` (WP2), que elige entre las semillas
- * y la base de datos. Solo devuelve lo publicado y valida cada registro con el esquema del
- * módulo.
+ * lo usan directamente: leen a través de `ContentService` (WP2), que lo elige con el backend
+ * encendido (`selectContentSource`). Solo devuelve lo publicado y valida cada registro con el
+ * esquema del módulo, en la misma forma que las semillas (`toContentRecord`).
  *
  * Las colecciones se llaman como las tablas (`concerts`, `members`, `posts`…).
  *
@@ -64,11 +65,11 @@ export class DbSource implements ContentSource {
 
   async list<T>(collection: string, schema: z.ZodType<T>): Promise<T[]> {
     const rows = await this.#repository(collection).listPublished();
-    return rows.map((row) => schema.parse(row));
+    return rows.map((row) => schema.parse(toContentRecord(row)));
   }
 
   async get<T>(collection: string, id: Id, schema: z.ZodType<T>): Promise<T | null> {
     const row = await this.#repository(collection).getPublished(id);
-    return row ? schema.parse(row) : null;
+    return row ? schema.parse(toContentRecord(row)) : null;
   }
 }
