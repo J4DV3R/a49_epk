@@ -333,3 +333,15 @@ Formato de cada sección:
 |---|---|---|---|---|
 | `concerts.calendar.google` | `src/modules/concerts/i18n.json` | Google Calendar | Botón para añadir el concierto o suscribirse al feed en Google Calendar (ficha y `/conciertos`) | aprobado USR 2026-12-09 |
 | `concerts.calendar.other` | `src/modules/concerts/i18n.json` | Apple, Outlook y otros | Botón con el `.ics` del concierto o la suscripción `webcal://` al feed, para el resto de aplicaciones de calendario | aprobado USR 2026-12-09 |
+
+## Descripciones de página para Google (2026-12-10)
+
+Hoy todas las páginas usan la descripción de la web (`site.description`, la de la portada). Estas son las propuestas para cada página. Solo usan datos con fuente (DOS págs. 3, 7 y 9, WEB:7, §5 y §6.1 de `docs/fuentes.md`) y no escriben el correo. Ninguna está en el código: al aprobarse, se añade la clave al `i18n.json` del módulo y la página la usa en lugar de `site.description`. Rondan los 130-155 caracteres, lo que Google muestra sin cortar.
+
+| Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
+|---|---|---|---|---|
+| `members.seo.description` | `src/modules/members/i18n.json` | Los seis músicos de A-49: Javi y Carlos (guitarras), Jesús (bajo), Guille (batería), Nico (teclado) y Marina (voz). Rock alternativo, funk y punk. | `<meta name="description">` y `og:description` de `/banda`. Reparto y orden de DOS pág. 7; "teclado" depende de la duda 11 de fuentes | pendiente |
+| `concerts.seo.description` | `src/modules/concerts/i18n.json` | Conciertos de A-49, banda de rock alternativo, funk y punk de Sevilla: próximas fechas con entradas y calendario, y conciertos anteriores con su cartel. | Descripción de `/conciertos`. No nombra salas ni fechas, para que no se quede vieja | pendiente |
+| `press.seo.description` | `src/modules/press/i18n.json` | Lo que se ha escrito sobre A-49, banda de rock alternativo, funk y punk de Sevilla: reseñas y menciones en prensa, con enlace a cada artículo. | Descripción de `/prensa` | pendiente |
+| `epk.seo.description` | `src/modules/epk/i18n.json` | Electronic Press Kit de A-49 para salas, promotores y prensa: dossier de la banda y rider técnico en PDF, listos para descargar. | Descripción de `/epk`. Si se añaden fotos o logo al kit, hay que ampliarla | pendiente |
+| `contact.seo.description` | `src/modules/contact/i18n.json` | Contacto y contratación de A-49, banda de Sevilla: para organizar una actuación o hablar con la banda, por correo o en Instagram (@what.the.a49). | Descripción de `/contacto`. Sigue el texto de DOS pág. 9, sin escribir el correo | pendiente |
