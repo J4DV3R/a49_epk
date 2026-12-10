@@ -1,4 +1,10 @@
 [
-  { "id": "fun-club", "name": "Fun Club", "city": "Sevilla", "country": "ES" },
+  {
+    "id": "fun-club",
+    "name": "Fun Club",
+    "city": "Sevilla",
+    "address": "Alameda de Hércules, 61",
+    "country": "ES"
+  },
   { "id": "sala-malandar", "name": "Sala Malandar", "city": "Sevilla", "country": "ES" }
 ]

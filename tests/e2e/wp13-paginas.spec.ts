@@ -35,8 +35,13 @@ function expectedMainJsonLd(): Record<string, unknown> {
     new URL('../../src/core/seo/jsonld/__fixtures__/main-d8abd88.jsonld.json', import.meta.url),
     'utf8',
   );
-  const parsed = JSON.parse(raw) as { event: { startDate: string }[] };
+  const parsed = JSON.parse(raw) as {
+    event: { startDate: string; location: { address: Record<string, string> } }[];
+  };
   for (const event of parsed.event) event.startDate = event.startDate.slice(0, 10);
+  // Dirección de Fun Club, de la web de la sala (docs/fuentes.md §4.1).
+  const funClub = parsed.event[0]?.location.address;
+  if (funClub) funClub.streetAddress = 'Alameda de Hércules, 61';
   return parsed;
 }
 

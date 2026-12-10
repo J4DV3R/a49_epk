@@ -195,7 +195,7 @@ describe('semillas', () => {
       press.length,
       sections.length,
       epk.length,
-    ]).toEqual([16, 2, 6, 2, 1, 7, 1]);
+    ]).toEqual([17, 2, 6, 2, 1, 7, 2]);
   });
 
   it('ids únicos en cada colección', () => {
@@ -319,7 +319,7 @@ describe('semillas', () => {
 
   it('cada documento existe en public/media/docs con su tipo y tamaño, y sin el correo', async () => {
     const docs = [...(await listMedia()).values()].filter((m) => m.kind === 'document');
-    expect(docs.map((d) => d.id)).toEqual(['rider-tecnico']);
+    expect(docs.map((d) => d.id)).toEqual(['rider-tecnico', 'dossier']);
     for (const doc of docs) {
       expect(doc.path, doc.id).toMatch(/^\/media\/docs\/[a-z0-9-]+\.pdf$/);
       expect(doc.content_type, doc.id).toBe('application/pdf');

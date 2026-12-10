@@ -78,7 +78,7 @@ test.describe('WP9 · Módulos vacíos ausentes', () => {
 });
 
 test.describe('WP9 · EPK (CU-09)', () => {
-  test('solo el rider técnico: sin bios ni kit, con su descarga en PDF y sin el correo', async ({
+  test('dossier y rider técnico: sin bios, cada uno con su descarga en PDF y sin el correo', async ({
     page,
     request,
   }) => {
@@ -86,8 +86,17 @@ test.describe('WP9 · EPK (CU-09)', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Electronic Press Kit' }),
     ).toBeAttached();
-    await expect(page.locator('#epk, #kit')).toHaveCount(0);
+    await expect(page.locator('#epk')).toHaveCount(0);
     await expect(page.locator('button[data-copy]')).toHaveCount(0);
+
+    // Kit de prensa: solo el dossier, así que sin ZIP.
+    const kit = page.locator('#kit');
+    await expect(kit.getByRole('heading', { level: 2, name: 'Kit de prensa' })).toBeAttached();
+    const dossier = kit.getByRole('link', { name: 'Descargar' });
+    await expect(dossier).toHaveCount(1);
+    await expect(dossier).toHaveAttribute('href', '/media/docs/a49-dossier.pdf');
+    await expect(dossier).toHaveAttribute('download', 'a49-dossier.pdf');
+    await expect(kit.getByText('Descargar todo (ZIP)')).toHaveCount(0);
 
     const block = page.locator('#tecnica');
     await expect(block.getByRole('heading', { level: 2, name: 'Rider técnico' })).toBeAttached();
@@ -96,12 +105,14 @@ test.describe('WP9 · EPK (CU-09)', () => {
     await expect(download).toHaveAttribute('href', '/media/docs/a49-rider-tecnico.pdf');
     await expect(download).toHaveAttribute('download', 'a49-rider-tecnico.pdf');
 
-    const pdf = await request.get('/media/docs/a49-rider-tecnico.pdf');
-    expect(pdf.status()).toBe(200);
-    expect(pdf.headers()['content-type']).toContain('application/pdf');
-    const bytes = await pdf.body();
-    expect(bytes.subarray(0, 5).toString('latin1')).toBe('%PDF-');
-    expect(bytes.includes('@gmail.com')).toBe(false);
-    expect(bytes.includes('a49rockband')).toBe(false);
+    for (const path of ['/media/docs/a49-rider-tecnico.pdf', '/media/docs/a49-dossier.pdf']) {
+      const pdf = await request.get(path);
+      expect(pdf.status(), path).toBe(200);
+      expect(pdf.headers()['content-type'], path).toContain('application/pdf');
+      const bytes = await pdf.body();
+      expect(bytes.subarray(0, 5).toString('latin1'), path).toBe('%PDF-');
+      expect(bytes.includes('@gmail.com'), path).toBe(false);
+      expect(bytes.includes('a49rockband'), path).toBe(false);
+    }
   });
 });

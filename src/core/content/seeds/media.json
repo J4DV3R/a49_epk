@@ -228,5 +228,12 @@
     "path": "/media/docs/a49-rider-tecnico.pdf",
     "content_type": "application/pdf",
     "size": 1150184
+  },
+  {
+    "id": "dossier",
+    "kind": "document",
+    "path": "/media/docs/a49-dossier.pdf",
+    "content_type": "application/pdf",
+    "size": 15678414
   }
 ]
