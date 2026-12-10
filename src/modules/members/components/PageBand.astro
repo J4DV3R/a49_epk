@@ -10,7 +10,7 @@ import { inLocale } from '@core/content/localized';
 import { pageView } from '@core/content/view';
 import { formatDate } from '@core/domain/dates';
 import type { ModulePageProps } from '@core/modules';
-import { pageTitle } from '@core/pages';
+import { pageDescription, pageTitle } from '@core/pages';
 import { listConcerts, listVenues, splitPublishedConcerts } from '@modules/concerts/schema';
 import { concertReport, venueOf } from '@modules/concerts/view';
 import HomeSectionPress from '@modules/press/components/HomeSectionPress.astro';
@@ -93,8 +93,7 @@ const chronicles = splitPublishedConcerts(concerts).past.flatMap((concert) => {
 });
 
 const name = uiText('ui.nav.band', locale);
-const description = inLocale(site.description, locale);
-if (!description) throw new Error(`Falta la descripción de la web en "${locale}"`);
+const description = pageDescription('members.seo.description', locale);
 const sections = [
   { href: `#${band.id}`, label: uiText('ui.nav.band', locale) },
   { href: `#${six.id}`, label: uiText('ui.nav.six', locale) },

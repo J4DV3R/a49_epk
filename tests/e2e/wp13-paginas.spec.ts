@@ -102,7 +102,9 @@ test.describe('WP13 · Páginas del MVP', () => {
   }) => {
     await page.goto('/');
     await expect(page.locator('h1 img')).toHaveAttribute('alt', '');
-    await expect(page.locator('h1 .sr-only')).toHaveText('A-49 · Banda de rock de Sevilla');
+    await expect(page.locator('h1 .sr-only')).toHaveText(
+      'A-49 · Rock alternativo, funk y punk desde Sevilla',
+    );
     await expect(page.getByRole('heading', { name: 'Nos vemos en directo' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Síguenos' })).toBeVisible();
     // "La banda" vuelve como bloque breve con enlace a /banda (WP9); las secciones completas no.

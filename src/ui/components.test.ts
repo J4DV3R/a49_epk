@@ -96,13 +96,17 @@ describe('<EventList>', () => {
 describe('<Hero>', () => {
   it('portada con el título accesible, el logo prioritario y "Desliza"', async () => {
     const html = await container.renderToString(Hero, {
-      props: { logo: image, title: 'A-49 · Banda de rock de Sevilla', next: '#banda' },
+      props: {
+        logo: image,
+        title: 'A-49 · Rock alternativo, funk y punk desde Sevilla',
+        next: '#banda',
+      },
     });
     expect(html).toContain('data-hero');
     expect(html).toMatch(/<h1[^>]*class="logo"/);
     expect(html).toMatch(/<img[^>]* alt(?:="")?[ >]/); // alt vacío: el texto va en el sr-only
     expect(html).toContain('fetchpriority="high"');
-    expect(html).toContain('class="sr-only">A-49 · Banda de rock de Sevilla');
+    expect(html).toContain('class="sr-only">A-49 · Rock alternativo, funk y punk desde Sevilla');
     expect(html).toMatch(/<a[^>]*href="#banda"[^>]*>[\s\S]*Desliza/);
   });
 });
