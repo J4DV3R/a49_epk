@@ -118,14 +118,23 @@ export type Media = z.infer<typeof mediaSchema>;
 
 /**
  * Imágenes y documentos indexados por id, tal como los usa la web: los que subió el panel, ya
- * convertidos en archivos de la web (`resolveMediaFile`).
+ * convertidos en archivos de la web (`resolveMediaFile`). Un archivo que aún no está en esta rama
+ * (p. ej., subido desde una vista previa) se deja fuera con un aviso: no rompe el build si nada lo
+ * usa, y si una página lo necesita, falla ella (`No existe la imagen`).
  */
 export async function listMedia(
   service: ContentService = defaultContent,
 ): Promise<ReadonlyMap<Id, Media>> {
   const items = await service.list('media', mediaSchema);
-  const resolved = await Promise.all(items.map((item) => resolveMediaFile(item)));
-  return new Map(resolved.map((item) => [item.id, item]));
+  const resolved = await Promise.all(
+    items.map((item) =>
+      resolveMediaFile(item).catch((error: unknown) => {
+        console.warn(`[media] ${error instanceof Error ? error.message : String(error)}`);
+        return undefined;
+      }),
+    ),
+  );
+  return new Map(resolved.flatMap((item) => (item ? [[item.id, item] as const] : [])));
 }
 
 /** Una imagen por id; falla si el contenido apunta a una que no existe. */

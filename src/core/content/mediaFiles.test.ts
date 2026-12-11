@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { ImageMetadata } from 'astro';
-import type { Media } from './media';
+import { ContentService } from './ContentService';
+import { getImage, listMedia, type Media } from './media';
 import { mediaSource, publicUrl, resolveMediaFile, variantWidths } from './mediaFiles';
 
 const original = (width: number, height: number): ImageMetadata =>
@@ -68,6 +69,30 @@ describe('archivos subidos desde el panel en la web', () => {
     await expect(resolveMediaFile(uploaded, async () => undefined, render)).rejects.toThrow(
       'directo-fun-club',
     );
+  });
+
+  it('un archivo que aún no está en esta rama se deja fuera si nada lo usa', async () => {
+    const seeded: Media = {
+      id: 'logo',
+      kind: 'image',
+      path: '/img/logo-1080.webp',
+      content_type: 'image/webp',
+      width: 1080,
+      height: 1080,
+      alt: { es: 'A-49' },
+    };
+    const service = new ContentService({
+      list: async <T>() => [uploaded, seeded] as T[],
+      get: async <T>(_c: string, id: string) =>
+        ([uploaded, seeded].find((m) => m.id === id) ?? null) as T | null,
+    });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const media = await listMedia(service);
+    expect([...media.keys()]).toEqual(['logo']);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('directo-fun-club'));
+    warn.mockRestore();
+    // Si una página lo necesita, falla ella.
+    await expect(getImage('directo-fun-club', service)).rejects.toThrow('directo-fun-club');
   });
 
   it('un documento subido se sirve en /media/docs/…; las de public/img no cambian', async () => {
