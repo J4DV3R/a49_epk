@@ -351,7 +351,7 @@ Ninguno de estos datos puede aparecer en la web (ni en menú, rutas, sitemap o J
 | Próximos conciertos | No hay ninguno anunciado | USR 2026-12-06 |
 | Direcciones y mapa de las salas | **Resuelto** (§4.1 y §4.2) | 2026-12-10 |
 | Merchandising | LT anuncia "PRE-VENTA DE CAMISETAS A-49"; no hay más datos (ni precio ni enlace) y no está en el alcance | LT |
-| MusicBrainz y otros perfiles para `sameAs` | Pendiente del usuario | USR 2026-12-06 |
+| MusicBrainz y otros perfiles para `sameAs` | **Decidido (2026-12-11)**: la banda está en MusicBrainz (MBID `58c2f5e1-1116-4437-9e18-99d3e864662a`), pero el usuario prefiere no añadirlo al `sameAs` ni a los datos de la web | USR 2026-12-06, USR 2026-12-11 |
 | Correo sin "a49rockband" | Pendiente; hasta entonces, solo con "Ver correo" | USR 2026-12-06 |
 | Dominio propio | Aplazado | USR 2026-12-06 |
 | Año de formación de la banda | Sin fuente | — |
