@@ -1,25 +1,21 @@
-import { randomBytes } from 'node:crypto';
-import type { APIRoute, APIContext, MiddlewareNext } from 'astro';
-import { Secret, TOTP } from 'otpauth';
+import type { APIContext, MiddlewareNext } from 'astro';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MemoryMailAdapter, setMailAdapter } from '@core/adapters/mail';
-import { MemoryStorage, setStorageAdapter } from '@core/adapters/storage';
-import { setAuthRuntime } from '@core/auth';
-import { DbAuditSink } from '@core/auth/audit';
+import type { MemoryMailAdapter } from '@core/adapters/mail';
+import type { MemoryStorage } from '@core/adapters/storage';
 import { sessionLoader } from '@core/auth/middleware';
-import { subscribeSecurityNotifications } from '@core/auth/notifications';
 import { SESSION_COOKIE_NAME } from '@core/auth/sessions';
-import { generateTotpSetup, TOTP_ISSUER } from '@core/auth/totp';
+import {
+  acceptInviteFlow,
+  callRoute,
+  cookieValue,
+  currentTotp,
+  installPanelRuntime,
+  ORIGIN,
+  uninstallPanelRuntime,
+} from '@core/auth/testing';
 import type { Database } from '@core/db/client';
 import { venues } from '@core/db/schema';
 import { createTestDatabase, type TestDatabase } from '@core/db/testing';
-import { EventBus } from '@core/events/bus';
-import { NullDeployHook } from '@core/events/deployHook';
-import { PublishService, subscribePublishing } from '@core/events/publish';
-import type { DomainEvents } from '@core/events/types';
-import { createIpHasher } from '@core/http/ipHash';
-import { MemoryRateLimitStore } from '@core/http/steps/rateLimit';
-import { SettingsRepository } from '@core/repo/SettingsRepository';
 import { bootstrapAdmin } from '../../../scripts/admin-bootstrap';
 
 import * as accountDeleteRoute from '../../pages/api/account/index';
@@ -36,159 +32,29 @@ import * as adminUserIdRoute from '../../pages/api/admin/users/[id]';
 import * as adminUserResetRoute from '../../pages/api/admin/users/[id]/reset';
 import * as adminUsersRoute from '../../pages/api/admin/users/index';
 import * as auth2faRoute from '../../pages/api/auth/2fa';
-import * as authInviteAcceptRoute from '../../pages/api/auth/invite/accept';
 import * as authLoginRoute from '../../pages/api/auth/login';
 import * as authLogoutRoute from '../../pages/api/auth/logout';
 import * as authPasswordResetRoute from '../../pages/api/auth/password/reset';
 
-const ORIGIN = 'https://a49.test';
-const KEY = randomBytes(32);
-
 let t: TestDatabase;
 let memMail: MemoryMailAdapter;
 let memStorage: MemoryStorage;
-let bus: EventBus<DomainEvents>;
-let rateStore: MemoryRateLimitStore;
 
 vi.mock('@core/db', () => ({
   isDatabaseConfigured: () => true,
   getDb: (): Database => t.db,
 }));
 
-function currentTotp(secretBase32: string, now = new Date()): string {
-  return new TOTP({
-    issuer: TOTP_ISSUER,
-    label: 'test',
-    algorithm: 'SHA1',
-    digits: 6,
-    period: 30,
-    secret: Secret.fromBase32(secretBase32),
-  }).generate({ timestamp: now.getTime() });
-}
-
-function cookieValue(setCookieHeader: string | null): string {
-  if (!setCookieHeader) throw new Error('Se esperaba cabecera Set-Cookie');
-  const raw = setCookieHeader;
-  expect(raw).toContain(`${SESSION_COOKIE_NAME}=`);
-  expect(raw).toContain('HttpOnly');
-  expect(raw).toContain('Secure');
-  expect(raw).toContain('SameSite=Strict');
-  expect(raw).toContain('Path=/');
-  expect(raw).not.toMatch(/\bDomain=/i);
-  const first = raw.split(';')[0] ?? '';
-  return first.slice(`${SESSION_COOKIE_NAME}=`.length);
-}
-
-async function callRoute(
-  handler: APIRoute,
-  path: string,
-  options: {
-    method?: string;
-    body?: unknown;
-    formData?: FormData;
-    cookie?: string;
-    csrfToken?: string;
-    origin?: string | null;
-    secFetchSite?: string | null;
-    params?: Record<string, string>;
-    ip?: string;
-    userAgent?: string;
-  } = {},
-): Promise<Response> {
-  const method = options.method ?? 'GET';
-  const headers = new Headers();
-  if (options.cookie) headers.set('cookie', `${SESSION_COOKIE_NAME}=${options.cookie}`);
-  if (options.csrfToken) headers.set('X-CSRF-Token', options.csrfToken);
-  if (options.origin !== null && method !== 'GET') {
-    headers.set('origin', options.origin ?? ORIGIN);
-  }
-  if (options.secFetchSite !== null && method !== 'GET') {
-    headers.set('sec-fetch-site', options.secFetchSite ?? 'same-origin');
-  }
-  if (options.userAgent) headers.set('user-agent', options.userAgent);
-
-  let reqBody: BodyInit | undefined;
-  if (options.formData) {
-    reqBody = options.formData;
-  } else if (options.body !== undefined) {
-    headers.set('content-type', 'application/json');
-    reqBody = JSON.stringify(options.body);
-  }
-
-  const url = new URL(`${ORIGIN}${path}`);
-  const request = new Request(url, { method, headers, ...(reqBody ? { body: reqBody } : {}) });
-  return handler({
-    request,
-    url,
-    clientAddress: options.ip ?? '203.0.113.10',
-    params: options.params ?? {},
-    locals: { principal: null },
-  } as unknown as APIContext);
-}
-
-async function acceptInviteFlow(
-  token: string,
-  password: string,
-  email: string,
-  userAgent = 'Mozilla/5.0 Chrome/120.0 Windows NT 10.0',
-) {
-  const totp = generateTotpSetup(email);
-  const res = await callRoute(authInviteAcceptRoute.POST, '/api/auth/invite/accept', {
-    method: 'POST',
-    userAgent,
-    body: {
-      token,
-      password,
-      totpSecret: totp.secretBase32,
-      totpCode: currentTotp(totp.secretBase32),
-    },
-  });
-  expect(res.status).toBe(201);
-  const cookie = cookieValue(res.headers.get('Set-Cookie'));
-  const data = (await res.json()) as {
-    csrf_token: string;
-    user: { id: string; email: string; role: string; emailVerification: string };
-    recovery_codes: string[];
-  };
-  return { ...data, cookie, totpSecret: totp.secretBase32 };
-}
-
 beforeAll(async () => {
   t = await createTestDatabase();
 });
 afterAll(() => {
-  setAuthRuntime(undefined);
-  setMailAdapter(undefined);
-  setStorageAdapter(undefined);
+  uninstallPanelRuntime();
   return t.close();
 });
 beforeEach(async () => {
   await t.reset();
-  memMail = new MemoryMailAdapter();
-  memStorage = new MemoryStorage();
-  rateStore = new MemoryRateLimitStore();
-  bus = new EventBus<DomainEvents>();
-  const publishService = new PublishService({
-    store: new SettingsRepository(() => t.db),
-    hook: new NullDeployHook(),
-  });
-  const dbAudit = new DbAuditSink(() => t.db);
-  subscribePublishing(bus, publishService);
-  subscribeSecurityNotifications(bus, { mail: memMail, auditSink: dbAudit });
-
-  setMailAdapter(memMail);
-  setStorageAdapter(memStorage);
-  setAuthRuntime({
-    db: () => t.db,
-    encryptionKey: () => KEY,
-    auditSink: dbAudit,
-    mail: () => memMail,
-    eventBus: () => bus,
-    publishService: () => publishService,
-    rateLimitStore: () => rateStore,
-    ipHasher: createIpHasher('qa-secret'),
-    checkPwned: false,
-  });
+  ({ mail: memMail, storage: memStorage } = installPanelRuntime(() => t.db));
 });
 
 describe('QA WP4 · flujos completos de cuentas, API del panel y seguridad', () => {

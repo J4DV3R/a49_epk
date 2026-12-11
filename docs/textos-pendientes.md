@@ -134,10 +134,10 @@ Formato de cada sección:
 | `panel.module.editTitle` | `src/core/i18n/es.json` | Editar · {module} | Título al editar un registro de módulo | aprobado USR 2026-12-09 |
 | `panel.media.title` | `src/core/i18n/es.json` | Biblioteca de media | Título de `/admin/media` | aprobado USR 2026-12-09 |
 | `panel.media.uploadTitle` | `src/core/i18n/es.json` | Subir archivo | Subtítulo del formulario de subida en `/admin/media` | aprobado USR 2026-12-09 |
-| `panel.media.fileLabel` | `src/core/i18n/es.json` | Archivo (imagen o PDF) | Campo de selección de archivo en `/admin/media` | aprobado USR 2026-12-09 |
+| `panel.media.fileLabel` | `src/core/i18n/es.json` | Archivo | Campo de selección de archivo al subir o sustituir | aprobado USR 2026-12-11 |
 | `panel.media.kindLabel` | `src/core/i18n/es.json` | Tipo | Selector imagen/documento en `/admin/media` | aprobado USR 2026-12-09 |
 | `panel.media.kindImage` | `src/core/i18n/es.json` | Imagen | Opción imagen en `/admin/media` | aprobado USR 2026-12-09 |
-| `panel.media.kindDocument` | `src/core/i18n/es.json` | Documento PDF | Opción documento en `/admin/media` | aprobado USR 2026-12-09 |
+| `panel.media.kindDocument` | `src/core/i18n/es.json` | Archivo descargable (PDF, JPG o PNG) | Tipo de archivo: PDF, o foto o logo para descargar tal cual (kit de prensa) | aprobado USR 2026-12-11 |
 | `panel.media.altEsLabel` | `src/core/i18n/es.json` | Texto alternativo (es) | Campo alt en español al subir o editar imagen | aprobado USR 2026-12-09 |
 | `panel.media.altEnLabel` | `src/core/i18n/es.json` | Texto alternativo (en) | Campo alt en inglés opcional al subir imagen | aprobado USR 2026-12-09 |
 | `panel.media.creditLabel` | `src/core/i18n/es.json` | Crédito o autoría | Campo crédito en `/admin/media` | aprobado USR 2026-12-09 |
@@ -146,7 +146,7 @@ Formato de cada sección:
 | `panel.media.uploadBtn` | `src/core/i18n/es.json` | Subir archivo | Botón de subida en `/admin/media` | aprobado USR 2026-12-09 |
 | `panel.media.uploading` | `src/core/i18n/es.json` | Subiendo... | Estado del botón durante la subida | aprobado USR 2026-12-09 |
 | `panel.media.resizedNotice` | `src/core/i18n/es.json` | Imagen reducida automáticamente antes de subirla | Aviso al reducir imagen grande en navegador | aprobado USR 2026-12-09 |
-| `panel.media.pdfTooLarge` | `src/core/i18n/es.json` | El PDF supera ~4,5 MB y puede fallar al subirlo desde el navegador. | Aviso R-23 para PDFs que exceden el límite | aprobado USR 2026-12-09 |
+| `panel.media.pdfTooLarge` | `src/core/i18n/es.json` | El PDF supera ~4,5 MB y puede fallar al subirlo desde el navegador. | Aviso R-23 para PDFs que exceden el límite. Retirado el 2026-12-11: los archivos grandes se suben por trozos | aprobado USR 2026-12-09 |
 | `panel.media.existingTitle` | `src/core/i18n/es.json` | Archivos guardados | Subtítulo del listado de `/admin/media` | aprobado USR 2026-12-09 |
 | `panel.media.pathLabel` | `src/core/i18n/es.json` | Ruta en el repositorio | Columna ruta en `/admin/media` | aprobado USR 2026-12-09 |
 | `panel.media.noStorage` | `src/core/i18n/es.json` | El almacenamiento del repositorio no está configurado en este entorno. | Error 503 cuando falta `GITHUB_TOKEN`/`GITHUB_BRANCH` | aprobado USR 2026-12-09 |
@@ -188,7 +188,7 @@ Formato de cada sección:
 | `panel.field.subtitle` | `src/core/i18n/es.json` | Subtítulo | Etiqueta del campo `subtitle` en formularios del panel | aprobado USR 2026-12-09 |
 | `panel.field.role` | `src/core/i18n/es.json` | Rol o instrumento | Etiqueta del campo `role` en formularios del panel | aprobado USR 2026-12-09 |
 | `panel.field.bio` | `src/core/i18n/es.json` | Biografía | Etiqueta del campo `bio` en formularios del panel | aprobado USR 2026-12-09 |
-| `panel.field.photo_id` | `src/core/i18n/es.json` | ID de foto | Etiqueta del campo `photo_id` en formularios del panel | aprobado USR 2026-12-09 |
+| `panel.field.photo_id` | `src/core/i18n/es.json` | Foto | Selector de foto en los formularios (miembros, prensa) | aprobado USR 2026-12-11 |
 | `panel.field.sort_order` | `src/core/i18n/es.json` | Orden | Etiqueta del campo `sort_order` en formularios del panel | aprobado USR 2026-12-09 |
 | `panel.field.status` | `src/core/i18n/es.json` | Estado de publicación | Etiqueta del campo `status` en formularios del panel | aprobado USR 2026-12-09 |
 | `panel.field.date` | `src/core/i18n/es.json` | Fecha (DD-MM-AAAA) | Etiqueta del campo `date` en formularios del panel | aprobado USR 2026-12-09 |
@@ -199,7 +199,7 @@ Formato de cada sección:
 | `panel.field.description` | `src/core/i18n/es.json` | Descripción | Etiqueta del campo `description` en formularios del panel | aprobado USR 2026-12-09 |
 | `panel.field.organizer` | `src/core/i18n/es.json` | Organizador | Etiqueta del campo `organizer` en formularios del panel | aprobado USR 2026-12-09 |
 | `panel.field.event_status` | `src/core/i18n/es.json` | Estado del evento | Etiqueta del campo `event_status` en formularios del panel | aprobado USR 2026-12-09 |
-| `panel.field.poster_id` | `src/core/i18n/es.json` | ID de cartel | Etiqueta del campo `poster_id` en formularios del panel | aprobado USR 2026-12-09 |
+| `panel.field.poster_id` | `src/core/i18n/es.json` | Cartel | Selector del cartel en el formulario de conciertos | aprobado USR 2026-12-11 |
 | `panel.field.tickets_url` | `src/core/i18n/es.json` | URL de entradas | Etiqueta del campo `tickets_url` en formularios del panel | aprobado USR 2026-12-09 |
 | `panel.field.price_online_cents` | `src/core/i18n/es.json` | Precio anticipada (céntimos) | Etiqueta del campo `price_online_cents` en formularios del panel | aprobado USR 2026-12-09 |
 | `panel.field.price_door_cents` | `src/core/i18n/es.json` | Precio taquilla (céntimos) | Etiqueta del campo `price_door_cents` en formularios del panel | aprobado USR 2026-12-09 |
@@ -207,7 +207,7 @@ Formato de cada sección:
 | `panel.field.setlist` | `src/core/i18n/es.json` | Repertorio | Etiqueta del campo `setlist` en formularios del panel | aprobado USR 2026-12-09 |
 | `panel.field.report_title` | `src/core/i18n/es.json` | Título de crónica | Etiqueta del campo `report_title` en formularios del panel | aprobado USR 2026-12-09 |
 | `panel.field.report` | `src/core/i18n/es.json` | Crónica | Etiqueta del campo `report` en formularios del panel | aprobado USR 2026-12-09 |
-| `panel.field.report_image_id` | `src/core/i18n/es.json` | ID de foto de crónica | Etiqueta del campo `report_image_id` en formularios del panel | aprobado USR 2026-12-09 |
+| `panel.field.report_image_id` | `src/core/i18n/es.json` | Foto de la crónica | Selector de la foto de la crónica en el formulario de conciertos | aprobado USR 2026-12-11 |
 | `panel.field.gallery_id` | `src/core/i18n/es.json` | ID de galería | Etiqueta del campo `gallery_id` en formularios del panel | aprobado USR 2026-12-09 |
 | `panel.field.outlet` | `src/core/i18n/es.json` | Medio | Etiqueta del campo `outlet` en formularios del panel | aprobado USR 2026-12-09 |
 | `panel.field.author` | `src/core/i18n/es.json` | Autoría | Etiqueta del campo `author` en formularios del panel | aprobado USR 2026-12-09 |
@@ -369,3 +369,55 @@ Propuestas a petición del usuario. El 2026-12-10 quedaron aprobadas las recomen
 | `site.tagline` (opción 1) | `src/core/config/site.ts` | Rock alternativo, funk y punk desde Sevilla | Subtítulo: `A-49 · Rock alternativo, funk y punk desde Sevilla` | aprobado USR 2026-12-10 |
 | `site.tagline` (opción 2) | `src/core/config/site.ts` | Seis formas de entender la música | Subtítulo: `A-49 · Seis formas de entender la música`, el título del dossier; el más original, pero sin "Sevilla" ni "banda" | rechazado |
 | `site.tagline` (opción 3) | `src/core/config/site.ts` | Seis músicos de Sevilla, un sonido en construcción | Subtítulo: `A-49 · Seis músicos de Sevilla, un sonido en construcción` | rechazado |
+
+## Archivos e imágenes desde el panel (2026-12-11)
+
+Selector de archivos en los formularios, fotos de las galerías, sustituir archivos, dónde se usa cada uno y textos de las páginas.
+
+| Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
+|---|---|---|---|---|
+| `panel.field.cover_id` | `src/core/i18n/es.json` | Foto de portada | Selector de la foto de portada (galerías, noticias) | aprobado USR 2026-12-11 |
+| `panel.field.media_id` | `src/core/i18n/es.json` | Archivo | Selector del archivo (documentos del EPK, fotos de galería) | aprobado USR 2026-12-11 |
+| `panel.field.image_id` | `src/core/i18n/es.json` | Foto | Selector de la foto de un bloque de texto | aprobado USR 2026-12-11 |
+| `panel.field.site_logo` | `src/core/i18n/es.json` | Logo de la web | "Se usa en" del logo en la biblioteca | aprobado USR 2026-12-11 |
+| `panel.field.site_share_image` | `src/core/i18n/es.json` | Imagen al compartir la web | "Se usa en" de la imagen para compartir en la biblioteca | aprobado USR 2026-12-11 |
+| `panel.media.fileTooLarge` | `src/core/i18n/es.json` | El archivo es demasiado grande: como mucho, 40 MB. | Error si el archivo pasa de 40 MB | aprobado USR 2026-12-11 |
+| `panel.media.choose` | `src/core/i18n/es.json` | Elegir | Botón de un campo de archivo vacío | aprobado USR 2026-12-11 |
+| `panel.media.change` | `src/core/i18n/es.json` | Cambiar | Botón de un campo de archivo con uno elegido | aprobado USR 2026-12-11 |
+| `panel.media.remove` | `src/core/i18n/es.json` | Quitar | Botón para dejar un campo de archivo vacío | aprobado USR 2026-12-11 |
+| `panel.media.none` | `src/core/i18n/es.json` | Sin archivo | Texto de un campo de archivo vacío | aprobado USR 2026-12-11 |
+| `panel.media.libraryTab` | `src/core/i18n/es.json` | Elegir de la biblioteca | Pestaña y título del selector: elegir uno existente | aprobado USR 2026-12-11 |
+| `panel.media.uploadTab` | `src/core/i18n/es.json` | Subir uno nuevo | Pestaña y título del selector: subir uno | aprobado USR 2026-12-11 |
+| `panel.media.select` | `src/core/i18n/es.json` | Usar | Etiqueta accesible de cada miniatura del selector («Usar: …») | aprobado USR 2026-12-11 |
+| `panel.media.close` | `src/core/i18n/es.json` | Cerrar | Botón para cerrar el selector | aprobado USR 2026-12-11 |
+| `panel.media.replace` | `src/core/i18n/es.json` | Sustituir archivo | Botón para sustituir un archivo en la biblioteca | aprobado USR 2026-12-11 |
+| `panel.media.replaceHint` | `src/core/i18n/es.json` | El archivo nuevo ocupa el lugar del anterior en todos los sitios donde se usa. | Aviso del formulario de sustitución | aprobado USR 2026-12-11 |
+| `panel.media.usedIn` | `src/core/i18n/es.json` | Se usa en | Etiqueta de dónde se usa cada archivo | aprobado USR 2026-12-11 |
+| `panel.media.unused` | `src/core/i18n/es.json` | Sin usar | Archivo que no se usa en ningún sitio | aprobado USR 2026-12-11 |
+| `panel.media.inUse` | `src/core/i18n/es.json` | No se puede borrar porque se usa en la web. Quítalo de esos sitios o sustitúyelo. | Error al intentar borrar un archivo en uso | aprobado USR 2026-12-11 |
+| `panel.media.open` | `src/core/i18n/es.json` | Ver el archivo | Título del enlace de la miniatura | aprobado USR 2026-12-11 |
+| `panel.media.all` | `src/core/i18n/es.json` | Todos | Filtro de la biblioteca: todos los tipos | aprobado USR 2026-12-11 |
+| `panel.gallery.photosTitle` | `src/core/i18n/es.json` | Fotos de la galería | Título de la lista de fotos en la ficha de una galería | aprobado USR 2026-12-11 |
+| `panel.gallery.addPhoto` | `src/core/i18n/es.json` | Añadir foto | Botón para añadir una foto a la galería | aprobado USR 2026-12-11 |
+| `panel.gallery.caption` | `src/core/i18n/es.json` | Pie de foto | Campo del pie de cada foto | aprobado USR 2026-12-11 |
+| `panel.gallery.moveUp` | `src/core/i18n/es.json` | Mover antes | Botón para subir una foto en el orden | aprobado USR 2026-12-11 |
+| `panel.gallery.moveDown` | `src/core/i18n/es.json` | Mover después | Botón para bajar una foto en el orden | aprobado USR 2026-12-11 |
+| `panel.gallery.removePhoto` | `src/core/i18n/es.json` | Quitar de la galería | Botón para quitar una foto de la galería | aprobado USR 2026-12-11 |
+| `panel.gallery.saveFirst` | `src/core/i18n/es.json` | Guarda la galería para poder añadirle fotos. | Aviso en una galería nueva, antes de guardarla | aprobado USR 2026-12-11 |
+| `panel.nav.sections` | `src/core/i18n/es.json` | Textos de las páginas | Entrada del menú del panel | aprobado USR 2026-12-11 |
+| `panel.sections.title` | `src/core/i18n/es.json` | Textos de las páginas | Título de `/admin/bloques` | aprobado USR 2026-12-11 |
+| `panel.sections.intro` | `src/core/i18n/es.json` | Los bloques de texto de la portada y de las demás páginas. Cada uno tiene su título, sus párrafos y, si la lleva, su foto. | Introducción de `/admin/bloques` | aprobado USR 2026-12-11 |
+| `panel.sections.editTitle` | `src/core/i18n/es.json` | Editar «{section}» | Título al editar un bloque | aprobado USR 2026-12-11 |
+| `panel.sections.titleEs` | `src/core/i18n/es.json` | Título | Campo del título del bloque (y columna del listado) | aprobado USR 2026-12-11 |
+| `panel.sections.titleEn` | `src/core/i18n/es.json` | Título en inglés | Campo del título en inglés | aprobado USR 2026-12-11 |
+| `panel.sections.titleHint` | `src/core/i18n/es.json` | Un salto de línea en el título se ve igual en la web. | Ayuda bajo el título | aprobado USR 2026-12-11 |
+| `panel.sections.paragraphsTitle` | `src/core/i18n/es.json` | Párrafos | Grupo de párrafos (y columna del listado) | aprobado USR 2026-12-11 |
+| `panel.sections.paragraphEs` | `src/core/i18n/es.json` | Párrafo | Campo de cada párrafo («Párrafo 1»…) | aprobado USR 2026-12-11 |
+| `panel.sections.paragraphEn` | `src/core/i18n/es.json` | Párrafo en inglés | Campo de cada párrafo en inglés | aprobado USR 2026-12-11 |
+| `panel.sections.lead` | `src/core/i18n/es.json` | Texto destacado | Casilla de párrafo destacado | aprobado USR 2026-12-11 |
+| `panel.sections.fixedParagraph` | `src/core/i18n/es.json` | La página usa este párrafo en un sitio concreto: se puede cambiar, pero no quitar. | Aviso en los párrafos que la página usa en un sitio concreto | aprobado USR 2026-12-11 |
+| `panel.sections.addParagraph` | `src/core/i18n/es.json` | Añadir párrafo | Botón para añadir un párrafo | aprobado USR 2026-12-11 |
+| `panel.sections.removeParagraph` | `src/core/i18n/es.json` | Quitar párrafo | Botón para quitar un párrafo | aprobado USR 2026-12-11 |
+| `panel.sections.moveUp` | `src/core/i18n/es.json` | Mover antes | Botón para subir un párrafo | aprobado USR 2026-12-11 |
+| `panel.sections.moveDown` | `src/core/i18n/es.json` | Mover después | Botón para bajar un párrafo | aprobado USR 2026-12-11 |
+| `panel.sections.image` | `src/core/i18n/es.json` | Foto | Selector de la foto del bloque | aprobado USR 2026-12-11 |

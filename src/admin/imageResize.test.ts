@@ -1,14 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  checkPdfUpload,
   MAX_IMAGE_UPLOAD_BYTES,
-  MAX_PDF_UPLOAD_BYTES,
   prepareImageForUpload,
   scaledDimensions,
   type ImageResizeDeps,
 } from './imageResize';
 
-describe('WP7 · reducción de imágenes y límite de PDF antes de subir', () => {
+describe('WP7 · reducción de imágenes antes de subir', () => {
   it('mantiene sin cambios las imágenes por debajo del umbral', async () => {
     const small = new File([new Uint8Array(500_000)], 'cartel.webp', { type: 'image/webp' });
     const deps: ImageResizeDeps = {
@@ -46,19 +44,8 @@ describe('WP7 · reducción de imágenes y límite de PDF antes de subir', () =>
     expect(close).toHaveBeenCalledTimes(1);
   });
 
-  it('calcula dimensiones manteniendo la relación de aspecto y avisa con PDFs > 4,5 MB', () => {
+  it('calcula dimensiones manteniendo la relación de aspecto', () => {
     expect(scaledDimensions(4000, 3000, 2000)).toEqual({ width: 2000, height: 1500 });
     expect(scaledDimensions(800, 600, 1920)).toEqual({ width: 800, height: 600 });
-
-    expect(checkPdfUpload({ size: 2_000_000 })).toEqual({
-      ok: true,
-      overLimit: false,
-      sizeBytes: 2_000_000,
-    });
-    expect(checkPdfUpload({ size: MAX_PDF_UPLOAD_BYTES + 1 })).toEqual({
-      ok: false,
-      overLimit: true,
-      sizeBytes: MAX_PDF_UPLOAD_BYTES + 1,
-    });
   });
 });

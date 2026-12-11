@@ -8,14 +8,28 @@ import type { MediaKind, UploadInput } from './types';
 
 /**
  * Reglas comunes de los almacenes (ADR-0002 §1.2, R-24):
- * - Solo dos carpetas: imágenes en `src/assets/media/<aaaa>/<id>-<slug>.<ext>` y documentos en
- *   `public/media/docs/<slug>-v<versión>.<ext>`.
+ * - Solo dos carpetas: imágenes en `src/assets/media/<aaaa>/<id>-<slug>.<ext>` (la web genera sus
+ *   variantes) y documentos o archivos descargables tal cual (PDF, y fotos o logos en JPG o PNG
+ *   para el kit de prensa) en `public/media/docs/<slug>-v<versión>.<ext>`.
  * - Lista blanca de extensiones por tipo, y el contenido real (firma de los primeros bytes)
  *   tiene que coincidir con la extensión y con el tipo declarado. Sin SVG (puede llevar scripts).
  * - Nombre con id único: nunca se sobrescribe un archivo.
- * - Tamaño máximo por petición en Vercel: unos 4,5 MB (R-23).
+ * - Tamaño máximo por petición en Vercel: unos 4,5 MB (R-23). Un archivo mayor se sube por
+ *   trozos (`/api/admin/uploads`) hasta `MAX_FILE_BYTES` de su tipo.
  */
 export const MAX_UPLOAD_BYTES = 4_500_000;
+
+/**
+ * Tamaño máximo de un archivo completo. Las imágenes se reducen en el navegador antes de subirlas;
+ * los documentos pueden llegar por trozos. GitHub admite hasta 100 MB por archivo.
+ */
+export const MAX_FILE_BYTES = { image: 15_000_000, document: 40_000_000 } as const;
+
+/**
+ * Tamaño máximo de cada trozo de una subida por trozos (en base64 ocupa un 33 % más y debe caber
+ * en una petición de Vercel). El navegador usa el mismo valor (`CHUNK_BYTES` del panel).
+ */
+export const UPLOAD_CHUNK_BYTES = 3_500_000;
 
 export const MEDIA_RULES = {
   image: {
@@ -24,7 +38,7 @@ export const MEDIA_RULES = {
   },
   document: {
     root: 'public/media/docs',
-    types: { pdf: 'application/pdf' },
+    types: { pdf: 'application/pdf', jpg: 'image/jpeg', png: 'image/png' },
   },
 } as const satisfies Record<MediaKind, { root: string; types: Record<string, string> }>;
 
@@ -82,7 +96,7 @@ const VERSION_PATTERN = /^[0-9a-z]+(?:[.-][0-9a-z]+)*$/;
 const IMAGE_PATH =
   /^src\/assets\/media\/\d{4}\/[a-z0-9]+-[a-z0-9]+(?:-[a-z0-9]+)*\.(?:jpg|png|webp|avif)$/;
 const DOCUMENT_PATH =
-  /^public\/media\/docs\/[a-z0-9]+(?:-[a-z0-9]+)*-v[0-9a-z]+(?:[.-][0-9a-z]+)*\.pdf$/;
+  /^public\/media\/docs\/[a-z0-9]+(?:-[a-z0-9]+)*-v[0-9a-z]+(?:[.-][0-9a-z]+)*\.(?:pdf|jpg|png)$/;
 
 /** La ruta está en una de las carpetas del panel y tiene la forma que generan estas reglas. */
 export function isAllowedPath(path: string): boolean {
@@ -126,7 +140,7 @@ export function planUpload(
   const rules = MEDIA_RULES[input.kind];
   const size = input.data.byteLength;
   if (size === 0) throw new BadRequestError('empty_file');
-  if (size > MAX_UPLOAD_BYTES) throw new PayloadTooLargeError();
+  if (size > MAX_FILE_BYTES[input.kind]) throw new PayloadTooLargeError();
 
   const types: Readonly<Record<string, string>> = rules.types;
   const ext = extensionOf(input.filename);

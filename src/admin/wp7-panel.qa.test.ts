@@ -6,6 +6,7 @@ import { buildAdminNav, filterModuleActions } from './navigation';
 
 const NAV_LABELS = {
   overview: 'Resumen',
+  sections: 'Textos de las páginas',
   media: 'Media',
   account: 'Mi cuenta',
   modules: 'Módulos',
@@ -27,6 +28,7 @@ describe('WP7 · visibilidad del panel por rol (ADR-0002 §2.2)', () => {
       '/admin',
       '/admin/concerts',
       '/admin/members',
+      '/admin/bloques',
       '/admin/media',
       '/admin/cuenta',
     ]);
@@ -47,6 +49,7 @@ describe('WP7 · visibilidad del panel por rol (ADR-0002 §2.2)', () => {
       '/admin/members',
       '/admin/newsletter',
       '/admin/subscribers',
+      '/admin/bloques',
       '/admin/media',
       '/admin/cuenta',
       '/admin/modulos',

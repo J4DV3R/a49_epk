@@ -5,6 +5,7 @@ import type { Id } from '@core/domain/types';
 import { content as defaultContent, type ContentService } from './ContentService';
 import { positiveIntSchema, sitePathSchema, slugId, trimmedText } from './fields';
 import { localized } from './localized';
+import { resolveMediaFile } from './mediaFiles';
 
 const CSS_FILTER_FN =
   '(?:grayscale|brightness|contrast)\\(\\s*(?:\\d+(?:\\.\\d+)?|\\.\\d+)%?\\s*\\)';
@@ -24,7 +25,7 @@ export const mediaVariantSchema = z.strictObject({
 });
 
 const REPO_MEDIA_PATH_PATTERN =
-  /^(?:src\/assets\/media\/\d{4}\/[a-z0-9]+-[a-z0-9]+(?:-[a-z0-9]+)*\.(?:jpg|png|webp|avif)|public\/media\/docs\/[a-z0-9]+(?:-[a-z0-9]+)*-v[0-9a-z]+(?:[.-][0-9a-z]+)*\.pdf)$/;
+  /^(?:src\/assets\/media\/\d{4}\/[a-z0-9]+-[a-z0-9]+(?:-[a-z0-9]+)*\.(?:jpg|png|webp|avif)|public\/media\/docs\/[a-z0-9]+(?:-[a-z0-9]+)*-v[0-9a-z]+(?:[.-][0-9a-z]+)*\.(?:pdf|jpg|png))$/;
 
 /** Rutas públicas existentes (`/img/…`) o rutas de subida del panel (ADR-0002 §1.2). */
 export const mediaPathSchema = z.union([
@@ -115,19 +116,32 @@ export const mediaUpdateSchema = mediaBase.update
 export type MediaVariant = z.infer<typeof mediaVariantSchema>;
 export type Media = z.infer<typeof mediaSchema>;
 
-/** Imágenes indexadas por id. */
+/**
+ * Imágenes y documentos indexados por id, tal como los usa la web: los que subió el panel, ya
+ * convertidos en archivos de la web (`resolveMediaFile`). Un archivo que aún no está en esta rama
+ * (p. ej., subido desde una vista previa) se deja fuera con un aviso: no rompe el build si nada lo
+ * usa, y si una página lo necesita, falla ella (`No existe la imagen`).
+ */
 export async function listMedia(
   service: ContentService = defaultContent,
 ): Promise<ReadonlyMap<Id, Media>> {
   const items = await service.list('media', mediaSchema);
-  return new Map(items.map((item) => [item.id, item]));
+  const resolved = await Promise.all(
+    items.map((item) =>
+      resolveMediaFile(item).catch((error: unknown) => {
+        console.warn(`[media] ${error instanceof Error ? error.message : String(error)}`);
+        return undefined;
+      }),
+    ),
+  );
+  return new Map(resolved.flatMap((item) => (item ? [[item.id, item] as const] : [])));
 }
 
 /** Una imagen por id; falla si el contenido apunta a una que no existe. */
 export async function getImage(id: Id, service: ContentService = defaultContent): Promise<Media> {
   const found = await service.get('media', id, mediaSchema);
   if (!found) throw new Error(`No existe la imagen "${id}"`);
-  return found;
+  return resolveMediaFile(found);
 }
 
 /**

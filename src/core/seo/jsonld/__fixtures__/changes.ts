@@ -27,13 +27,19 @@ interface EventLd {
  *   (ya en `doorTime`);
  * - §4.1 y §4.2 (USR y webs de las salas, 2026-12-10): direcciones, hora de fin, orden de bandas
  *   de Fun Club, "Malandar Music Club" y sin `organizer` (los organizaron las propias bandas);
- * - §3 (USR 2026-12-10): el Instagram de cada miembro en su `sameAs`.
+ * - §3 (USR 2026-12-10): el Instagram de cada miembro en su `sameAs`;
+ * - §6 (USR 2026-12-11, logo e imagen para compartir sustituibles desde el panel): `logo` e
+ *   `image` pasan a `/og/logo.jpg` y `/og/web.jpg`, que se generan desde la biblioteca.
  */
 export function applyChanges(main: unknown): Record<string, unknown> {
   const expected = structuredClone(main) as {
+    logo: string;
+    image: string;
     event: EventLd[];
     member: { name: string; sameAs?: string[] }[];
   };
+  expected.logo = expected.logo.replace('/img/logo.jpg', '/og/logo.jpg');
+  expected.image = expected.image.replace('/og-image.jpg', '/og/web.jpg');
   for (const event of expected.event) {
     event.startDate = event.startDate.slice(0, 10);
     delete event.organizer;

@@ -6,8 +6,9 @@
  * lo hay), Entradas y Síguenos. El JSON-LD de la banda sigue en la portada.
  */
 import { site } from '@core/config/site';
+import { brandLogo } from '@core/content/brand';
 import { inLocale } from '@core/content/localized';
-import { pageView } from '@core/content/view';
+import { pageView, toMediaAsset } from '@core/content/view';
 import type { Locale } from '@core/i18n/locales';
 import { HOME_ROUTE, localeStaticPaths, routeAlternates, routePath } from '@core/i18n/routes';
 import { homeSections } from '@core/pages';
@@ -17,7 +18,7 @@ import { listConcerts, listVenues, splitPublishedConcerts } from '@modules/conce
 import { nextConcertClosing } from '@modules/concerts/view';
 import { registry } from '@modules/index';
 import Hero from '@ui/Hero.astro';
-import type { StaticImage } from '@ui/types';
+import { toStaticImage } from '@ui/media';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 
 export function getStaticPaths() {
@@ -31,12 +32,13 @@ interface Props {
 const { locale } = Astro.props;
 const now = new Date();
 
-const [view, concerts, venues, jsonld, sections] = await Promise.all([
+const [view, concerts, venues, jsonld, sections, logo] = await Promise.all([
   pageView(locale),
   listConcerts(),
   listVenues(),
   homeJsonLd({ locale, now }),
   homeSections(registry, locale),
+  brandLogo(),
 ]);
 const blocks = await Promise.all(sections.map(async ({ load }) => (await load()).default));
 
@@ -46,15 +48,15 @@ if (!linktree) throw new Error('Falta Linktree en site.social');
 const { upcoming } = splitPublishedConcerts(concerts, now);
 const nextConcert = nextConcertClosing(upcoming[0], venues, locale);
 
-const logoImage: StaticImage = {
-  src: '/img/logo-1080.webp',
-  srcset: [
-    { src: '/img/logo-600.webp', width: 600 },
-    { src: '/img/logo-1080.webp', width: 1080 },
-  ],
-  width: 1080,
-  height: 1080,
-};
+// El logo se cambia desde el panel (elemento `logo` de la biblioteca).
+const logoImage = toStaticImage(toMediaAsset(logo));
+const logoPreload = logoImage.avifSrcset
+  ? { type: 'image/avif', srcset: logoImage.avifSrcset }
+  : {
+      type: 'image/webp',
+      srcset: logoImage.srcset ?? [{ src: logoImage.src, width: logo.width ?? 0 }],
+    };
+const logoPreloadSrcset = logoPreload.srcset.map((v) => `${v.src} ${v.width}w`).join(', ');
 const logoSizes = '(max-width: 600px) 300px, (max-width: 900px) 100vw, 900px';
 
 const pageTitle = inLocale(site.title, locale);
@@ -79,8 +81,8 @@ if (!pageTitle || !pageDescription || canonicalPath === undefined) {
     slot="head"
     rel="preload"
     as="image"
-    type="image/webp"
-    imagesrcset="/img/logo-600.webp 600w, /img/logo-1080.webp 1080w"
+    type={logoPreload.type}
+    imagesrcset={logoPreloadSrcset}
     imagesizes={logoSizes}
     fetchpriority="high"
   />

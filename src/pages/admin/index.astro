@@ -1,6 +1,6 @@
 ---
 import { buildAdminNav } from '../../admin/navigation';
-import { moduleNavInputs } from '../../admin/texts';
+import { moduleNavInputs, navLabels } from '../../admin/texts';
 import AdminShell from '../../admin/AdminShell.astro';
 import { t } from '@core/i18n';
 import { DEFAULT_LOCALE } from '@core/i18n/locales';
@@ -13,14 +13,9 @@ if (principal.state === 'pending_2fa') return Astro.redirect('/admin/2fa');
 
 const locale = DEFAULT_LOCALE;
 const title = t('panel.overview.title', locale);
-const cards = buildAdminNav(principal.role, moduleNavInputs(locale), {
-  overview: t('panel.nav.overview', locale),
-  media: t('panel.nav.media', locale),
-  account: t('panel.nav.account', locale),
-  modules: t('panel.nav.modules', locale),
-  users: t('panel.nav.users', locale),
-  audit: t('panel.nav.audit', locale),
-}).filter((item) => item.href !== '/admin');
+const cards = buildAdminNav(principal.role, moduleNavInputs(locale), navLabels(locale)).filter(
+  (item) => item.href !== '/admin',
+);
 ---
 
 <AdminShell title={title} path="/admin" principal={principal}>

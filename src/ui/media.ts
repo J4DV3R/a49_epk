@@ -14,6 +14,8 @@ export interface MediaAsset {
   width?: number;
   height?: number;
   variants?: readonly MediaVariantAsset[];
+  /** Archivo de origen en el repositorio (`public/img/…` o el que subió el panel). */
+  source?: string;
 }
 
 /**

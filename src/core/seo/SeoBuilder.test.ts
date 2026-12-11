@@ -33,7 +33,7 @@ describe('SeoBuilder', () => {
       { meta: { property: 'og:description', content: home.description } },
       { link: { rel: 'canonical', href: 'https://a49epk.vercel.app/' } },
       { meta: { property: 'og:url', content: 'https://a49epk.vercel.app/' } },
-      { meta: { property: 'og:image', content: 'https://a49epk.vercel.app/og-image.jpg' } },
+      { meta: { property: 'og:image', content: 'https://a49epk.vercel.app/og/web.jpg' } },
       { meta: { property: 'og:image:width', content: '1200' } },
       { meta: { property: 'og:image:height', content: '630' } },
       {
