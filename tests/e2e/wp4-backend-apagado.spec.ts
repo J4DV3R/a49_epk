@@ -14,6 +14,9 @@ const WP4_GET_PATHS = [
   '/api/admin/publish',
   '/api/admin/modules',
   '/api/admin/media',
+  '/api/admin/media/usages',
+  '/api/admin/sections',
+  '/api/admin/gallery-items?gallery=fun-club',
 ];
 
 const WP4_POST_PATHS = [

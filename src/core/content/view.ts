@@ -1,6 +1,7 @@
 import { content as defaultContent, type ContentService } from './ContentService';
 import { inLocale } from './localized';
 import { listMedia } from './media';
+import { mediaSource } from './mediaFiles';
 import { listSections } from './sections';
 import type { Locale } from '@core/i18n/locales';
 import { toStaticImage, type MediaAsset } from '@ui/media';
@@ -53,6 +54,7 @@ export function toMediaAsset(asset: StoredMedia): MediaAsset {
     width: asset.width ?? undefined,
     height: asset.height ?? undefined,
     variants: asset.variants ?? undefined,
+    source: mediaSource(asset),
   };
 }
 

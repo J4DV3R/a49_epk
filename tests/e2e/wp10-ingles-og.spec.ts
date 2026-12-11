@@ -53,7 +53,26 @@ test.describe('WP10 · Imagen OG por concierto (RF-41)', () => {
     await page.goto('/prensa/');
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       'content',
-      'https://a49epk.vercel.app/og-image.jpg',
+      'https://a49epk.vercel.app/og/web.jpg',
     );
+  });
+
+  test('la imagen para compartir y el logo en JPG salen de la biblioteca', async ({ request }) => {
+    for (const [path, width, height] of [
+      ['/og/web.jpg', 1200, 630],
+      ['/og/logo.jpg', 1080, 1080],
+    ] as const) {
+      const image = await request.get(path);
+      expect(image.status(), path).toBe(200);
+      expect(image.headers()['content-type'], path).toContain('image/jpeg');
+      const bytes = await image.body();
+      expect([...bytes.subarray(0, 3)], path).toEqual([0xff, 0xd8, 0xff]);
+      // Medidas en el marcador SOF0/SOF2 del JPG.
+      let i = 2;
+      while (i < bytes.length && !(bytes[i + 1] === 0xc0 || bytes[i + 1] === 0xc2)) {
+        i += 2 + bytes.readUInt16BE(i + 2);
+      }
+      expect([bytes.readUInt16BE(i + 7), bytes.readUInt16BE(i + 5)], path).toEqual([width, height]);
+    }
   });
 });

@@ -21,6 +21,7 @@ export interface NavModuleInput {
 
 export interface AdminNavLabels {
   overview: string;
+  sections: string;
   media: string;
   account: string;
   modules: string;
@@ -44,6 +45,7 @@ export function buildAdminNav(
     entries.push({ href: `/admin/${mod.key}`, label: mod.label });
   }
 
+  entries.push({ href: '/admin/bloques', label: labels.sections });
   entries.push({ href: '/admin/media', label: labels.media });
   entries.push({ href: '/admin/cuenta', label: labels.account });
 

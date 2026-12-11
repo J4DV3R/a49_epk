@@ -3,8 +3,15 @@ import AdminShell from '../../../admin/AdminShell.astro';
 import { moduleFields } from '../../../admin/formSchema';
 import ModuleList from '../../../admin/ModuleList';
 import { isAdminOnlyModule, filterModuleActions } from '../../../admin/navigation';
+import GalleryPhotos from '../../../admin/GalleryPhotos';
 import SchemaForm from '../../../admin/SchemaForm';
-import { commonPanelTexts, fieldLabelsMap, optionLabelsMap } from '../../../admin/texts';
+import {
+  commonPanelTexts,
+  fieldLabelsMap,
+  galleryPanelTexts,
+  mediaPanelTexts,
+  optionLabelsMap,
+} from '../../../admin/texts';
 import { protectRepository } from '@core/auth/rbac';
 import { t } from '@core/i18n';
 import { DEFAULT_LOCALE } from '@core/i18n/locales';
@@ -73,6 +80,10 @@ const actions = filterModuleActions(mod.admin?.actions, principal.role).map((a) 
   ...(a.download !== undefined ? { download: a.download } : {}),
 }));
 
+const mediaTexts = mediaPanelTexts(locale);
+/** Las galerías guardadas tienen además sus fotos (CU-15). */
+const galleryId = moduleKey === 'gallery' && idParam && idParam !== 'nuevo' ? idParam : null;
+
 const pageTitle = !idParam
   ? moduleLabel
   : idParam === 'nuevo'
@@ -111,6 +122,20 @@ const pagePath = idParam ? `/admin/${moduleKey}/${idParam}` : `/admin/${moduleKe
         listHint: t('panel.module.listHint', locale),
         fieldInvalid: t('panel.module.fieldInvalid', locale),
       }}
+      mediaTexts={mediaTexts}
     />
+  )}
+  {galleryId && (
+    <GalleryPhotos
+      client:load
+      galleryId={galleryId}
+      csrfToken={principal.csrfToken ?? ''}
+      common={common}
+      texts={galleryPanelTexts(locale)}
+      mediaTexts={mediaTexts}
+    />
+  )}
+  {moduleKey === 'gallery' && idParam === 'nuevo' && (
+    <p class="panel-muted">{t('panel.gallery.saveFirst', locale)}</p>
   )}
 </AdminShell>

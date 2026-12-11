@@ -13,7 +13,13 @@ export type { MediaKind, StorageAdapter, StoredFile, UploadInput } from './types
 export { resolveStorageBranch } from './branch';
 export { GitHubRepoStorage, MEDIA_COMMIT_PREFIX } from './GitHubRepoStorage';
 export { MemoryStorage } from './MemoryStorage';
-export { isAllowedPath, MAX_UPLOAD_BYTES, MEDIA_RULES } from './policy';
+export {
+  isAllowedPath,
+  MAX_FILE_BYTES,
+  MAX_UPLOAD_BYTES,
+  MEDIA_RULES,
+  UPLOAD_CHUNK_BYTES,
+} from './policy';
 
 let override: StorageAdapter | undefined;
 let instance: StorageAdapter | null | undefined;

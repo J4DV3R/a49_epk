@@ -296,8 +296,8 @@ No hay metadatos EXIF ni XMP de autor o copyright en ningún archivo, ni en los 
 
 | Archivo(s) | Tamaños | Alt actual | Qué muestra (visto) | Dónde está | Crédito |
 |---|---|---|---|---|---|
-| `img/logo.jpg`, `logo-600.webp`, `logo-1080.webp` | 1080², 600², 1080² | `""` (el texto lo da el `sr-only` del h1) | Ilustración en blanco y negro con rojo: un conejo negro delante de la parte trasera de un coche, con destellos rojos y "A-49" pintado en el asfalto | Portada; JSON-LD `logo`; DOS pág. 1 | Sin fuente (autoría del logo) |
-| `og-image.jpg` | 1200×630 | `og:image:alt` = `A-49, banda de rock de Sevilla` | El logo centrado sobre fondo negro | OG, JSON-LD `image` | Sin fuente |
+| `img/logo.jpg`, `logo-600.webp`, `logo-1080.webp` | 1080², 600², 1080² | `""` (el texto lo da el `sr-only` del h1) | Ilustración en blanco y negro con rojo: un conejo negro delante de la parte trasera de un coche, con destellos rojos y "A-49" pintado en el asfalto | Portada; JSON-LD `logo` (`/og/logo.jpg`); OG de cada concierto; DOS pág. 1. En la biblioteca del panel es el elemento `logo`, con alt `A-49` (el nombre de la banda; la portada lo pinta con alt vacío) | Sin fuente (autoría del logo) |
+| `og-image.jpg` | 1200×630 | `og:image:alt` = `A-49, rock alternativo, funk y punk desde Sevilla` (aprobado USR 2026-12-10) | El logo centrado sobre fondo negro | OG y JSON-LD `image` (`/og/web.jpg`). En la biblioteca del panel es el elemento `imagen-compartir`, con ese mismo alt | Sin fuente |
 | `favicon.png`, `apple-touch-icon.png` | 64², 180² | — | El logo | Pestaña e icono | Sin fuente |
 | `img/banda-directo-{800,1400,2000}.webp` | 16:9 | `A-49 en directo en Malandar Music Club` | Los seis en directo con luz azul; el logo en la pantalla del fondo | La banda (WEB:364); DOS pág. 3 (en círculo) | Sin fuente |
 | `img/directo-escenario-{800,1400,1800}.webp` | 16:9 | `A-49 tocando en el escenario de Malandar` | Directo, plano más abierto; teclista a la izquierda | Seis formas (WEB:375); DOS pág. 4 (en franjas) | Sin fuente |

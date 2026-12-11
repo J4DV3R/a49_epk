@@ -86,6 +86,9 @@ envían (quedan en `audit_log` y en el log). Ninguna pantalla del panel depende 
     datos no responde, el build falla y sigue publicada la versión anterior.
   - `parity.test.ts` comprueba que las semillas cargadas en la base de datos dan a las páginas
     exactamente lo mismo que leídas del repositorio.
+- **No vuelvas a ejecutar `npm run db:seed` en producción** una vez encendido el panel: actualiza
+  las filas que ya existen con los datos de las semillas y desharía lo cambiado desde el panel
+  (textos, fotos sustituidas…).
 - **Cambiar el esquema**: edita `src/core/db/schema/`, ejecuta `npm run db:generate` y sube la
   migración nueva junto con el cambio. Nunca se editan migraciones ya aplicadas.
 - **En producción son obligatorias** `DATABASE_URL` e `IP_HASH_SECRET`, y `ALTCHA_HMAC_KEY` si los
@@ -99,6 +102,39 @@ envían (quedan en `audit_log` y en el log). Ninguna pantalla del panel depende 
 - **Contenido sin estado de publicación** (`media`, `venues`, `gallery_items`): `DbSource` los
   devuelve todos. Que solo se use lo que enlaza contenido publicado le toca a cada módulo en WP6
   (lee los medios, salas o fotos a partir de sus registros publicados).
+
+### Archivos e imágenes desde el panel
+
+- **Biblioteca** (`/admin/media`): subir fotos y archivos, ver dónde se usa cada uno ("Se usa en…"),
+  cambiar su texto alternativo y crédito, **sustituirlo** y borrarlo.
+  - Sustituir conserva el id, así que el archivo cambia en todos los sitios donde se usa. El
+    archivo nuevo y el borrado del anterior van en un solo commit `media:`.
+  - Un archivo que la web usa no se puede borrar (409): primero se quita de esos sitios o se
+    sustituye.
+- **Formularios**: los campos de foto, cartel o documento abren un selector con la biblioteca en
+  miniatura y la opción de subir uno nuevo.
+- **Galerías**: en la ficha de una galería guardada se añaden, ordenan y quitan sus fotos, con pie de
+  foto.
+- **Textos de las páginas** (`/admin/bloques`): título, párrafos y foto de cada bloque.
+  - No se crean, borran ni pasan a borrador, porque las páginas los necesitan todos.
+  - Los párrafos con clave (`instrumentos`) se pueden cambiar, pero no quitar.
+- **Logo e imagen para compartir**: son los elementos `logo` e `imagen-compartir` de la biblioteca.
+  - Se cambian con "Sustituir archivo".
+  - Con ellos se generan el logo de la portada, `/og/logo.jpg` (JSON-LD), `/og/web.jpg` (OG) y las
+    imágenes para compartir de cada concierto.
+  - Si aún no están en la base de datos, se usan los archivos de siempre de `public/`.
+- **Tamaños**: las fotos para la web se reducen en el navegador antes de subirlas. Los documentos y
+  archivos descargables (PDF, o JPG y PNG para el kit de prensa) admiten hasta 40 MB. Por encima de
+  3,5 MB se suben por trozos (`/api/admin/uploads`, tablas `uploads` y `upload_chunks`, con purga
+  diaria de los abandonados).
+- **Dónde quedan y cómo salen en la web**:
+  - Las fotos van a `src/assets/media/<año>/` y el build genera sus versiones WebP y AVIF (de 400 a
+    2000 px).
+  - Los documentos van a `public/media/docs/` y se sirven tal cual en `/media/docs/…`.
+  - Si la base de datos apunta a una foto que no está en el repositorio, el build falla: nunca se
+    publica una foto rota.
+- **Migración 0006** (subidas por trozos, logo e imagen para compartir): hay que aplicarla en la base
+  de datos de producción con `npm run db:migrate` antes de usar estas funciones.
 
 ### Publicación y commits de media
 
@@ -177,6 +213,8 @@ Google solo destaca los conciertos futuros.
 
 ## Cambiar una foto o una fuente
 
+- Con el panel encendido, las fotos y los documentos se cambian desde `/admin/media` ("Sustituir
+  archivo"). Lo que sigue es para cambiarlos a mano en el repositorio.
 - Fotos (`public/img/`): el navegador las vuelve a comprobar en cada visita, así que puedes sustituir un archivo con el mismo nombre.
   - Cada foto tiene varias versiones de distinto ancho (`-800`, `-1400`…), listadas en `media.json`. Al cambiar una foto hay que sustituir **todas** sus versiones, con las mismas medidas.
   - Algunas fotos tienen también versión AVIF (campo `avif` en `media.json`, por ejemplo `grupo-bosque-bn-800.avif`). El navegador la prefiere a la WebP, así que si solo cambias la WebP seguirá viéndose la foto antigua: genera también las AVIF. Las pruebas comprueban que existen y que tienen las mismas medidas, no que sean la misma foto.

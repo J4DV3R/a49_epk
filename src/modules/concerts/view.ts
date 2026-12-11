@@ -33,6 +33,8 @@ export function concertPoster(concert: Concert, view: PageView, preferredWidth =
     ? {
         image: poster.image,
         href: largestPath(poster.asset),
+        /** Archivo de origen en el repositorio (para la imagen OG). */
+        source: poster.asset.source ?? `public${largestPath(poster.asset)}`,
         alt: poster.alt,
         width: poster.asset.width,
         height: poster.asset.height,

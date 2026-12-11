@@ -15,6 +15,20 @@ export class MemoryStorage implements StorageAdapter {
     return plan;
   }
 
+  async replace(input: UploadInput, previous: string | null): Promise<StoredFile> {
+    if (previous !== null) assertAllowedPath(previous);
+    const stored = await this.put(input);
+    if (previous !== null) this.files.delete(previous);
+    return stored;
+  }
+
+  async read(path: string): Promise<Uint8Array> {
+    assertAllowedPath(path);
+    const data = this.files.get(path);
+    if (!data) throw new NotFoundError();
+    return data;
+  }
+
   async delete(path: string): Promise<void> {
     assertAllowedPath(path);
     if (!this.files.delete(path)) throw new NotFoundError();
