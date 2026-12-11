@@ -472,9 +472,17 @@ Convenciones (las fija WP0):
   - En Vercel (Preview primero, luego Production): `BACKEND_ENABLED=true`, `DATABASE_URL`, `TOTP_ENCRYPTION_KEY`, `IP_HASH_SECRET`, `CRON_SECRET`, `VERCEL_DEPLOY_HOOK_URL`, `GITHUB_TOKEN`, `GITHUB_REPO`, `GITHUB_BRANCH`. Sin `PUBLIC_FORMS_ENABLED`, `ALTCHA_HMAC_KEY` ni las de correo.
   - Pasos: `npm run db:migrate`, `npm run db:seed`, `npm run admin:bootstrap`, desplegar y comprobar en una vista previa que guardar en el panel y publicar cambia la web (README, «Encender solo el panel»).
 
+- **Ajuste (2026-12-11): archivos e imágenes desde el panel.** Petición del usuario: poder hacer CRUD de todo lo que tenga fotos o documentos. En producción desde el 2026-12-11 (`main` 1f01208), probado por el usuario y con sus textos aprobados.
+  - Biblioteca (`/admin/media`): miniaturas, filtro por tipo, "Se usa en…", sustituir conservando el id (un solo commit `media:`) y borrado bloqueado (409) si se usa.
+  - Selector de archivos en los formularios; fotos de las galerías (añadir, ordenar, pie, quitar); textos de las páginas en `/admin/bloques` (título, párrafos y foto; sin crear ni borrar bloques).
+  - Logo e imagen para compartir como elementos `logo` e `imagen-compartir` de la biblioteca; de ellos salen el logo de la portada, `/og/logo.jpg`, `/og/web.jpg` y el OG de cada concierto.
+  - Subidas por trozos (R-23). Migración 0006 aplicada en producción el 2026-12-11.
+  - Lo subido como documento se puede descargar en `/media/docs/…` y queda en el repositorio aunque no se enlace; el usuario prefirió no avisarlo en el panel.
+  - No volver a ejecutar `db:seed` en producción: sobrescribiría lo cambiado desde el panel.
+
 ### Ampliaciones para el final (si da tiempo)
 Peticiones del usuario (2026-12-09) que no entran en el MVP. Se hacen al final, después del Hito 2 y solo si da tiempo; no bloquean ningún WP.
-- **AMP-1 · Redes de cada miembro**: un enlace a sus redes bajo cada retrato de `/banda` y en el JSON-LD de cada `Person` (`sameAs`).
+- **AMP-1 · Redes de cada miembro**: hecho (Instagram de cada miembro, 2026-12-10). un enlace a sus redes bajo cada retrato de `/banda` y en el JSON-LD de cada `Person` (`sameAs`).
   - Necesita: los perfiles de cada miembro, dados por el usuario (§6).
   - Toca: el esquema de `members` (lista de redes), el retrato de `ui/`, el JSON-LD de miembros y el panel.
 - **AMP-2 · Ficha de cada miembro**: `/banda/[miembro]`, como ya prevé la ruta de WP13. Solo se genera para quien tenga bio (R-04b).
@@ -646,7 +654,7 @@ R-01 (WP12), R-02, R-03 (Hito 1 de una página + WP13), R-04, R-04b, R-05, R-06,
 ### 5.2 Siguen abiertos
 - **R-20** El plan Hobby de Vercel es para uso no comercial, y las contrataciones lo rozan. La salida es Cloudflare Pages.
 - **R-22** La URL canónica depende del dominio, que sigue pendiente. Al cambiarlo: `site.ts`, reconstruir y reenviar el sitemap.
-- **R-23** Los PDF y otros archivos que no se pueden reducir en el navegador están limitados a ~4,5 MB por petición. Si un dossier o rider pesa más, hay que subirlo por otra vía (lo sube el orquestador con un commit) o reducirlo antes.
+- **R-23** Resuelto (2026-12-11): los archivos que no se reducen en el navegador (PDF, o JPG y PNG del kit de prensa) se suben por trozos de 3,5 MB, hasta 40 MB (`/api/admin/uploads`); los de más de 10 MB van al repositorio con la API de datos de git.
 - **R-24** El token de GitHub del panel puede escribir en el repositorio. Mitigaciones:
   - token fine-grained solo de este repo (`contents`);
   - rutas, extensiones y tipo comprobados;
@@ -654,7 +662,7 @@ R-01 (WP12), R-02, R-03 (Hito 1 de una página + WP13), R-04, R-04b, R-05, R-06,
   - cuentas con 2FA;
   - rotación del token si hay sospecha.
   - Riesgo residual: si alguien compromete el panel, puede escribir en las rutas de media.
-- **R-25** Los commits del panel en `main` obligan a hacer merge de `main` en `develop` con frecuencia. Las vistas previas deben escribir en `GITHUB_BRANCH` ≠ `main`. El repositorio crecerá con las fotos.
+- **R-25** Los commits del panel en `main` obligan a hacer merge de `main` en `develop` con frecuencia (hecho por última vez el 2026-12-11). Las vistas previas deben escribir en `GITHUB_BRANCH` ≠ `main`. El repositorio crecerá con las fotos.
 - **R-26** Si Vercel no permite saltar el build de los commits `media:`, cada subida despliega (ver la alternativa en ADR-0002 §1.2). El plan Hobby limita los despliegues diarios.
 - **R-27** Las funciones del correo (RF-12, RF-13 formulario, RF-23, RF-32, RF-33) y los avisos de RNF-06 no se podrán comprobar en producción hasta que haya dominio. El Hito 2 los acepta con e2e en entorno de prueba.
 - **R-28** La oleada 3 carga más a B (WP13 + WP9 seguidos). Si se retrasa, WP9 puede pasar a la oleada 4 junto a WP10.
