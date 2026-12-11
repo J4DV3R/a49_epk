@@ -589,7 +589,8 @@ describe('QA WP3 · GitHubRepoStorage: tipos y rutas', () => {
       image({ contentType: 'image/svg+xml' }),
       image({ filename: 'x.pdf' }),
       { kind: 'document', filename: 'rider.pdf', version: '1', data: text('<html>no soy pdf') },
-      { kind: 'document', filename: 'rider.jpg', version: '1', data: JPG },
+      // Un JPG con extensión .png (el tipo real manda), también como archivo descargable.
+      { kind: 'document', filename: 'rider.png', version: '1', data: JPG },
       {
         kind: 'document',
         filename: 'rider.pdf',

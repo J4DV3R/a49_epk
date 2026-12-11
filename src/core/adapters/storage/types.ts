@@ -33,6 +33,13 @@ export interface StoredFile {
 export interface StorageAdapter {
   /** Guarda un archivo nuevo. Nunca sobrescribe: si la ruta existe, `ConflictError`. */
   put(input: UploadInput): Promise<StoredFile>;
+  /**
+   * Sustituye un archivo: guarda el nuevo y borra `previous` (si es una ruta del panel) en un
+   * solo cambio, para que la web se publique una vez y nunca quede sin ninguno de los dos.
+   */
+  replace(input: UploadInput, previous: string | null): Promise<StoredFile>;
   /** Borra un archivo subido por el panel (solo rutas permitidas). */
   delete(path: string): Promise<void>;
+  /** Contenido de un archivo subido por el panel (miniaturas del panel antes de publicar). */
+  read(path: string): Promise<Uint8Array>;
 }

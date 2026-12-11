@@ -1,9 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HttpError } from '../../http/errors';
-import { GitHubRepoStorage, MEDIA_COMMIT_PREFIX } from './GitHubRepoStorage';
+import {
+  CONTENTS_API_MAX_BYTES,
+  GitHubRepoStorage,
+  MEDIA_COMMIT_PREFIX,
+} from './GitHubRepoStorage';
 import { getStorageAdapter, setStorageAdapter } from './index';
 import { MemoryStorage } from './MemoryStorage';
-import { isAllowedPath, MAX_UPLOAD_BYTES, planUpload, slugify, sniffFileType } from './policy';
+import { isAllowedPath, MAX_FILE_BYTES, planUpload, slugify, sniffFileType } from './policy';
 import type { UploadInput } from './types';
 
 const bytes = (...parts: (string | number[])[]) =>
@@ -94,6 +98,20 @@ describe('política de archivos', () => {
     expect(png.path).toBe('src/assets/media/2026/abc123-foto-banda.png');
   });
 
+  it('una foto o un logo en JPG o PNG se pueden subir como archivo descargable del kit', () => {
+    expect(
+      planUpload(
+        rider({
+          filename: 'Logo A-49.png',
+          name: undefined,
+          data: FILES.png,
+          contentType: 'image/png',
+        }),
+        fixed,
+      ).path,
+    ).toBe('public/media/docs/logo-a-49-v2.1.png');
+  });
+
   it('los documentos van a public/media/docs/<slug>-v<versión>.pdf', () => {
     expect(planUpload(rider(), fixed).path).toBe('public/media/docs/rider-tecnico-v2.1.pdf');
     expect(planUpload(rider({ name: undefined, version: '3' }), fixed).path).toBe(
@@ -105,7 +123,7 @@ describe('política de archivos', () => {
     ['vacío', image({ data: new Uint8Array() }), 400, 'empty_file'],
     [
       'demasiado grande',
-      image({ data: new Uint8Array(MAX_UPLOAD_BYTES + 1) }),
+      image({ data: new Uint8Array(MAX_FILE_BYTES.image + 1) }),
       413,
       'payload_too_large',
     ],
@@ -136,8 +154,8 @@ describe('política de archivos', () => {
       'unsupported_media_type',
     ],
     [
-      'imagen como documento',
-      rider({ filename: 'a.jpg', data: FILES.jpg, contentType: 'image/jpeg' }),
+      'WebP como documento (solo PDF, JPG y PNG se descargan tal cual)',
+      rider({ filename: 'a.webp', data: FILES.webp, contentType: 'image/webp' }),
       415,
       'unsupported_media_type',
     ],
@@ -180,6 +198,17 @@ describe('MemoryStorage', () => {
     expect(storage.files.size).toBe(0);
     await expect(storage.delete(stored.path)).rejects.toMatchObject({ status: 404 });
     await expect(storage.delete('src/pages/index.astro')).rejects.toMatchObject({ status: 400 });
+  });
+
+  it('sustituye: guarda el nuevo y borra el anterior si es del panel', async () => {
+    const storage = new MemoryStorage({ now: () => NOW, newId: () => 'abc123' });
+    const old = await storage.put(rider({ version: '1' }));
+    const stored = await storage.replace(rider({ version: '2' }), old.path);
+    expect(stored.path).toBe('public/media/docs/rider-tecnico-v2.pdf');
+    expect([...storage.files.keys()]).toEqual([stored.path]);
+    // Las fotos de siempre (`/img/…`) no se tocan: solo se añade la nueva.
+    await expect(storage.replace(image(), '/img/logo.jpg')).rejects.toMatchObject({ status: 400 });
+    expect((await storage.replace(image(), null)).path).toContain('src/assets/media/2026/');
   });
 
   it('aplica las mismas reglas que el almacén real', async () => {
@@ -301,6 +330,106 @@ describe('GitHubRepoStorage (API de GitHub simulada)', () => {
       sha: 'f00',
       branch: 'develop',
     });
+  });
+
+  it('sustituye en un solo commit: archivo nuevo y anterior borrado, sin forzar la rama', async () => {
+    const previous = 'public/media/docs/rider-tecnico-v1.pdf';
+    const { storage, calls } = setup(
+      reply(404),
+      reply(201, { sha: 'blob1' }),
+      reply(200, { object: { sha: 'head1' } }),
+      reply(200, { tree: { sha: 'tree0' } }),
+      reply(201, { sha: 'tree1' }),
+      reply(201, { sha: 'commit1' }),
+      reply(200, { object: { sha: 'commit1' } }),
+    );
+    const stored = await storage.replace(rider({ version: '2' }), previous);
+    expect(stored).toMatchObject({
+      path: 'public/media/docs/rider-tecnico-v2.pdf',
+      commit: 'commit1',
+    });
+    const api = 'https://api.github.com/repos/a49/web';
+    expect(calls.map((call) => `${call.method} ${call.url}`)).toEqual([
+      `GET ${api}/contents/public/media/docs/rider-tecnico-v2.pdf?ref=develop`,
+      `POST ${api}/git/blobs`,
+      `GET ${api}/git/ref/heads/develop`,
+      `GET ${api}/git/commits/head1`,
+      `POST ${api}/git/trees`,
+      `POST ${api}/git/commits`,
+      `PATCH ${api}/git/refs/heads/develop`,
+    ]);
+    expect(calls[4]?.body).toEqual({
+      base_tree: 'tree0',
+      tree: [
+        { path: stored.path, mode: '100644', type: 'blob', sha: 'blob1' },
+        { path: previous, mode: '100644', type: 'blob', sha: null },
+      ],
+    });
+    expect(calls[5]?.body).toMatchObject({
+      message: `${MEDIA_COMMIT_PREFIX} sustituir ${previous} por ${stored.path}`,
+      parents: ['head1'],
+    });
+    expect(calls[6]?.body).toEqual({ sha: 'commit1', force: false });
+  });
+
+  it('un archivo grande nuevo se sube con la API de datos de git, en un commit "añadir"', async () => {
+    const big = new Uint8Array(CONTENTS_API_MAX_BYTES + 1);
+    big.set(FILES.pdf);
+    const { storage, calls } = setup(
+      reply(404),
+      reply(201, { sha: 'blob1' }),
+      reply(200, { object: { sha: 'head1' } }),
+      reply(200, { tree: { sha: 'tree0' } }),
+      reply(201, { sha: 'tree1' }),
+      reply(201, { sha: 'commit1' }),
+      reply(200, { object: { sha: 'commit1' } }),
+    );
+    const stored = await storage.put(rider({ data: big }));
+    expect(stored).toMatchObject({
+      path: 'public/media/docs/rider-tecnico-v2.1.pdf',
+      commit: 'commit1',
+    });
+    expect(calls.map((call) => call.method)).toEqual([
+      'GET',
+      'POST',
+      'GET',
+      'GET',
+      'POST',
+      'POST',
+      'PATCH',
+    ]);
+    expect(calls[4]?.body).toMatchObject({ tree: [{ path: stored.path, sha: 'blob1' }] });
+    expect(calls[5]?.body).toMatchObject({
+      message: `${MEDIA_COMMIT_PREFIX} añadir ${stored.path}`,
+    });
+  });
+
+  it('al sustituir, si el archivo nuevo ya existe da 409 y no sube nada', async () => {
+    const { storage, calls } = setup(reply(200, { sha: 'x' }));
+    await expect(
+      storage.replace(rider({ version: '2' }), 'public/media/docs/rider-tecnico-v1.pdf'),
+    ).rejects.toMatchObject({ status: 409 });
+    expect(calls).toHaveLength(1);
+  });
+
+  it('al sustituir, si la rama avanzó, rehace el commit sobre la nueva cabeza una vez', async () => {
+    const { storage, calls } = setup(
+      reply(404),
+      reply(201, { sha: 'blob1' }),
+      reply(200, { object: { sha: 'head1' } }),
+      reply(200, { tree: { sha: 'tree0' } }),
+      reply(201, { sha: 'tree1' }),
+      reply(201, { sha: 'commit1' }),
+      reply(422),
+      reply(200, { object: { sha: 'head2' } }),
+      reply(200, { tree: { sha: 'tree2' } }),
+      reply(201, { sha: 'tree3' }),
+      reply(201, { sha: 'commit2' }),
+      reply(200),
+    );
+    expect((await storage.replace(image(), null)).commit).toBe('commit2');
+    expect(calls[10]?.body).toMatchObject({ parents: ['head2'] });
+    expect(calls[8]?.body).toBeUndefined();
   });
 
   it('borrar un archivo que no existe da 404', async () => {

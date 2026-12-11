@@ -162,6 +162,12 @@ function withoutSource(value: unknown, path: string, scope: string, field = ''):
 
 const scopeOf = (collection: CollectionName) => SCOPES[collection].map(fuentesSection).join('\n');
 
+/** Ancho y alto de un JPG (la imagen para compartir). */
+async function jpgSize(file: URL): Promise<{ width: number; height: number }> {
+  const { width = 0, height = 0 } = await sharp(readFileSync(file)).metadata();
+  return { width, height };
+}
+
 /** Ancho y alto de un WebP (VP8, VP8L o VP8X) leyendo su cabecera. */
 function webpSize(file: URL): { width: number; height: number } {
   const b = readFileSync(file);
@@ -195,7 +201,7 @@ describe('semillas', () => {
       press.length,
       sections.length,
       epk.length,
-    ]).toEqual([17, 2, 6, 2, 1, 7, 2]);
+    ]).toEqual([19, 2, 6, 2, 1, 7, 2]);
   });
 
   it('ids únicos en cada colección', () => {
@@ -304,7 +310,7 @@ describe('semillas', () => {
     const media = all.filter((m) => m.kind === 'image');
     for (const m of media) {
       expect(m.kind, m.id).toBe('image');
-      expect(m.content_type, m.id).toBe('image/webp');
+      expect(m.content_type, m.id).toBe(m.path.endsWith('.jpg') ? 'image/jpeg' : 'image/webp');
       const files = [
         { path: m.path, width: m.width ?? 0, height: m.height ?? 0 },
         ...(m.variants ?? []),
@@ -312,7 +318,10 @@ describe('semillas', () => {
       for (const { path, width, height } of files) {
         const file = publicFile(path);
         expect(existsSync(file), `${m.id}: ${path}`).toBe(true);
-        expect(webpSize(file), path).toEqual({ width, height });
+        expect(path.endsWith('.jpg') ? await jpgSize(file) : webpSize(file), path).toEqual({
+          width,
+          height,
+        });
       }
       // Variantes AVIF: existen, son AVIF y tienen el mismo ancho (el alto puede redondear ±1).
       for (const { avif, width, height } of m.variants ?? []) {

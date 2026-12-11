@@ -1,0 +1,86 @@
+---
+import AdminShell from '../../../admin/AdminShell.astro';
+import SectionEditor from '../../../admin/SectionEditor';
+import { commonPanelTexts, mediaPanelTexts, sectionPanelTexts } from '../../../admin/texts';
+import { protectRepository } from '@core/auth/rbac';
+import { sectionsRepository } from '@core/content/sectionsRepository';
+import { t } from '@core/i18n';
+import { DEFAULT_LOCALE } from '@core/i18n/locales';
+
+export const prerender = false;
+
+const principal = Astro.locals.principal;
+if (!principal) return Astro.redirect('/admin/login');
+if (principal.state === 'pending_2fa') return Astro.redirect('/admin/2fa');
+
+const notFound = () =>
+  new Response('Not Found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+
+// `/admin/bloques` es el listado y `/admin/bloques/<id>` el editor de un bloque.
+const idParam = Astro.params.id || undefined;
+if (idParam?.includes('/')) return notFound();
+
+const locale = DEFAULT_LOCALE;
+const repo = protectRepository(sectionsRepository, principal, 'content');
+const listTitle = t('panel.sections.title', locale);
+
+const items = idParam ? [] : (await repo.list()).sort((a, b) => a.sort_order - b.sort_order);
+const section = idParam ? await repo.get(idParam) : null;
+if (idParam && !section) return notFound();
+
+const plain = (value: string | undefined) => value?.replaceAll('\n', ' ') ?? '';
+const pageTitle = section
+  ? t('panel.sections.editTitle', locale, { section: plain(section.title.es) })
+  : listTitle;
+---
+
+<AdminShell
+  title={pageTitle}
+  path={section ? `/admin/bloques/${section.id}` : '/admin/bloques'}
+  principal={principal}
+>
+  {section ? (
+    <>
+      <p>
+        <a href="/admin/bloques">{t('panel.common.back', locale)}</a>
+      </p>
+      <SectionEditor
+        client:load
+        section={{
+          id: section.id,
+          title: section.title,
+          paragraphs: section.paragraphs,
+          image_id: section.image_id,
+        }}
+        csrfToken={principal.csrfToken ?? ''}
+        common={commonPanelTexts(locale)}
+        texts={sectionPanelTexts(locale)}
+        mediaTexts={mediaPanelTexts(locale)}
+      />
+    </>
+  ) : (
+    <>
+      <p class="panel-muted">{t('panel.sections.intro', locale)}</p>
+      <div class="panel-table-wrap">
+        <table class="panel-table">
+          <thead>
+            <tr>
+              <th>{t('panel.sections.titleEs', locale)}</th>
+              <th>{t('panel.sections.paragraphsTitle', locale)}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((item) => (
+              <tr>
+                <td>
+                  <a href={`/admin/bloques/${item.id}`}>{plain(item.title.es)}</a>
+                </td>
+                <td>{item.paragraphs.length}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  )}
+</AdminShell>

@@ -9,6 +9,9 @@ import {
   type FormValues,
 } from './formSchema';
 import { CONTENT_CHANGED_EVENT, errorTextFromCode, type PanelCommonTexts } from './clientText';
+import MediaField from './MediaField';
+import { mediaFieldKind } from './mediaFields';
+import type { MediaTexts } from './mediaTexts';
 
 interface Props {
   moduleKey: string;
@@ -23,6 +26,8 @@ interface Props {
     listHint: string;
     fieldInvalid: string;
   };
+  /** Textos del selector de media (campos de foto o documento). */
+  mediaTexts: MediaTexts;
 }
 
 function renderControl(
@@ -178,6 +183,7 @@ export default function SchemaForm({
   csrfToken,
   common,
   texts,
+  mediaTexts,
 }: Props) {
   const [values, setValues] = useState<FormValues>(() =>
     payloadToFormValues(fields, initialRecord),
@@ -212,6 +218,26 @@ export default function SchemaForm({
           <legend>{labels[spec.name] ?? spec.name}</legend>
           {spec.fields.map((child) => renderField(child))}
         </fieldset>
+      );
+    }
+
+    const mediaKind = mediaFieldKind(moduleKey, spec.name);
+    if (mediaKind) {
+      const current = values[spec.name];
+      return (
+        <MediaField
+          key={spec.name}
+          name={spec.name}
+          label={labels[spec.name] ?? spec.name}
+          kind={mediaKind}
+          value={typeof current === 'string' ? current : ''}
+          required={spec.required}
+          error={fieldErrors[spec.name]}
+          csrfToken={csrfToken}
+          common={common}
+          texts={mediaTexts}
+          onChange={(id) => onChange(spec.name, id)}
+        />
       );
     }
 

@@ -7,6 +7,8 @@ import {
   knownDevices,
   passwordResets,
   rateLimits,
+  uploadChunks,
+  uploads,
   sessions,
   subscribers,
   users,
@@ -36,8 +38,8 @@ afterAll(() => t.close());
 beforeEach(() => t.reset());
 
 describe('retención y purgas diarias (ADR-0002 §2.1)', () => {
-  it('incluye exactamente las 9 estrategias esperadas', () => {
-    expect(RETENTION_STRATEGIES).toHaveLength(9);
+  it('incluye exactamente las 10 estrategias esperadas', () => {
+    expect(RETENTION_STRATEGIES).toHaveLength(10);
   });
 
   it('purga cada tabla justo al superar su plazo y conserva 1 minuto antes', async () => {
@@ -208,6 +210,26 @@ describe('retención y purgas diarias (ADR-0002 §2.1)', () => {
       },
     ]);
 
+    await t.db.insert(uploads).values([
+      {
+        id: 'up-keep',
+        user_id: keepUser,
+        filename: 'rider.pdf',
+        content_type: 'application/pdf',
+        size: 10,
+        created_at: beforeThreshold(RETENTION.abandonedUploadHours * HOUR_MS),
+      },
+      {
+        id: 'up-purge',
+        user_id: keepUser,
+        filename: 'dossier.pdf',
+        content_type: 'application/pdf',
+        size: 10,
+        created_at: pastThreshold(RETENTION.abandonedUploadHours * HOUR_MS),
+      },
+    ]);
+    await t.db.insert(uploadChunks).values({ upload_id: 'up-purge', index: 0, data: 'AA==' });
+
     const summary = await runRetentionPurges(t.db, NOW);
     expect(Object.fromEntries(summary.map((s) => [s.name, s.deleted]))).toEqual({
       pending_subscribers: 1,
@@ -219,7 +241,10 @@ describe('retención y purgas diarias (ADR-0002 §2.1)', () => {
       invitations: 1,
       password_resets: 1,
       deleted_users: 1,
+      uploads: 1,
     });
+    expect((await t.db.select().from(uploads)).map((u) => u.id)).toEqual(['up-keep']);
+    expect(await t.db.select().from(uploadChunks)).toHaveLength(0);
 
     const remainingSubs = await t.db.select().from(subscribers);
     expect(remainingSubs.map((s) => s.id).sort()).toEqual([

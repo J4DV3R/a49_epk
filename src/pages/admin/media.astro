@@ -1,7 +1,7 @@
 ---
 import AdminShell from '../../admin/AdminShell.astro';
 import MediaManager from '../../admin/MediaManager';
-import { commonPanelTexts } from '../../admin/texts';
+import { commonPanelTexts, fieldLabelsMap, mediaPanelTexts } from '../../admin/texts';
 import { t } from '@core/i18n';
 import { DEFAULT_LOCALE } from '@core/i18n/locales';
 
@@ -20,24 +20,11 @@ const title = t('panel.media.title', locale);
     client:load
     csrfToken={principal.csrfToken ?? ''}
     common={commonPanelTexts(locale)}
-    texts={{
-      uploadTitle: t('panel.media.uploadTitle', locale),
-      fileLabel: t('panel.media.fileLabel', locale),
-      kindLabel: t('panel.media.kindLabel', locale),
-      kindImage: t('panel.media.kindImage', locale),
-      kindDocument: t('panel.media.kindDocument', locale),
-      altEsLabel: t('panel.media.altEsLabel', locale),
-      altEnLabel: t('panel.media.altEnLabel', locale),
-      creditLabel: t('panel.media.creditLabel', locale),
-      bwFilterLabel: t('panel.media.bwFilterLabel', locale),
-      versionLabel: t('panel.media.versionLabel', locale),
-      uploadBtn: t('panel.media.uploadBtn', locale),
-      uploading: t('panel.media.uploading', locale),
-      resizedNotice: t('panel.media.resizedNotice', locale),
-      pdfTooLarge: t('panel.media.pdfTooLarge', locale),
-      existingTitle: t('panel.media.existingTitle', locale),
-      pathLabel: t('panel.media.pathLabel', locale),
-      noStorage: t('panel.media.noStorage', locale),
-    }}
+    texts={mediaPanelTexts(locale)}
+    fieldLabels={fieldLabelsMap(
+      'media',
+      ['poster_id', 'report_image_id', 'cover_id', 'site_logo', 'site_share_image'],
+      locale,
+    )}
   />
 </AdminShell>

@@ -4,6 +4,8 @@ import { expect, test } from '@playwright/test';
 // cookies y los scripts de Preact no se cargan en la web pública.
 const PANEL_PATHS = [
   '/admin/media',
+  '/admin/bloques',
+  '/admin/bloques/banda',
   '/admin/cuenta',
   '/admin/modulos',
   '/admin/usuarios',

@@ -43,6 +43,13 @@
       "when": 1796935046347,
       "tag": "0005_miembros_instagram",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796981945136,
+      "tag": "0006_archivos_del_panel",
+      "breakpoints": true
     }
   ]
 }

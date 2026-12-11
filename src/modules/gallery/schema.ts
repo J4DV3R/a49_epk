@@ -10,7 +10,7 @@ import {
 import { localized } from '@core/content/localized';
 import { galleriesBase, galleryItemsBase } from '@core/db/zod';
 
-const localizedText = z.strictObject(localized(trimmedText).shape);
+export const localizedText = z.strictObject(localized(trimmedText).shape);
 
 const galleryFields = {
   id: slugId,

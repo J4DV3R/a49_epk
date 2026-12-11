@@ -2,21 +2,10 @@
  * Preparación de archivos antes de subirlos desde el navegador (WP7, ADR-0002 §1.2, R-23):
  * - Imágenes: si superan `maxBytes` (por defecto ~3,9 MB), se reducen en canvas (escala +
  *   compresión iterativa) antes de llamar a `POST /api/admin/media`.
- * - PDF: no se pueden recomprimir en el navegador; si pasan de ~4,5 MB se avisa al usuario.
+ * - PDF y archivos descargables: se suben tal cual; si son grandes, por trozos
+ *   (`uploadMedia` en `mediaClient.ts`).
  */
 export const MAX_IMAGE_UPLOAD_BYTES = 3_900_000;
-export const MAX_PDF_UPLOAD_BYTES = 4_500_000;
-
-export interface PdfUploadCheck {
-  ok: boolean;
-  overLimit: boolean;
-  sizeBytes: number;
-}
-
-export function checkPdfUpload(file: { size: number }): PdfUploadCheck {
-  const overLimit = file.size > MAX_PDF_UPLOAD_BYTES;
-  return { ok: !overLimit, overLimit, sizeBytes: file.size };
-}
 
 export interface DecodedRaster {
   width: number;

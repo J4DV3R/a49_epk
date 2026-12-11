@@ -66,9 +66,10 @@ export const site = {
       url: 'https://linktr.ee/what.the.a49',
     },
   ],
-  logo: '/img/logo.jpg',
+  /** Logo y imagen para compartir: se generan desde la biblioteca (`core/content/brand.ts`). */
+  logo: '/og/logo.jpg',
   ogImage: {
-    path: '/og-image.jpg',
+    path: '/og/web.jpg',
     width: 1200,
     height: 630,
     alt: { es: 'A-49, rock alternativo, funk y punk desde Sevilla' },

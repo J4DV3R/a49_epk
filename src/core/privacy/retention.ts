@@ -10,6 +10,7 @@ import {
   rateLimits,
   sessions,
   subscribers,
+  uploads,
   users,
 } from '../db/schema';
 
@@ -29,6 +30,7 @@ export const RETENTION = {
   knownDeviceDays: 90,
   rateLimitHours: 24,
   altchaUsedHours: 24,
+  abandonedUploadHours: 24,
   invitationDays: 30,
   passwordResetDays: 30,
   deletedUserDays: 30,
@@ -188,6 +190,19 @@ export const deletedUsersPurge: PurgeStrategy = {
   },
 };
 
+/** Subidas por trozos que no se terminaron (sus trozos se borran en cascada). */
+export const abandonedUploadsPurge: PurgeStrategy = {
+  name: 'uploads',
+  async purge(db, now) {
+    const cutoff = hoursAgo(now, RETENTION.abandonedUploadHours);
+    const rows = await db
+      .delete(uploads)
+      .where(lt(uploads.created_at, cutoff))
+      .returning({ id: uploads.id });
+    return rows.length;
+  },
+};
+
 export const RETENTION_STRATEGIES: readonly PurgeStrategy[] = [
   pendingSubscribersPurge,
   auditLogPurge,
@@ -198,6 +213,7 @@ export const RETENTION_STRATEGIES: readonly PurgeStrategy[] = [
   invitationsPurge,
   passwordResetsPurge,
   deletedUsersPurge,
+  abandonedUploadsPurge,
 ];
 
 /** Ejecuta todas las purgas de retención en orden determinista y devuelve los contadores. */

@@ -7,7 +7,7 @@ import { DEFAULT_LOCALE } from '@core/i18n/locales';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { buildAdminNav } from './navigation';
 import PublishBanner from './PublishBanner';
-import { moduleNavInputs } from './texts';
+import { moduleNavInputs, navLabels } from './texts';
 
 interface Props {
   title: string;
@@ -19,14 +19,7 @@ const { title, path, principal } = Astro.props;
 const locale = DEFAULT_LOCALE;
 const currentPath = Astro.url.pathname;
 
-const nav = buildAdminNav(principal.role, moduleNavInputs(locale), {
-  overview: t('panel.nav.overview', locale),
-  media: t('panel.nav.media', locale),
-  account: t('panel.nav.account', locale),
-  modules: t('panel.nav.modules', locale),
-  users: t('panel.nav.users', locale),
-  audit: t('panel.nav.audit', locale),
-});
+const nav = buildAdminNav(principal.role, moduleNavInputs(locale), navLabels(locale));
 ---
 
 <BaseLayout

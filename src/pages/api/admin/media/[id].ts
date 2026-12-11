@@ -3,7 +3,8 @@ import { auditStep, getAuthRuntime, requireAuth, requireRole } from '@core/auth'
 import { getStorageAdapter, isAllowedPath } from '@core/adapters/storage';
 import { mediaUpdateSchema } from '@core/content/media';
 import { media } from '@core/db/schema';
-import { NotFoundError } from '@core/http/errors';
+import { usagesOf } from '@core/content/mediaUsages';
+import { ConflictError, NotFoundError } from '@core/http/errors';
 import { pipeline } from '@core/http/pipeline';
 import { json, noContent } from '@core/http/responses';
 import { recordAudit } from '@core/http/steps/audit';
@@ -56,6 +57,9 @@ export const DELETE = pipeline(
   const id = ctx.astro?.params.id;
   if (!id) throw new NotFoundError();
   const runtime = getAuthRuntime();
+
+  // Un archivo que la web usa no se borra: se quita de esos sitios o se sustituye (409).
+  if ((await usagesOf(runtime.db(), id)).length > 0) throw new ConflictError();
 
   const [deleted] = await runtime
     .db()

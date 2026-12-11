@@ -2,6 +2,9 @@ import { hasText, t } from '@core/i18n';
 import type { Locale } from '@core/i18n/locales';
 import { registry } from '@modules/index';
 import type { PanelCommonTexts } from './clientText';
+import type { GalleryTexts, MediaTexts } from './mediaTexts';
+import type { AdminNavLabels } from './navigation';
+import type { SectionTexts } from './SectionEditor';
 
 export { CONTENT_CHANGED_EVENT, errorTextFromCode, type PanelCommonTexts } from './clientText';
 
@@ -31,6 +34,20 @@ export function commonPanelTexts(locale: Locale): PanelCommonTexts {
     status: tr('panel.common.status'),
     published: tr('panel.status.published'),
     draft: tr('panel.status.draft'),
+  };
+}
+
+/** Etiquetas fijas del menú del panel (`panel.nav.*`). */
+export function navLabels(locale: Locale): AdminNavLabels {
+  const tr = (key: keyof AdminNavLabels) => t(`panel.nav.${key}`, locale);
+  return {
+    overview: tr('overview'),
+    sections: tr('sections'),
+    media: tr('media'),
+    account: tr('account'),
+    modules: tr('modules'),
+    users: tr('users'),
+    audit: tr('audit'),
   };
 }
 
@@ -76,4 +93,83 @@ export function optionLabelsMap(locale: Locale): Record<string, string> {
     admin: t('panel.role.admin', locale),
     editor: t('panel.role.editor', locale),
   };
+}
+
+/** Textos de la biblioteca de media y de su selector (`panel.media.*`). */
+export function mediaPanelTexts(locale: Locale): MediaTexts {
+  const keys: (keyof MediaTexts)[] = [
+    'uploadTitle',
+    'fileLabel',
+    'kindLabel',
+    'kindImage',
+    'kindDocument',
+    'altEsLabel',
+    'altEnLabel',
+    'creditLabel',
+    'bwFilterLabel',
+    'versionLabel',
+    'uploadBtn',
+    'uploading',
+    'resizedNotice',
+    'fileTooLarge',
+    'existingTitle',
+    'pathLabel',
+    'noStorage',
+    'choose',
+    'change',
+    'remove',
+    'none',
+    'libraryTab',
+    'uploadTab',
+    'select',
+    'close',
+    'replace',
+    'replaceHint',
+    'usedIn',
+    'unused',
+    'inUse',
+    'open',
+    'all',
+  ];
+  return Object.fromEntries(
+    keys.map((key) => [key, t(`panel.media.${key}`, locale)]),
+  ) as unknown as MediaTexts;
+}
+
+/** Textos de las fotos de una galería (`panel.gallery.*`). */
+export function galleryPanelTexts(locale: Locale): GalleryTexts {
+  const keys: (keyof GalleryTexts)[] = [
+    'photosTitle',
+    'addPhoto',
+    'caption',
+    'moveUp',
+    'moveDown',
+    'removePhoto',
+    'saveFirst',
+  ];
+  return Object.fromEntries(
+    keys.map((key) => [key, t(`panel.gallery.${key}`, locale)]),
+  ) as unknown as GalleryTexts;
+}
+
+/** Textos del editor de bloques de página (`panel.sections.*`). */
+export function sectionPanelTexts(locale: Locale): SectionTexts {
+  const keys: (keyof SectionTexts)[] = [
+    'titleEs',
+    'titleEn',
+    'titleHint',
+    'paragraphsTitle',
+    'paragraphEs',
+    'paragraphEn',
+    'lead',
+    'fixedParagraph',
+    'addParagraph',
+    'removeParagraph',
+    'moveUp',
+    'moveDown',
+    'image',
+  ];
+  return Object.fromEntries(
+    keys.map((key) => [key, t(`panel.sections.${key}`, locale)]),
+  ) as unknown as SectionTexts;
 }
