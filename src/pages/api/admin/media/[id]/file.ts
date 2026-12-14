@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { getAuthRuntime, requireAuth, requireRole } from '@core/auth';
-import { getStorageAdapter, isAllowedPath } from '@core/adapters/storage';
+import { getStorageAdapter, isAllowedPath, MEDIA_RULES } from '@core/adapters/storage';
 import { media } from '@core/db/schema';
 import { NotFoundError, ServiceUnavailableError } from '@core/http/errors';
 import { pipeline } from '@core/http/pipeline';
@@ -24,7 +24,7 @@ export const GET = pipeline(
   if (!id) throw new NotFoundError();
   const [row] = await getAuthRuntime()
     .db()
-    .select({ path: media.path, content_type: media.content_type })
+    .select({ path: media.path })
     .from(media)
     .where(eq(media.id, id));
   if (!row) throw new NotFoundError();
@@ -36,10 +36,24 @@ export const GET = pipeline(
   const data = await storage.read(row.path);
   return new Response(new Uint8Array(data), {
     headers: {
-      'Content-Type': row.content_type,
+      // El tipo sale de la extensión de la ruta (las mismas reglas que al subir), no de la fila, y
+      // la respuesta va aislada: aunque el archivo tuviera HTML dentro, nunca se ejecuta.
+      'Content-Type': contentTypeOf(row.path),
+      'Content-Security-Policy':
+        "sandbox; default-src 'none'; img-src 'self'; style-src 'unsafe-inline'",
       'Cache-Control': 'private, max-age=86400, immutable',
       'X-Content-Type-Options': 'nosniff',
       'Content-Disposition': 'inline',
     },
   });
 });
+
+/** Tipo de un archivo del panel según su extensión; si no es de los permitidos, se descarga. */
+function contentTypeOf(path: string): string {
+  const ext = path.slice(path.lastIndexOf('.') + 1).toLowerCase();
+  for (const rules of Object.values(MEDIA_RULES)) {
+    const type = (rules.types as Record<string, string>)[ext];
+    if (type) return type;
+  }
+  return 'application/octet-stream';
+}

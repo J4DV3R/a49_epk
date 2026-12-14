@@ -113,6 +113,15 @@ export const mediaUpdateSchema = mediaBase.update
   })
   .strict();
 
+/**
+ * Lo que se edita a mano desde la biblioteca: el texto alternativo, el crédito y el filtro. La
+ * ruta, el tipo y el tamaño solo los cambia el servidor al subir o sustituir el archivo, para que
+ * nadie pueda servir un archivo con otro tipo ni apuntar a la foto de otro elemento.
+ */
+export const mediaMetaUpdateSchema = z
+  .object({ alt: mediaFields.alt, credit: mediaFields.credit, bw_filter: mediaFields.bw_filter })
+  .strict();
+
 export type MediaVariant = z.infer<typeof mediaVariantSchema>;
 export type Media = z.infer<typeof mediaSchema>;
 
