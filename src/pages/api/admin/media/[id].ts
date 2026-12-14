@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { auditStep, getAuthRuntime, requireAuth, requireRole } from '@core/auth';
 import { getStorageAdapter, isAllowedPath } from '@core/adapters/storage';
-import { mediaUpdateSchema } from '@core/content/media';
+import { mediaMetaUpdateSchema } from '@core/content/media';
 import { media } from '@core/db/schema';
 import { usagesOf } from '@core/content/mediaUsages';
 import { ConflictError, NotFoundError } from '@core/http/errors';
@@ -14,7 +14,7 @@ import { validate } from '@core/http/steps/validate';
 export const prerender = false;
 
 const authUser = requireAuth();
-const input = validate(mediaUpdateSchema);
+const input = validate(mediaMetaUpdateSchema);
 
 export const PATCH = pipeline(
   authUser,

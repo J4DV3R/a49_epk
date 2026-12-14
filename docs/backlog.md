@@ -482,8 +482,8 @@ Convenciones (las fija WP0):
 
 ### Auditoría independiente (2026-12-12)
 Dos auditores (web publicada y código). Web: Lighthouse 100 en todo, sin enlaces rotos ni errores de axe. Arreglados en `fix/auditoria-panel`: A1 y A2. Lo demás, pendiente por orden:
-- **A1 (hecho)** Sustituir un archivo borraba el anterior antes de validar y de actualizar la base de datos: un fallo dejaba la fila apuntando a un archivo borrado y el build fallaba.
-- **A2 (hecho)** Un editor podía cambiar `path`, `content_type` y `kind` de un archivo (XSS de editor a admin sirviendo HTML en `/api/admin/media/[id]/file`, o borrar una foto en uso).
+- **A1 (hecho)** Sustituir un archivo borraba el anterior antes de validar y de actualizar la base de datos: un fallo dejaba la fila apuntando a un archivo borrado y el build fallaba. Ahora: validar, subir el nuevo, actualizar la fila y borrar el anterior (dos commits `media:`, así que dos despliegues por sustitución).
+- **A2 (hecho)** Un editor podía cambiar `path`, `content_type` y `kind` de un archivo (XSS de editor a admin sirviendo HTML en `/api/admin/media/[id]/file`, o borrar una foto en uso). Ahora el PATCH solo admite `alt`, `credit` y `bw_filter`, y el archivo se sirve con el tipo de su extensión y `CSP: sandbox`.
 - **Media, código**:
   - M1: las subidas por trozos no tienen límite de subidas abiertas ni cancelación (base64 en Neon durante 24 h).
   - M2: sin transacciones con neon-http (`db.batch()`): la invitación se quema antes de crear el usuario; un doble `complete` crea dos archivos; el orden de la galería puede quedar a medias; dos admins pueden degradarse a la vez.
