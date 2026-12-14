@@ -480,6 +480,33 @@ Convenciones (las fija WP0):
   - Lo subido como documento se puede descargar en `/media/docs/…` y queda en el repositorio aunque no se enlace; el usuario prefirió no avisarlo en el panel.
   - No volver a ejecutar `db:seed` en producción: sobrescribiría lo cambiado desde el panel.
 
+### Auditoría independiente (2026-12-12)
+Dos auditores (web publicada y código). Web: Lighthouse 100 en todo, sin enlaces rotos ni errores de axe. Arreglados en `fix/auditoria-panel`: A1 y A2. Lo demás, pendiente por orden:
+- **A1 (hecho)** Sustituir un archivo borraba el anterior antes de validar y de actualizar la base de datos: un fallo dejaba la fila apuntando a un archivo borrado y el build fallaba.
+- **A2 (hecho)** Un editor podía cambiar `path`, `content_type` y `kind` de un archivo (XSS de editor a admin sirviendo HTML en `/api/admin/media/[id]/file`, o borrar una foto en uso).
+- **Media, código**:
+  - M1: las subidas por trozos no tienen límite de subidas abiertas ni cancelación (base64 en Neon durante 24 h).
+  - M2: sin transacciones con neon-http (`db.batch()`): la invitación se quema antes de crear el usuario; un doble `complete` crea dos archivos; el orden de la galería puede quedar a medias; dos admins pueden degradarse a la vez.
+  - M3: si falla una purga, el cron no publica (try/catch por estrategia).
+  - M4: los inicios de sesión y 2FA fallidos no quedan en `audit_log`.
+  - M5: los errores de Drizzle llevan los parámetros al log (hashes, tokens).
+- **Media, web**:
+  - Fichas de conciertos pasados con "Entradas: …" sin decir que ya se celebraron (texto nuevo a aprobar).
+  - La descripción de `/conciertos` promete "próximas fechas con entradas".
+  - El `performer` del JSON-LD de cada concierto apunta a `#banda`, que solo existe en la portada: repetir el nombre.
+- **Baja**:
+  - Reutilizar un código TOTP durante unos 90 s.
+  - La miniatura del panel cachea 24 h tras sustituir (`?v=`).
+  - El login responde más rápido con la cuenta bloqueada.
+  - La sesión se resuelve dos veces por petición.
+  - `createMedia` también valida después del `put`.
+  - El correo de `users.invited` se queda 365 días en el `diff` de la auditoría.
+  - Regex de rutas duplicadas.
+  - README desfasado ("backend apagado"; el build ya no falla por una foto que nada usa).
+  - `favicon.ico` 404; `/img` y `/og` con `max-age=0`; primer cartel de `/conciertos` con `lazy`; `/banda` sin barra no redirige.
+- **Contenido (decide el usuario)**: no hay forma de escuchar a la banda (ni vídeo); el dossier y el rider no llevan la web ni un contacto técnico; el dossier pesa 15 MB (recomprimible a 2–4 MB) y tiene "04" repetido; los textos mezclan estilos y personas.
+- **Descartado**: formato de fecha (decisión del usuario), bio corta, `startDate` sin hora (ADR-0002 §5), Instagram de los miembros, correo oculto, `/admin/login` (ya lleva `noindex`).
+
 ### Ampliaciones para el final (si da tiempo)
 Peticiones del usuario (2026-12-09) que no entran en el MVP. Se hacen al final, después del Hito 2 y solo si da tiempo; no bloquean ningún WP.
 - **AMP-1 · Redes de cada miembro**: hecho (Instagram de cada miembro, 2026-12-10). un enlace a sus redes bajo cada retrato de `/banda` y en el JSON-LD de cada `Person` (`sameAs`).
