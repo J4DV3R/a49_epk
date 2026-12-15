@@ -49,7 +49,7 @@ describe('módulo members', () => {
       '@type': 'Person',
       name: 'Marina',
       description: 'Voz principal de A-49.',
-      memberOf: { '@id': 'https://a49epk.vercel.app/#banda' },
+      memberOf: { '@id': 'https://whatthea49.vercel.app/#banda' },
     });
   });
 });

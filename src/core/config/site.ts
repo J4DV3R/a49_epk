@@ -34,7 +34,7 @@ export interface SiteConfig {
 }
 
 export const site = {
-  url: 'https://a49epk.vercel.app/',
+  url: 'https://whatthea49.vercel.app/',
   name: 'A-49',
   alternateName: ['A49', 'what.the.a49'],
   title: { es: 'A-49 · Rock alternativo, funk y punk desde Sevilla' },

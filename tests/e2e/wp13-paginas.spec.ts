@@ -212,11 +212,11 @@ test.describe('WP13 · Páginas del MVP', () => {
     const feed = page.getByRole('group', { name: 'Suscribirse al calendario de conciertos' });
     await expect(feed.getByRole('link', { name: 'Google Calendar' })).toHaveAttribute(
       'href',
-      'https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fa49epk.vercel.app%2Fconciertos.ics',
+      'https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fwhatthea49.vercel.app%2Fconciertos.ics',
     );
     await expect(feed.getByRole('link', { name: 'Apple, Outlook y otros' })).toHaveAttribute(
       'href',
-      'webcal://a49epk.vercel.app/conciertos.ics',
+      'webcal://whatthea49.vercel.app/conciertos.ics',
     );
   });
 

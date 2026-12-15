@@ -48,7 +48,7 @@ Abreviaturas de fuentes:
 | Correo | **No se escribe aquí.** Lo genera el script en WEB:502 y se muestra con el botón "Ver correo" (WEB:468). | DOS pág. 9 y DOS-W (escrito en texto); USR 2026-12-08 | Regla: la dirección nunca aparece en el HTML ni en el JSON-LD, porque contiene `a49rockband` y la otra banda A-49 usa @a49rockband (README:54). Estuvo escrito en el HTML y en el JSON-LD desde `GIT 5a34449`/`GIT 143a3d0` hasta que lo quitó `GIT d8abd88`; sigue en el historial de git (ver duda 19). |
 | Desambiguación | Otra banda homónima con @a49rockband en redes | README:54; USR 2026-12-08 | LT tiene su propia frase de desambiguación en la bio (no está en la web, ver duda 22). |
 | Logo | `img/logo.jpg` (1080×1080) y `img/logo-600.webp` / `img/logo-1080.webp` | WEB:33 (JSON-LD `logo`), WEB:352; DOS pág. 1 | Autoría del dibujo: sin fuente. |
-| Web y canonical | `https://a49epk.vercel.app/` | WEB:16-18, `sitemap.xml`, `robots.txt`, README:20 | Dominio propio aplazado (USR 2026-12-06). |
+| Web y canonical | `https://whatthea49.vercel.app/` | WEB:16-18, `sitemap.xml`, `robots.txt`, README:20 | Actualizado desde `a49epk.vercel.app` (USR 2026-12-15); dominio propio aplazado (USR 2026-12-06). |
 | Licencia del contenido | Todos los derechos reservados | `GIT c8b91b2`: se quitó la GPL-3 y los textos y fotos quedaron sin licencia | |
 | Fuentes tipográficas | Bebas Neue y Quicksand, SIL OFL | WEB:91-93 | Decidido mantenerlas (USR 2026-12-06). |
 

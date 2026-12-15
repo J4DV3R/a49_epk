@@ -26,7 +26,7 @@ test.describe('WP10 · Imagen OG por concierto (RF-41)', () => {
       const og = page.locator('meta[property="og:image"]');
       await expect(og).toHaveAttribute(
         'content',
-        `https://a49epk.vercel.app/og/conciertos/${slug}.jpg`,
+        `https://whatthea49.vercel.app/og/conciertos/${slug}.jpg`,
       );
       await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute(
         'content',
@@ -53,7 +53,7 @@ test.describe('WP10 · Imagen OG por concierto (RF-41)', () => {
     await page.goto('/prensa/');
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       'content',
-      'https://a49epk.vercel.app/og/web.jpg',
+      'https://whatthea49.vercel.app/og/web.jpg',
     );
   });
 

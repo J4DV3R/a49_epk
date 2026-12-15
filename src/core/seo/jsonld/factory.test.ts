@@ -6,7 +6,7 @@ import { bandId } from './builders';
 import { JSONLD_TYPES, JsonLdFactory, jsonLdDocument, serializeJsonLd } from './factory';
 import type { MusicEventInput } from './types';
 
-const BAND = 'https://a49epk.vercel.app/#banda';
+const BAND = 'https://whatthea49.vercel.app/#banda';
 const now = new Date('2026-12-08T12:00+01:00');
 const factory = new JsonLdFactory({ locale: 'es', now });
 
@@ -189,7 +189,7 @@ describe('MusicEvent', () => {
       eventStatus: 'postponed',
       location: { ...malandar.location, streetAddress: 'Calle X, 1', postalCode: '41001' },
     });
-    expect(node.url).toBe('https://a49epk.vercel.app/conciertos/malandar-2026-05-01/');
+    expect(node.url).toBe('https://whatthea49.vercel.app/conciertos/malandar-2026-05-01/');
     expect(node.eventStatus).toBe('https://schema.org/EventPostponed');
     expect(node.location).toEqual({
       '@type': 'Place',
@@ -216,8 +216,8 @@ describe('Person, WebSite, NewsArticle y BreadcrumbList', () => {
     ).toEqual({
       '@type': 'Person',
       name: 'Marina',
-      url: 'https://a49epk.vercel.app/banda/marina/',
-      image: 'https://a49epk.vercel.app/img/retrato-marina-800.webp',
+      url: 'https://whatthea49.vercel.app/banda/marina/',
+      image: 'https://whatthea49.vercel.app/img/retrato-marina-800.webp',
       memberOf: { '@id': BAND },
     });
   });
@@ -225,10 +225,10 @@ describe('Person, WebSite, NewsArticle y BreadcrumbList', () => {
   it('WebSite con los nombres de la banda y el idioma', () => {
     expect(factory.create('WebSite', {})).toEqual({
       '@type': 'WebSite',
-      '@id': 'https://a49epk.vercel.app/#web',
+      '@id': 'https://whatthea49.vercel.app/#web',
       name: 'A-49',
       alternateName: ['A49', 'what.the.a49'],
-      url: 'https://a49epk.vercel.app/',
+      url: 'https://whatthea49.vercel.app/',
       inLanguage: 'es',
       publisher: { '@id': BAND },
     });
@@ -246,9 +246,9 @@ describe('Person, WebSite, NewsArticle y BreadcrumbList', () => {
     ).toEqual({
       '@type': 'NewsArticle',
       headline: 'Titular',
-      url: 'https://a49epk.vercel.app/noticias/titular/',
-      mainEntityOfPage: 'https://a49epk.vercel.app/noticias/titular/',
-      image: ['https://a49epk.vercel.app/img/x.webp'],
+      url: 'https://whatthea49.vercel.app/noticias/titular/',
+      mainEntityOfPage: 'https://whatthea49.vercel.app/noticias/titular/',
+      image: ['https://whatthea49.vercel.app/img/x.webp'],
       datePublished: '2026-12-08T10:00+01:00',
       inLanguage: 'es',
       author: band,
@@ -267,12 +267,17 @@ describe('Person, WebSite, NewsArticle y BreadcrumbList', () => {
     ).toEqual({
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Inicio', item: 'https://a49epk.vercel.app/' },
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Inicio',
+          item: 'https://whatthea49.vercel.app/',
+        },
         {
           '@type': 'ListItem',
           position: 2,
           name: 'Conciertos',
-          item: 'https://a49epk.vercel.app/conciertos/',
+          item: 'https://whatthea49.vercel.app/conciertos/',
         },
       ],
     });

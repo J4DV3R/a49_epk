@@ -31,9 +31,9 @@ describe('SeoBuilder', () => {
       },
       { meta: { property: 'og:site_name', content: 'A-49' } },
       { meta: { property: 'og:description', content: home.description } },
-      { link: { rel: 'canonical', href: 'https://a49epk.vercel.app/' } },
-      { meta: { property: 'og:url', content: 'https://a49epk.vercel.app/' } },
-      { meta: { property: 'og:image', content: 'https://a49epk.vercel.app/og/web.jpg' } },
+      { link: { rel: 'canonical', href: 'https://whatthea49.vercel.app/' } },
+      { meta: { property: 'og:url', content: 'https://whatthea49.vercel.app/' } },
+      { meta: { property: 'og:image', content: 'https://whatthea49.vercel.app/og/web.jpg' } },
       { meta: { property: 'og:image:width', content: '1200' } },
       { meta: { property: 'og:image:height', content: '630' } },
       {
@@ -68,7 +68,7 @@ describe('SeoBuilder', () => {
     expect(content('og:type')).toEqual({ property: 'og:type', content: 'article' });
     expect(content('og:image')).toEqual({
       property: 'og:image',
-      content: 'https://a49epk.vercel.app/img/cartel-funclub-1000.webp',
+      content: 'https://whatthea49.vercel.app/img/cartel-funclub-1000.webp',
     });
     expect(content('robots')).toEqual({ name: 'robots', content: 'noindex' });
     // noindex: sin canonical ni og:url (la 404 se sirve en cualquier ruta)
@@ -92,9 +92,13 @@ describe('SeoBuilder', () => {
     }).build();
     const links = head.tags.filter((t) => t.tag === 'link' && t.attrs.rel === 'alternate');
     expect(links.map((t) => t.attrs)).toEqual([
-      { rel: 'alternate', hreflang: 'es', href: 'https://a49epk.vercel.app/conciertos/' },
-      { rel: 'alternate', hreflang: 'en', href: 'https://a49epk.vercel.app/en/gigs/' },
-      { rel: 'alternate', hreflang: 'x-default', href: 'https://a49epk.vercel.app/conciertos/' },
+      { rel: 'alternate', hreflang: 'es', href: 'https://whatthea49.vercel.app/conciertos/' },
+      { rel: 'alternate', hreflang: 'en', href: 'https://whatthea49.vercel.app/en/gigs/' },
+      {
+        rel: 'alternate',
+        hreflang: 'x-default',
+        href: 'https://whatthea49.vercel.app/conciertos/',
+      },
     ]);
     expect(head.tags).toContainEqual({
       tag: 'meta',
@@ -173,10 +177,10 @@ describe('SeoBuilder', () => {
     }).build();
     const hrefs = head.tags.flatMap((t) => (t.tag === 'link' ? [t.attrs.href] : []));
     expect(hrefs).toEqual([
-      'https://a49epk.vercel.app/conciertos/',
-      'https://a49epk.vercel.app/conciertos/',
-      'https://a49epk.vercel.app/en/gigs/',
-      'https://a49epk.vercel.app/conciertos/',
+      'https://whatthea49.vercel.app/conciertos/',
+      'https://whatthea49.vercel.app/conciertos/',
+      'https://whatthea49.vercel.app/en/gigs/',
+      'https://whatthea49.vercel.app/conciertos/',
     ]);
   });
 
@@ -202,7 +206,7 @@ describe('<Seo>', () => {
     const jsonld = [new JsonLdFactory({ locale: 'es' }).create('MusicGroup', {})];
     const html = await container.renderToString(Seo, { props: { ...home, jsonld } });
     expect(html).toContain('<title>A-49 · Rock alternativo, funk y punk desde Sevilla</title>');
-    expect(html).toContain('<link rel="canonical" href="https://a49epk.vercel.app/">');
+    expect(html).toContain('<link rel="canonical" href="https://whatthea49.vercel.app/">');
     expect(html).toContain('<meta property="og:locale" content="es_ES">');
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image">');
     const script = /<script type="application\/ld\+json">(.*?)<\/script>/s.exec(html)?.[1];
