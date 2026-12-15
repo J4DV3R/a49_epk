@@ -303,6 +303,44 @@ test.describe('WP13 · Páginas del MVP', () => {
       expect(res.headers()['cache-control']).toContain('max-age=604800');
     }
   });
+
+  test('modo blanco: invierte a fondo blanco sin cookies, persiste y pasa axe WCAG AA', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+
+    const toggle = page.locator('#theme-toggle');
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await toggle.click();
+
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    const colors = await page.evaluate(() => ({
+      bg: getComputedStyle(document.body).backgroundColor,
+      fg: getComputedStyle(document.body).color,
+    }));
+    expect(colors).toEqual({ bg: 'rgb(255, 255, 255)', fg: 'rgb(0, 0, 0)' });
+    expect(await page.context().cookies()).toEqual([]);
+
+    for (const route of ['/', '/banda/', '/conciertos/', '/prensa/', '/contacto/']) {
+      await page.goto(route);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        violations.map(({ id, nodes }) => ({ id, nodes: nodes.length })),
+        route,
+      ).toEqual([]);
+    }
+
+    await page.locator('#theme-toggle').click();
+    await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'light');
+    const darkBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(darkBg).toBe('rgb(0, 0, 0)');
+  });
 });
 
 test.describe('WP13 · Navegación sin JS (ADR-0004 §3)', () => {

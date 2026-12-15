@@ -45,7 +45,7 @@ const newTab = external ? { target: '_blank', rel: 'noopener' } : {};
     padding: 12px 22px;
     border: 1px solid var(--red-btn);
     background: var(--red-btn);
-    color: var(--fg);
+    color: var(--on-red);
     font: inherit;
     font-size: 14px;
     letter-spacing: 0.14em;
@@ -65,14 +65,17 @@ const newTab = external ? { target: '_blank', rel: 'noopener' } : {};
 
   .btn-ghost {
     background: transparent;
+    color: var(--fg);
   }
 
   .btn-overlay {
     background: var(--veil);
+    color: var(--on-photo);
   }
 
   .btn-ghost:hover,
   .btn-overlay:hover {
     background: var(--red-btn);
+    color: var(--on-red);
   }
 </style>

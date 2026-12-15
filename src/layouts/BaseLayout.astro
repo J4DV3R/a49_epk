@@ -21,6 +21,7 @@ import Menu from '@ui/Menu.astro';
 import ScrollProgress from '@ui/ScrollProgress.astro';
 import SideNav from '@ui/SideNav.astro';
 import SkipLink from '@ui/SkipLink.astro';
+import ThemeToggle from '@ui/ThemeToggle.astro';
 import type { LanguageEntry, LinkEntry, NavEntry } from '@ui/types';
 
 interface Props {
@@ -66,12 +67,22 @@ const pagesInFooter = footer && pages.length > 1;
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script is:inline>
       if (window.innerHeight <= 2000) document.documentElement.classList.add('js');
+      try {
+        if (localStorage.getItem('a49-theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+          const tc = document.querySelector('meta[name="theme-color"]');
+          if (tc) tc.setAttribute('content', '#ffffff');
+        }
+      } catch {
+        // Sin almacenamiento persistente en navegación privada estricta.
+      }
     </script>
     <slot name="head" />
   </head>
   <body>
     <SkipLink target={MAIN_ID} locale={locale} />
     <ScrollProgress />
+    <ThemeToggle locale={locale} withMenu={menu.length > 0} />
     {menu.length > 0 && (
       <Menu
         entries={menu}
