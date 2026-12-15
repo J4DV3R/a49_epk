@@ -26,6 +26,7 @@ describe('fieldsFromSchema()', () => {
     tags: z.array(z.string()),
     venue: z.object({ name: z.string(), city: z.string().optional() }),
     summary: localized(z.string()),
+    optionalNote: localized(z.string()).nullable().optional(),
   });
   const fields = fieldsFromSchema(schema, { omit: ['id'] });
   const field = byName(fields);
@@ -83,6 +84,10 @@ describe('fieldsFromSchema()', () => {
     expect(field.summary?.kind).toBe('localized');
     expect(field.summary?.fields?.map((f) => [f.name, f.locale, f.required])).toEqual([
       ['summary.es', 'es', true],
+    ]);
+    expect(field.optionalNote?.required).toBe(false);
+    expect(field.optionalNote?.fields?.map((f) => [f.name, f.locale, f.required])).toEqual([
+      ['optionalNote.es', 'es', false],
     ]);
   });
 

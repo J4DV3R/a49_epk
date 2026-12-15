@@ -6,6 +6,7 @@
  * (el botón de la portada) va bajo la cita.
  */
 import type { Locale } from '@core/i18n/locales';
+import Eyebrow from '@ui/Eyebrow.astro';
 import Photo from '@ui/Photo.astro';
 import Quote from '@ui/Quote.astro';
 import Row from '@ui/Row.astro';
@@ -29,7 +30,22 @@ const wrapperProps = hasMedia ? { space: '2xl' as const } : {};
 
 <Wrapper {...wrapperProps}>
   <div>
-    {mention.quote ? (
+    <Eyebrow variant="date" reveal={delay}>
+      {mention.outlet}
+      {mention.date && (
+        <>
+          {' · '}
+          <time datetime={mention.date.iso}>{mention.date.label}</time>
+        </>
+      )}
+    </Eyebrow>
+    <h2 class="mention-title reveal">
+      <a href={mention.href} target="_blank" rel="noopener">
+        {mention.title}
+      </a>
+    </h2>
+    {mention.subtitle && <p class="mention-subtitle reveal">{mention.subtitle}</p>}
+    {mention.quote && (
       <Quote
         cite={{ href: mention.href, label: mention.citeLabel }}
         date={mention.date}
@@ -37,18 +53,6 @@ const wrapperProps = hasMedia ? { space: '2xl' as const } : {};
       >
         {mention.quote}
       </Quote>
-    ) : (
-      <p class="lead reveal">
-        <a href={mention.href} target="_blank" rel="noopener">
-          {mention.citeLabel}
-        </a>
-        {mention.date && (
-          <>
-            {' · '}
-            <time datetime={mention.date.iso}>{mention.date.label}</time>
-          </>
-        )}
-      </p>
     )}
     <slot />
   </div>
@@ -77,3 +81,25 @@ const wrapperProps = hasMedia ? { space: '2xl' as const } : {};
     )
   )}
 </Wrapper>
+
+<style>
+  .mention-title {
+    margin-top: 8px;
+  }
+
+  .mention-title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .mention-title a:hover,
+  .mention-title a:focus-visible {
+    text-decoration: underline;
+  }
+
+  .mention-subtitle {
+    margin: 12px 0 0;
+    color: var(--muted);
+    max-width: 52ch;
+  }
+</style>

@@ -113,6 +113,11 @@ test.describe('WP13 · Páginas del MVP', () => {
     }
     // Hoy no hay conciertos futuros: ni línea de próximo concierto ni Entradas
     await expect(page.getByRole('link', { name: 'Entradas' })).toHaveCount(0);
+    await expect(
+      page
+        .locator('#inicio-prensa')
+        .getByRole('heading', { level: 2, name: 'A-49, la unión ante el caos' }),
+    ).toBeVisible();
     const jsonld = await page.locator('script[type="application/ld+json"]').textContent();
     expect(JSON.parse(jsonld ?? '{}')).toEqual(expectedMainJsonLd());
   });
@@ -196,6 +201,9 @@ test.describe('WP13 · Páginas del MVP', () => {
     );
     await chronicle.getByRole('link', { name: 'Prensa' }).click();
     await expect(page).toHaveURL(/\/prensa\/$/);
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'A-49, la unión ante el caos' }),
+    ).toBeVisible();
     await expect(page.locator('blockquote')).toContainText('primer paso sobre un escenario');
     await expect(
       page.getByRole('img', { name: 'Primer concierto de A-49, en Malandar Music Club' }),
