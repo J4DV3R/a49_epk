@@ -133,12 +133,25 @@ export async function acceptInvitation(
     throw new BadRequestError('invalid_totp');
   }
 
+  const pending = await peekInvitation(db, token, now);
+  if (!pending) throw new BadRequestError('invalid_token');
+
+  const existing = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(and(eq(users.email, pending.email), isNull(users.deleted_at)))
+    .limit(1);
+  if (existing.length > 0) throw new ConflictError();
+
+  const passwordHash = await hashPassword(password);
+  const encryptedTotp = encryptSecret(totpSecretBase32, encryptionKey);
+
   const consumed = await db
     .update(invitations)
     .set({ used_at: now })
     .where(
       and(
-        eq(invitations.token_hash, hashToken(token)),
+        eq(invitations.id, pending.id),
         isNull(invitations.used_at),
         gt(invitations.expires_at, now),
       ),
@@ -148,43 +161,42 @@ export async function acceptInvitation(
   const invite = consumed[0];
   if (!invite) throw new BadRequestError('invalid_token');
 
-  const existing = await db
-    .select({ id: users.id })
-    .from(users)
-    .where(and(eq(users.email, invite.email), isNull(users.deleted_at)))
-    .limit(1);
-  if (existing.length > 0) throw new ConflictError();
+  try {
+    const [created] = await db
+      .insert(users)
+      .values({
+        email: invite.email,
+        name: invite.name,
+        role: invite.role,
+        password_hash: passwordHash,
+        totp_secret_enc: encryptedTotp,
+        email_verification: 'provisional',
+      })
+      .returning();
+    if (!created) throw new Error('No se pudo crear el usuario');
 
-  const passwordHash = await hashPassword(password);
-  const encryptedTotp = encryptSecret(totpSecretBase32, encryptionKey);
+    const codes = generateRecoveryCodes();
+    await storeRecoveryCodes(db, created.id, codes);
 
-  const [created] = await db
-    .insert(users)
-    .values({
-      email: invite.email,
-      name: invite.name,
-      role: invite.role,
-      password_hash: passwordHash,
-      totp_secret_enc: encryptedTotp,
-      email_verification: 'provisional',
-    })
-    .returning();
-  if (!created) throw new Error('No se pudo crear el usuario');
+    await db
+      .insert(knownDevices)
+      .values({
+        user_id: created.id,
+        ua_summary: uaSummary,
+        last_seen_at: now,
+      })
+      .onConflictDoUpdate({
+        target: [knownDevices.user_id, knownDevices.ua_summary],
+        set: { last_seen_at: now },
+      });
 
-  const codes = generateRecoveryCodes();
-  await storeRecoveryCodes(db, created.id, codes);
-
-  await db
-    .insert(knownDevices)
-    .values({
-      user_id: created.id,
-      ua_summary: uaSummary,
-      last_seen_at: now,
-    })
-    .onConflictDoUpdate({
-      target: [knownDevices.user_id, knownDevices.ua_summary],
-      set: { last_seen_at: now },
-    });
-
-  return { user: created, recoveryCodes: codes };
+    return { user: created, recoveryCodes: codes };
+  } catch (error) {
+    await db
+      .update(invitations)
+      .set({ used_at: null })
+      .where(eq(invitations.id, invite.id))
+      .catch(() => undefined);
+    throw error;
+  }
 }

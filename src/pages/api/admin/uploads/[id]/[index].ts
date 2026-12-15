@@ -1,4 +1,4 @@
-import { getAuthRuntime, requireAuth, requireRole } from '@core/auth';
+import { getAuthRuntime, limitAuthIp, requireAuth, requireRole } from '@core/auth';
 import { MAX_UPLOAD_BYTES } from '@core/adapters/storage';
 import { putChunk } from '@core/content/chunkedUpload';
 import { BadRequestError, NotFoundError, ValidationError } from '@core/http/errors';
@@ -13,6 +13,7 @@ const chunkPipeline = createPipeline({ maxBodyBytes: MAX_UPLOAD_BYTES });
 
 /** Un trozo de una subida (`chunk`, multipart). */
 export const POST = chunkPipeline(
+  limitAuthIp('admin-uploads-chunk', 120, 900),
   authUser,
   requireRole('create', 'media'),
   csrf(),

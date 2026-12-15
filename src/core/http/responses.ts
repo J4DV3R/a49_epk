@@ -62,11 +62,35 @@ export function issuePaths(error: z.ZodError): string[] {
 
 export type ErrorLogger = (message: string, error: unknown) => void;
 
+export interface SanitizedErrorLog {
+  name: string;
+  message: string;
+  code?: string;
+}
+
+/** Reduce cualquier error a nombre, código y mensaje acotado sin `params` ni `query` SQL. */
+export function sanitizeErrorForLog(error: unknown): SanitizedErrorLog {
+  if (!(error instanceof Error)) {
+    return { name: typeof error, message: String(error).slice(0, 300) };
+  }
+  const record = error as Error & { code?: unknown; cause?: unknown };
+  const cause =
+    record.cause && typeof record.cause === 'object'
+      ? (record.cause as { code?: unknown })
+      : undefined;
+  const rawCode = record.code ?? cause?.code;
+  return {
+    name: error.name,
+    message: error.message.slice(0, 300),
+    ...(typeof rawCode === 'string' && rawCode ? { code: rawCode } : {}),
+  };
+}
+
 const defaultLogger: ErrorLogger = (message, error) => console.error(message, error);
 
 /**
  * Traduce cualquier error a una respuesta genérica. Solo los `HttpError` (y la validación de
- * Zod) eligen su estado; el resto es un 500 sin detalles, y el error real va al log.
+ * Zod) eligen su estado; el resto es un 500 sin detalles, y el error real va al log saneado.
  */
 export function errorResponse(error: unknown, log: ErrorLogger = defaultLogger): Response {
   if (error instanceof z.ZodError) {
@@ -75,9 +99,9 @@ export function errorResponse(error: unknown, log: ErrorLogger = defaultLogger):
   if (error instanceof HttpError) {
     const body: Record<string, unknown> = { error: error.code };
     if (error instanceof ValidationError) body.fields = error.fields;
-    if (error.status >= 500) log(`[api] ${error.code}`, error.cause ?? error);
+    if (error.status >= 500) log(`[api] ${error.code}`, sanitizeErrorForLog(error.cause ?? error));
     return json(body, { status: error.status, headers: error.headers });
   }
-  log('[api] error inesperado', error);
+  log('[api] error inesperado', sanitizeErrorForLog(error));
   return json({ error: 'internal' }, { status: 500 });
 }

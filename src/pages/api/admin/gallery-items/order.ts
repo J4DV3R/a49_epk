@@ -1,6 +1,8 @@
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import { z } from 'astro/zod';
-import { auditStep, requireAuth, requireRole } from '@core/auth';
+import { auditStep, getAuthRuntime, requireAuth, requireRole } from '@core/auth';
 import { protectRepository } from '@core/auth/rbac';
+import { galleryItems } from '@core/db/schema';
 import { slugId } from '@core/content/fields';
 import { contentChanged } from '@core/http/contentChange';
 import { ValidationError } from '@core/http/errors';
@@ -37,9 +39,17 @@ export const POST = pipeline(
   ) {
     throw new ValidationError(['ids']);
   }
-  for (const [position, id] of ids.entries()) {
-    await repo.update(id, { position });
-  }
+  const cases = sql.join(
+    ids.map(
+      (id, position) => sql`when ${galleryItems.id} = ${id} then ${sql.raw(String(position))}`,
+    ),
+    sql` `,
+  );
+  await getAuthRuntime()
+    .db()
+    .update(galleryItems)
+    .set({ position: sql`case ${cases} end` })
+    .where(and(eq(galleryItems.gallery_id, gallery_id), inArray(galleryItems.id, [...ids])));
   await contentChanged(ctx, {
     entity: 'galleries',
     id: gallery_id,

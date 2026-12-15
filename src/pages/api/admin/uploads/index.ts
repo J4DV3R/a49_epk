@@ -1,5 +1,5 @@
 import { z } from 'astro/zod';
-import { getAuthRuntime, requireAuth, requireRole } from '@core/auth';
+import { getAuthRuntime, limitAuthIp, requireAuth, requireRole } from '@core/auth';
 import { accessPolicy } from '@core/auth/rbac';
 import { chunkCount, startUpload } from '@core/content/chunkedUpload';
 import { slugId } from '@core/content/fields';
@@ -24,6 +24,7 @@ const input = validate(
 
 /** Abre una subida por trozos (archivos de más de unos 4,5 MB). */
 export const POST = pipeline(
+  limitAuthIp('admin-uploads-start', 20, 900),
   authUser,
   requireRole('create', 'media'),
   csrf(),

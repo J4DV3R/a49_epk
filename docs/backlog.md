@@ -484,26 +484,25 @@ Convenciones (las fija WP0):
 Dos auditores (web publicada y código). Web: Lighthouse 100 en todo, sin enlaces rotos ni errores de axe. Arreglados en `fix/auditoria-panel`: A1 y A2. Lo demás, pendiente por orden:
 - **A1 (hecho)** Sustituir un archivo borraba el anterior antes de validar y de actualizar la base de datos: un fallo dejaba la fila apuntando a un archivo borrado y el build fallaba. Ahora: validar, subir el nuevo, actualizar la fila y borrar el anterior (dos commits `media:`, así que dos despliegues por sustitución).
 - **A2 (hecho)** Un editor podía cambiar `path`, `content_type` y `kind` de un archivo (XSS de editor a admin sirviendo HTML en `/api/admin/media/[id]/file`, o borrar una foto en uso). Ahora el PATCH solo admite `alt`, `credit` y `bw_filter`, y el archivo se sirve con el tipo de su extensión y `CSP: sandbox`.
-- **Media, código**:
-  - M1: las subidas por trozos no tienen límite de subidas abiertas ni cancelación (base64 en Neon durante 24 h).
-  - M2: sin transacciones con neon-http (`db.batch()`): la invitación se quema antes de crear el usuario; un doble `complete` crea dos archivos; el orden de la galería puede quedar a medias; dos admins pueden degradarse a la vez.
-  - M3: si falla una purga, el cron no publica (try/catch por estrategia).
-  - M4: los inicios de sesión y 2FA fallidos no quedan en `audit_log`.
-  - M5: los errores de Drizzle llevan los parámetros al log (hashes, tokens).
+- **Media, código (hechos en `fix/endurecimiento-seguridad`, 2026-12-15)**:
+  - **M1 (hecho)**: límite de subidas abiertas por usuario (`2`) y global (`5`), retención reducida a 4 h, `DELETE /api/admin/uploads/[id]` con cancelación automática desde el cliente y rate limit por IP.
+  - **M2 (hecho)**: `claimUpload` atómico en `complete`, orden atómico de galería en un único `UPDATE`, guarda atómica SQL de último administrador activo en `updateUserRole` y `softDeleteUser`, y cálculo de hash/comprobaciones antes de quemar la invitación (con reversión si falla el alta).
+  - **M3 (hecho)**: `runRetentionPurges` aísla cada estrategia en `try/catch` para no bloquear la publicación diaria, más rate limit en `/api/cron/daily`.
+  - **M4 (hecho)**: registro en `audit_log` de `auth.login_failed`, `auth.2fa_failed` y `account.delete_failed`.
+  - **M5 (hecho)**: `sanitizeErrorForLog` en `responses.ts` y `retention.ts` para omitir `query` y `params` SQL en los logs.
+  - Extra resueltos: lista blanca contra `registry` y `Object.hasOwn` en `PATCH /api/admin/modules`, y rate limit + bloqueo en `DELETE /api/account`.
 - **Media, web**:
   - Fichas de conciertos pasados con "Entradas: …" sin decir que ya se celebraron (texto nuevo a aprobar).
   - La descripción de `/conciertos` promete "próximas fechas con entradas".
   - El `performer` del JSON-LD de cada concierto apunta a `#banda`, que solo existe en la portada: repetir el nombre.
-- **Baja**:
-  - Reutilizar un código TOTP durante unos 90 s.
-  - La miniatura del panel cachea 24 h tras sustituir (`?v=`).
-  - El login responde más rápido con la cuenta bloqueada.
-  - La sesión se resuelve dos veces por petición.
-  - `createMedia` también valida después del `put`.
-  - El correo de `users.invited` se queda 365 días en el `diff` de la auditoría.
-  - Regex de rutas duplicadas.
-  - README desfasado ("backend apagado"; el build ya no falla por una foto que nada usa).
-  - `favicon.ico` 404; `/img` y `/og` con `max-age=0`; primer cartel de `/conciertos` con `lazy`; `/banda` sin barra no redirige.
+- **Baja (seguridad de backend hecha en `fix/endurecimiento-seguridad`, 2026-12-15; web pendiente)**:
+  - **(hecho)** Anti-replay TOTP en `/api/auth/2fa` (`verifyTotpStep` + `totp-used` 120 s) y secreto de invitación mínimo 160 bits (`>= 32` Base32).
+  - **(hecho)** `?v=<path>` en `mediaFileUrl` para evitar caché de 24 h tras sustituir.
+  - **(hecho)** `verifyDummyPassword` en cuentas bloqueadas al intentar login.
+  - **(hecho)** `DbSessionResolver` reutiliza `locals.principal` cuando `sessionLoader` ya la resolvió.
+  - **(hecho)** `createMedia` valida con `mediaCreateSchema` antes de `storage.put`; `sitePathSchema` prohíbe `..`.
+  - **(hecho)** `users.invited` ya no guarda `email` en `audit_log.diff`.
+  - Pendientes menores web/docs: regex de rutas duplicadas; README desfasado; `favicon.ico` 404; `/img` y `/og` con `max-age=0`; primer cartel de `/conciertos` con `lazy`; `/banda` sin barra no redirige.
 - **Contenido (decide el usuario)**: no hay forma de escuchar a la banda (ni vídeo); el dossier y el rider no llevan la web ni un contacto técnico; el dossier pesa 15 MB (recomprimible a 2–4 MB) y tiene "04" repetido; los textos mezclan estilos y personas.
 - **Descartado**: formato de fecha (decisión del usuario), bio corta, `startDate` sin hora (ADR-0002 §5), Instagram de los miembros, correo oculto, `/admin/login` (ya lleva `noindex`).
 
