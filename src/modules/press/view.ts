@@ -10,6 +10,9 @@ export function mentionView(item: Press, view: PageView) {
   const { locale } = view;
   return {
     id: item.id,
+    outlet: item.outlet,
+    title: item.title,
+    subtitle: item.subtitle ?? undefined,
     href: item.url,
     youtubeId: parseYoutubeId(item.url),
     citeLabel: `${item.outlet}, ${item.title}`,

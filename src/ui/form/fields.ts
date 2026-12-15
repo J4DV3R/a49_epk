@@ -214,7 +214,7 @@ function describe(name: string, path: string[], raw: JsonSchema, required: boole
       if (node.items?.type === 'string') return { ...base, kind: 'list' };
       break;
     case 'object': {
-      const fields = describeObject(node, path);
+      const fields = describeObject(node, path, [], base.required);
       if (isLocalized(node)) {
         return {
           ...base,
@@ -228,13 +228,18 @@ function describe(name: string, path: string[], raw: JsonSchema, required: boole
   throw new Error(`FieldFactory: el campo "${name}" tiene un tipo que no se sabe pintar`);
 }
 
-function describeObject(node: JsonSchema, parent: string[], omit: readonly string[] = []) {
+function describeObject(
+  node: JsonSchema,
+  parent: string[],
+  omit: readonly string[] = [],
+  parentRequired = true,
+) {
   const required = new Set(node.required ?? []);
   return Object.entries(node.properties ?? {})
     .filter(([key]) => !omit.includes(key))
     .map(([key, child]) => {
       const path = [...parent, key];
-      return describe(path.join('.'), path, child, required.has(key));
+      return describe(path.join('.'), path, child, parentRequired && required.has(key));
     });
 }
 

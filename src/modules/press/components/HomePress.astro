@@ -20,9 +20,8 @@ type Props = HomeSectionProps;
 
 const { locale } = Astro.props;
 const [view, press] = await Promise.all([pageView(locale), listPress()]);
-const mention = publishedMentions(press)
-  .map((item) => mentionView(item, view))
-  .find((item) => item.quote);
+const mentions = publishedMentions(press).map((item) => mentionView(item, view));
+const mention = mentions.find((item) => item.quote) ?? mentions[0];
 const pressPath = routePath(PRESS_ROUTE, locale);
 ---
 

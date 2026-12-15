@@ -27,6 +27,20 @@ describe('WP7 · derivación de formularios del panel desde schema.ts', () => {
     const pressFields = moduleFields(pressSchema);
     expect(pressFields.map((f) => f.name)).toContain('outlet');
     expect(pressFields.map((f) => f.name)).toContain('quote');
+    const quoteField = pressFields.find((f) => f.name === 'quote');
+    expect(quoteField?.required).toBe(false);
+    expect(quoteField?.fields?.find((f) => f.name === 'quote.es')?.required).toBe(false);
+    const pressPayload = formValuesToPayload(
+      pressFields,
+      payloadToFormValues(pressFields, {
+        outlet: 'Canal Sevilla',
+        title: 'Entrevista a A-49',
+        url: 'https://www.youtube.com/watch?v=ptbPFROsCjU',
+        sort_order: 2,
+        status: 'published',
+      }),
+    );
+    expect(pressPayload.quote).toBeNull();
   });
 
   it('un campo nuevo en el esquema aparece automáticamente en el formulario sin tocar el panel', () => {

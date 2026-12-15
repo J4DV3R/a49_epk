@@ -46,9 +46,14 @@ test.describe('WP9 · Portada con bloques de los módulos', () => {
     );
 
     const press = page.locator('#inicio-prensa');
+    await expect(
+      press.getByRole('heading', { level: 2, name: 'A-49, la unión ante el caos' }),
+    ).toBeAttached();
     await expect(press.locator('blockquote')).toContainText('Por el gran apoyo');
     await expect(
-      press.locator('a[href="https://bolosur.substack.com/p/a-49-la-union-ante-el-caos"]'),
+      press.locator(
+        'blockquote a[href="https://bolosur.substack.com/p/a-49-la-union-ante-el-caos"]',
+      ),
     ).toBeAttached();
     await expect(press.getByRole('link', { name: 'Prensa' })).toHaveAttribute('href', '/prensa/');
     // Con su foto, como en /prensa (USR 2026-12-10).

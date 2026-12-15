@@ -55,6 +55,9 @@ describe('<YouTubeEmbed> y <RichText>', () => {
   it('Mention en prensa renderiza el reproductor bajo demanda si la URL es de YouTube', async () => {
     const mention: MentionView = {
       id: 'entrevista-yt',
+      outlet: 'Canal Sevilla',
+      title: 'Entrevista a A-49',
+      subtitle: undefined,
       href: 'https://www.youtube.com/watch?v=ptbPFROsCjU',
       youtubeId: 'ptbPFROsCjU',
       citeLabel: 'Canal Sevilla, Entrevista a A-49',
@@ -66,7 +69,8 @@ describe('<YouTubeEmbed> y <RichText>', () => {
       props: { mention, locale: 'es' },
     });
     expect(html).toContain('data-yt-id="ptbPFROsCjU"');
-    expect(html).toContain('Canal Sevilla, Entrevista a A-49');
+    expect(html).toContain('Canal Sevilla');
+    expect(html).toContain('Entrevista a A-49');
     expect(html).not.toContain('<iframe');
   });
 });
