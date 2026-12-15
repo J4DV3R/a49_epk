@@ -10,6 +10,8 @@
   --red: #fd0604;
   --red-soft: #ff3131;
   --red-btn: #d40000; /* fondo de botones con texto blanco (contraste AA) */
+  --on-red: #ffffff; /* texto e iconos sobre botones rojos */
+  --on-photo: #ffffff; /* texto e iconos sobre foto o velo oscuro */
   --line: rgba(253, 6, 4, 0.55);
   --ph-a: #1a0505;
   --ph-b: #3a0a0a;
@@ -63,4 +65,30 @@
   --z-fixed: 20;
 
   color-scheme: dark;
+}
+
+/* Modo blanco: invierte negro <-> blanco manteniendo el blanco puro como constante y el rojo vivo con contraste AA. */
+:root[data-theme='light'] {
+  --bg: #ffffff;
+  --fg: #000000;
+  --muted: #4a4a4a;
+  --red: #d40000;
+  --red-soft: #c20000;
+  --red-btn: #c40000;
+  --on-red: #ffffff;
+  --on-photo: #ffffff;
+  --line: rgba(212, 0, 0, 0.45);
+  --ph-a: #f4eaea;
+  --ph-b: #ead9d9;
+  --rule: rgba(0, 0, 0, 0.14);
+  --rule-strong: rgba(0, 0, 0, 0.18);
+  --stripe: rgba(0, 0, 0, 0.35);
+  --tint: rgba(212, 0, 0, 0.05);
+  --tint-dark: #faf2f2;
+  --veil: rgba(0, 0, 0, 0.35);
+  --backdrop: rgba(0, 0, 0, 0.85);
+  --scrim: linear-gradient(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.25) 45%, rgba(0, 0, 0, 0.92));
+  --cue: linear-gradient(var(--red), transparent);
+
+  color-scheme: light;
 }

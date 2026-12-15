@@ -73,6 +73,12 @@ const locale = resolveLocale(Astro.currentLocale, override);
     height: auto;
   }
 
+  /* Modo blanco: invierte negro <-> blanco manteniendo los rayos en rojo sobre blanco puro. */
+  :root[data-theme='light'] .hero .logo img {
+    filter: invert(1) hue-rotate(180deg) saturate(7);
+    mix-blend-mode: multiply;
+  }
+
   .js .hero .logo img {
     animation: logo-in 1.6s var(--ease-logo) both;
   }

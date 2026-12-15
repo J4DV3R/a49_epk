@@ -17,6 +17,7 @@ import Menu from './Menu.astro';
 import Photo from './Photo.astro';
 import Rays from './Rays.astro';
 import SideNav from './SideNav.astro';
+import ThemeToggle from './ThemeToggle.astro';
 import { raysPath } from './rays';
 
 let container: AstroContainer;
@@ -317,5 +318,13 @@ describe('<BaseLayout>', () => {
     expect(chip).toMatch(
       /href="https:\/\/www.instagram.com\/what.the.a49\/"[^>]*>@what.the.a49<\/a>/,
     );
+  });
+
+  it('ThemeToggle se pinta oculto sin JS con etiquetas de modo blanco y oscuro', async () => {
+    const html = await container.renderToString(ThemeToggle, { props: { locale: 'es' } });
+    expect(html).toContain('id="theme-toggle"');
+    expect(html).toContain('hidden');
+    expect(html).toContain('data-label-to-light="Cambiar a modo blanco"');
+    expect(html).toContain('data-label-to-dark="Cambiar a modo oscuro"');
   });
 });

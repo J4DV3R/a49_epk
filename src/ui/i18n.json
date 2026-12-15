@@ -32,7 +32,9 @@
     "ui.lightbox.next": "Foto siguiente",
     "ui.nav.gallery": "Galería",
     "ui.nav.epk": "EPK",
-    "ui.youtube.play": "Reproducir vídeo"
+    "ui.youtube.play": "Reproducir vídeo",
+    "ui.theme.toLight": "Cambiar a modo blanco",
+    "ui.theme.toDark": "Cambiar a modo oscuro"
   },
   "en": {}
 }
