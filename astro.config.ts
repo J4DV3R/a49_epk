@@ -37,7 +37,7 @@ export default defineConfig({
     csp: {
       directives: [
         "default-src 'self'",
-        "img-src 'self' data:",
+        "img-src 'self' data: https://i.ytimg.com",
         "font-src 'self'",
         "connect-src 'self'",
         'frame-src https://www.youtube-nocookie.com',
