@@ -288,7 +288,9 @@ describe('<BaseLayout>', () => {
         seo: { title: 'Conciertos', description: 'Fechas', locale: 'es', path: '/conciertos' },
       },
     });
-    expect(html).toContain('<link rel="canonical" href="https://a49epk.vercel.app/conciertos/">');
+    expect(html).toContain(
+      '<link rel="canonical" href="https://whatthea49.vercel.app/conciertos/">',
+    );
     expect(html.match(/<title>/g)).toHaveLength(1);
     expect(html.match(/name="description"/g)).toHaveLength(1);
   });

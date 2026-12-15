@@ -187,14 +187,14 @@ describe('renderUrlset', () => {
     // 23:30 UTC del 30 de abril ya es 1 de mayo en Madrid (UTC+2).
     const xml = renderUrlset([{ path: '/conciertos/', lastmod: new Date('2026-04-30T23:30:00Z') }]);
     expect(xml).toContain(
-      '  <url>\n    <loc>https://a49epk.vercel.app/conciertos/</loc>\n    <lastmod>2026-05-01</lastmod>\n  </url>\n',
+      '  <url>\n    <loc>https://whatthea49.vercel.app/conciertos/</loc>\n    <lastmod>2026-05-01</lastmod>\n  </url>\n',
     );
   });
 
   it('escapa los caracteres especiales de XML y usa la URL de la configuración', () => {
     const xml = renderUrlset([{ path: '/a?b=1&c=<2>' }], { ...site, url: 'https://ejemplo.test/' });
     expect(xml).toContain('<loc>https://ejemplo.test/a?b=1&amp;c=%3C2%3E</loc>');
-    expect(xml).not.toContain('a49epk');
+    expect(xml).not.toContain('whatthea49');
   });
 
   it('un sitemap sin páginas es un urlset vacío válido', () => {
@@ -213,7 +213,7 @@ describe('renderSitemapIndex', () => {
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
         '  <sitemap>',
-        '    <loc>https://a49epk.vercel.app/sitemap-es.xml</loc>',
+        '    <loc>https://whatthea49.vercel.app/sitemap-es.xml</loc>',
         '  </sitemap>',
         '</sitemapindex>',
         '',
@@ -221,13 +221,13 @@ describe('renderSitemapIndex', () => {
     );
     const both = renderSitemapIndex(['es', 'en']);
     expect(both.match(/<sitemap>/g)).toHaveLength(2);
-    expect(both).toContain('<loc>https://a49epk.vercel.app/sitemap-en.xml</loc>');
+    expect(both).toContain('<loc>https://whatthea49.vercel.app/sitemap-en.xml</loc>');
   });
 });
 
 describe('renderRobots', () => {
   it('es idéntico al robots.txt de la web actual', () => {
-    const main = 'User-agent: *\nAllow: /\n\nSitemap: https://a49epk.vercel.app/sitemap.xml\n';
+    const main = 'User-agent: *\nAllow: /\n\nSitemap: https://whatthea49.vercel.app/sitemap.xml\n';
     expect(renderRobots()).toBe(main);
   });
 

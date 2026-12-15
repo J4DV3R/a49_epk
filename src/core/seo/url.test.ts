@@ -7,7 +7,7 @@ const NOT_INTERNAL = [
   '/\\otro.example',
   '\\\\otro.example',
   'https://otro.example/',
-  'http://a49epk.vercel.app/',
+  'http://whatthea49.vercel.app/',
   'javascript:alert(1)',
   'data:text/html,x',
   'conciertos/',
@@ -33,7 +33,7 @@ describe('isInternalPath()', () => {
 
 describe('absoluteUrl()', () => {
   it('compone la URL con site.url', () => {
-    expect(absoluteUrl('/')).toBe('https://a49epk.vercel.app/');
+    expect(absoluteUrl('/')).toBe('https://whatthea49.vercel.app/');
     expect(absoluteUrl('/img/logo.jpg', 'https://ejemplo.test/')).toBe(
       'https://ejemplo.test/img/logo.jpg',
     );
@@ -52,7 +52,7 @@ describe('pagePath() y pageUrl()', () => {
     expect(pagePath('/conciertos')).toBe('/conciertos/');
     expect(pagePath('/conciertos/')).toBe('/conciertos/');
     expect(pagePath('/en')).toBe('/en/');
-    expect(pageUrl('/en/gigs/fun-club')).toBe('https://a49epk.vercel.app/en/gigs/fun-club/');
+    expect(pageUrl('/en/gigs/fun-club')).toBe('https://whatthea49.vercel.app/en/gigs/fun-club/');
   });
 
   it('deja los archivos como están', () => {
@@ -70,7 +70,7 @@ describe('pagePath() y pageUrl()', () => {
 describe('resourceUrl()', () => {
   it('admite rutas internas y URL https externas (entradas, prensa, redes)', () => {
     expect(resourceUrl('/img/cartel-funclub-1000.webp')).toBe(
-      'https://a49epk.vercel.app/img/cartel-funclub-1000.webp',
+      'https://whatthea49.vercel.app/img/cartel-funclub-1000.webp',
     );
     expect(resourceUrl('https://bolosur.substack.com/p/a-49-la-union-ante-el-caos')).toBe(
       'https://bolosur.substack.com/p/a-49-la-union-ante-el-caos',

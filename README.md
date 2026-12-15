@@ -174,7 +174,7 @@ Lighthouse CI en cada push, en cualquier rama, y en cada pull request.
 
 ## Publicación (Vercel)
 
-La web está publicada en Vercel, conectada al repositorio de GitHub `J4DV3R/a49_epk`: **https://a49epk.vercel.app**
+La web está publicada en Vercel, conectada al repositorio de GitHub `J4DV3R/a49_epk`: **https://whatthea49.vercel.app**
 
 Cada `git push` a `main` la vuelve a publicar sola en uno o dos minutos; las demás ramas generan una
 vista previa con su propia dirección, sin tocar la web publicada. No hace falta activar GitHub Pages:

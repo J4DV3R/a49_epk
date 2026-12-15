@@ -51,12 +51,12 @@ describe('módulo news', () => {
       now,
     );
     expect(xml).toMatch(/^<\?xml version="1.0" encoding="UTF-8"\?>\n<rss version="2.0"/);
-    expect(xml).toContain('<link>https://a49epk.vercel.app/noticias/</link>');
-    expect(xml).toContain('href="https://a49epk.vercel.app/noticias/rss.xml" rel="self"');
+    expect(xml).toContain('<link>https://whatthea49.vercel.app/noticias/</link>');
+    expect(xml).toContain('href="https://whatthea49.vercel.app/noticias/rss.xml" rel="self"');
     expect(xml).toContain('<title>Rock &amp; &lt;funk&gt;</title>');
     expect(xml).toContain('<description>Entradilla &quot;corta&quot;</description>');
     expect(xml).toContain(
-      '<guid isPermaLink="true">https://a49epk.vercel.app/noticias/una/</guid>',
+      '<guid isPermaLink="true">https://whatthea49.vercel.app/noticias/una/</guid>',
     );
     expect(xml).toContain('<pubDate>Tue, 01 Dec 2026 09:00:00 GMT</pubDate>');
     expect(xml.match(/<item>/g)).toHaveLength(1);
@@ -67,8 +67,8 @@ describe('módulo news', () => {
     expect(() =>
       renderRss({
         title: 'x',
-        link: 'https://a49epk.vercel.app/',
-        self: 'https://a49epk.vercel.app/rss.xml',
+        link: 'https://whatthea49.vercel.app/',
+        self: 'https://whatthea49.vercel.app/rss.xml',
         description: 'escribe a banda@example.org',
         language: 'es',
         items: [],

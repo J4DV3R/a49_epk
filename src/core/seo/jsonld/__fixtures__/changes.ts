@@ -29,10 +29,14 @@ interface EventLd {
  *   de Fun Club, "Malandar Music Club" y sin `organizer` (los organizaron las propias bandas);
  * - §3 (USR 2026-12-10): el Instagram de cada miembro en su `sameAs`;
  * - §6 (USR 2026-12-11, logo e imagen para compartir sustituibles desde el panel): `logo` e
- *   `image` pasan a `/og/logo.jpg` y `/og/web.jpg`, que se generan desde la biblioteca.
+ *   `image` pasan a `/og/logo.jpg` y `/og/web.jpg`, que se generan desde la biblioteca;
+ * - §1 (USR 2026-12-15): URL canónica actualizada de `a49epk.vercel.app` a
+ *   `https://whatthea49.vercel.app/`.
  */
 export function applyChanges(main: unknown): Record<string, unknown> {
-  const expected = structuredClone(main) as {
+  const expected = JSON.parse(
+    JSON.stringify(main).replaceAll('https://a49epk.vercel.app/', 'https://whatthea49.vercel.app/'),
+  ) as {
     logo: string;
     image: string;
     event: EventLd[];
