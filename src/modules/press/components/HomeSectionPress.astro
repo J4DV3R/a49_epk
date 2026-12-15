@@ -4,11 +4,12 @@
  * Props de vista propias (sin depender de `schema.ts`). En el MVP (WP13) va en la ficha del
  * concierto; el slot final recibe el enlace a `/prensa`.
  */
-import { reveal } from '@ui/attrs';
 import Eyebrow from '@ui/Eyebrow.astro';
 import Photo from '@ui/Photo.astro';
 import Quote from '@ui/Quote.astro';
+import RichText from '@ui/RichText.astro';
 import Row from '@ui/Row.astro';
+import { resolveLocale } from '@ui/text';
 import type { StaticImage } from '@ui/types';
 
 export interface PressQuoteCopy {
@@ -30,6 +31,7 @@ interface Props {
 }
 
 const { title, dateIso, dateLabel, venue, city, report, image, imageAlt, quote } = Astro.props;
+const locale = resolveLocale(Astro.currentLocale);
 ---
 
 <Row flip space="3xl">
@@ -47,7 +49,7 @@ const { title, dateIso, dateLabel, venue, city, report, image, imageAlt, quote }
     <Eyebrow variant="date" reveal={0.1}>
       <time datetime={dateIso}>{dateLabel}</time> · {venue}, {city}
     </Eyebrow>
-    <p {...reveal(0.15)}>{report}</p>
+    <RichText text={report} title={title} locale={locale} reveal={0.15} />
     {quote && (
       <Quote cite={{ href: quote.citeHref, label: quote.citeLabel }} reveal={0.2}>
         {quote.text}

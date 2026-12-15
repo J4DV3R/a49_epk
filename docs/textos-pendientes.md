@@ -430,3 +430,12 @@ Textos añadidos para aclarar en las fichas de conciertos pasados que ya se cele
 |---|---|---|---|---|
 | `concerts.detail.past` | `src/modules/concerts/i18n.json` | Concierto ya celebrado | Rótulo sobre el título en la ficha de un concierto pasado | aprobado USR 2026-12-15 |
 | `concerts.seo.description.past` | `src/modules/concerts/i18n.json` | Conciertos de A-49, banda de rock alternativo, funk y punk de Sevilla: historial de conciertos celebrados con su cartel y calendario para próximas fechas. | Descripción de `/conciertos` cuando no hay próximas fechas anunciadas | aprobado USR 2026-12-15 |
+
+## Reproductor de YouTube con carga bajo demanda (2026-12-15)
+
+Textos de accesibilidad y privacidad del reproductor de YouTube embebido bajo demanda (`youtube-nocookie.com`).
+
+| Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
+|---|---|---|---|---|
+| `ui.youtube.play` | `src/ui/i18n.json` | Reproducir vídeo | Etiqueta y botón de reproducción del vídeo bajo demanda | aprobado USR 2026-12-15 |
+| `ui.youtube.notice` | `src/ui/i18n.json` | Al reproducir se carga el reproductor externo de YouTube. | Aviso breve antes de cargar el reproductor externo de YouTube | aprobado USR 2026-12-15 |

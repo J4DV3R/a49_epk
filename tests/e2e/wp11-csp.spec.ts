@@ -46,10 +46,14 @@ test.describe('WP11 · CSP', () => {
       expect(scriptSrc).not.toContain('unsafe-inline');
       expect(meta).toMatch(/style-src-elem 'self'[^;]*'sha256-/);
       expect(meta).toContain("style-src-attr 'unsafe-inline'");
+      expect(meta).toContain('frame-src https://www.youtube-nocookie.com');
       expect(meta).toContain("object-src 'none'");
 
       const headers = response?.headers() ?? {};
       expect(headers['content-security-policy']).toContain("frame-ancestors 'none'");
+      expect(headers['content-security-policy']).toContain(
+        'frame-src https://www.youtube-nocookie.com',
+      );
       expect(headers['strict-transport-security']).toContain('max-age=63072000');
       expect(headers['x-content-type-options']).toBe('nosniff');
 
