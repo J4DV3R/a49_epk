@@ -37,18 +37,35 @@ export const POST = pipeline(
     .where(and(eq(users.email, normalizeEmail(email)), isNull(users.deleted_at)))
     .limit(1);
 
+  const recordFailure = (userId: string | null, reason: string) =>
+    runtime.auditSink
+      .record({
+        user_id: userId,
+        action: 'auth.login_failed',
+        entity: 'sessions',
+        entity_id: null,
+        diff: { reason },
+        ip_hash: ipHashOf(ctx, runtime.ipHasher),
+        at: ctx.now,
+      })
+      .catch(() => undefined);
+
   if (!user) {
     await verifyDummyPassword(password);
+    await recordFailure(null, 'missing_user');
     throw new UnauthorizedError();
   }
 
   if (isLocked(user, ctx.now)) {
+    await verifyDummyPassword(password);
+    await recordFailure(user.id, 'locked');
     throw new UnauthorizedError();
   }
 
   const valid = await verifyPassword(user.password_hash, password);
   if (!valid) {
     await recordFailedAttempt(db, user.id, ctx.now);
+    await recordFailure(user.id, 'invalid_password');
     throw new UnauthorizedError();
   }
 

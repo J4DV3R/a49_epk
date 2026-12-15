@@ -38,8 +38,9 @@ export const CHUNK_BYTES = 3_500_000;
 export const MAX_DOCUMENT_BYTES = 40_000_000;
 
 /** Archivo de un elemento para verlo en el panel (miniatura o enlace). */
-export function mediaFileUrl(item: Pick<MediaItem, 'id'>): string {
-  return `/api/admin/media/${encodeURIComponent(item.id)}/file`;
+export function mediaFileUrl(item: Pick<MediaItem, 'id'> & { path?: string }): string {
+  const base = `/api/admin/media/${encodeURIComponent(item.id)}/file`;
+  return item.path ? `${base}?v=${encodeURIComponent(item.path)}` : base;
 }
 
 /** Nombre legible: el texto alternativo o el nombre del archivo. */
@@ -176,7 +177,10 @@ export async function uploadMedia(
       formData: fd,
       csrfToken,
     });
-    if (!sent.ok) return sent;
+    if (!sent.ok) {
+      void adminRequest(`/api/admin/uploads/${uploadId}`, { method: 'DELETE', csrfToken });
+      return sent;
+    }
   }
   options.onProgress?.(1);
   return adminRequest<{ item: MediaItem }>(`/api/admin/uploads/${uploadId}/complete`, {

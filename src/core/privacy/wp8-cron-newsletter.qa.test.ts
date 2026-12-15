@@ -1,5 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import type { APIContext } from 'astro';
+import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { setCapabilitiesOverride } from '@core/capabilities';
 import { createTestDatabase, type TestDatabase } from '@core/db/testing';
@@ -77,7 +78,9 @@ describe('QA WP8 · cron diario e invisibilidad con correo apagado', () => {
     };
     expect(body.ok).toBe(true);
     expect(body.publish).toBe('published');
-    expect(await t.db.select().from(rateLimits)).toHaveLength(0);
+    expect(
+      await t.db.select().from(rateLimits).where(eq(rateLimits.bucket, 'contact')),
+    ).toHaveLength(0);
 
     const missingSecret = createDailyCronHandler({
       getSecret: () => '',

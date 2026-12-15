@@ -252,6 +252,15 @@ describe('CU-17 · biblioteca: usos, borrado protegido y sustitución', () => {
     });
     expect([...storage.files.keys()]).toEqual([replaced.path]);
 
+    // Datos no válidos: 400 sin tocar el repositorio ni la fila (antes se borraba el anterior).
+    const badFilter = new FormData();
+    badFilter.set('kind', 'document');
+    badFilter.set('version', '3');
+    badFilter.set('bw_filter', 'sepia(1)');
+    badFilter.set('file', new File([pdf(90)], 'r.pdf', { type: 'application/pdf' }));
+    expect((await replace(rider.id, badFilter)).status).toBe(400);
+    expect([...storage.files.keys()]).toEqual([replaced.path]);
+
     // Un documento necesita versión nueva; una imagen no puede sustituir a un documento.
     const sameKindNoVersion = new FormData();
     sameKindNoVersion.set('kind', 'document');
@@ -292,7 +301,20 @@ describe('CU-17 · biblioteca: usos, borrado protegido y sustitución', () => {
     });
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toBe('image/png');
+    expect(res.headers.get('content-security-policy')).toContain('sandbox');
     expect(new Uint8Array(await res.arrayBuffer())).toEqual(new Uint8Array(PNG));
+
+    // Desde la biblioteca solo se editan alt, crédito y filtro: ni la ruta ni el tipo.
+    const patch = (body: Record<string, unknown>) =>
+      callRoute(mediaIdRoute.PATCH, `/api/admin/media/${photo.id}`, {
+        method: 'PATCH',
+        params: { id: photo.id },
+        body,
+        ...send(session),
+      });
+    expect((await patch({ content_type: 'text/html' })).status).toBe(400);
+    expect((await patch({ path: 'src/assets/media/2026/otra.png' })).status).toBe(400);
+    expect((await patch({ credit: 'Foto: prueba' })).status).toBe(200);
     const anonymous = await callRoute(mediaFileRoute.GET, `/api/admin/media/${photo.id}/file`, {
       params: { id: photo.id },
     });

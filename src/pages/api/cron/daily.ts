@@ -4,9 +4,12 @@ import { getDb, type Database } from '@core/db';
 import { getPublishService, type PublishResult } from '@core/events';
 import { VercelDeployHook } from '@core/events/deployHook';
 import { parseBackendEnabled } from '@core/http/backendGate';
+import { DbRateLimitStore } from '@core/http/DbRateLimitStore';
+import { defaultIpHasher } from '@core/http/defaults';
 import { ServiceUnavailableError, UnauthorizedError } from '@core/http/errors';
-import { pipeline } from '@core/http/pipeline';
+import { pipeline, type Step } from '@core/http/pipeline';
 import { json } from '@core/http/responses';
+import { MemoryRateLimitStore, rateLimit } from '@core/http/steps/rateLimit';
 import { runRetentionPurges } from '@core/privacy/retention';
 
 export const prerender = false;
@@ -38,8 +41,16 @@ export function createDailyCronHandler(deps: DailyCronDeps = {}) {
   const readNow = deps.now ?? (() => new Date());
   const isBackendEnabled = deps.backendEnabled ?? (() => parseBackendEnabled(BACKEND_ENABLED));
   const rebuild = deps.rebuild ?? rebuildWithoutBackend;
+  const memStore = new MemoryRateLimitStore();
+  const limitCron: Step = rateLimit({
+    bucket: 'cron-daily',
+    limit: 20,
+    windowSeconds: 900,
+    store: () => (isBackendEnabled() ? new DbRateLimitStore(readDb) : memStore),
+    hasher: defaultIpHasher,
+  });
 
-  return pipeline()(async (ctx) => {
+  return pipeline(limitCron)(async (ctx) => {
     const secret = readSecret();
     if (!secret) throw new ServiceUnavailableError();
 

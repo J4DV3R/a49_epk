@@ -1,11 +1,11 @@
 import { and, eq, isNull } from 'drizzle-orm';
 import { auditStep, getAuthRuntime, limitAuthIp, requireAuth } from '@core/auth';
-import { decryptSecret } from '@core/auth/crypto';
+import { decryptSecret, hashToken } from '@core/auth/crypto';
 import { checkAndRecordDevice, summarizeUserAgent } from '@core/auth/devices';
 import { isLocked, recordFailedAttempt, resetFailedAttempts } from '@core/auth/lockout';
 import { consumeRecoveryCode } from '@core/auth/recovery';
 import { twoFactorSchema } from '@core/auth/schemas';
-import { verifyTotpCode } from '@core/auth/totp';
+import { verifyTotpStep } from '@core/auth/totp';
 import { users } from '@core/db/schema';
 import { UnauthorizedError } from '@core/http/errors';
 import { pipeline } from '@core/http/pipeline';
@@ -46,23 +46,56 @@ export const POST = pipeline(
     .where(and(eq(users.id, principal.userId), isNull(users.deleted_at)))
     .limit(1);
 
+  const ipHash = ipHashOf(ctx, runtime.ipHasher);
+  const recordFailure = (userId: string | null, reason: string) =>
+    runtime.auditSink
+      .record({
+        user_id: userId,
+        action: 'auth.2fa_failed',
+        entity: 'sessions',
+        entity_id: principal.sessionId ?? null,
+        diff: { reason, recovery },
+        ip_hash: ipHash,
+        at: ctx.now,
+      })
+      .catch(() => undefined);
+
   if (!user || isLocked(user, ctx.now)) {
+    await recordFailure(user?.id ?? null, user ? 'locked' : 'missing_user');
     throw new UnauthorizedError();
   }
 
-  const verified = recovery
-    ? await consumeRecoveryCode(db, user.id, code, ctx.now)
-    : verifyTotpCode(decryptSecret(user.totp_secret_enc, runtime.encryptionKey()), code, ctx.now);
+  let verified = false;
+  let replayRejected = false;
+  if (recovery) {
+    verified = await consumeRecoveryCode(db, user.id, code, ctx.now);
+  } else {
+    const step = verifyTotpStep(
+      decryptSecret(user.totp_secret_enc, runtime.encryptionKey()),
+      code,
+      ctx.now,
+    );
+    if (step !== null) {
+      const replay = await runtime
+        .rateLimitStore()
+        .hit('totp-used', hashToken(`${user.id}:${step}`), 120_000, ctx.now);
+      if (replay.count === 1) verified = true;
+      else replayRejected = true;
+    }
+  }
 
   if (!verified) {
     await recordFailedAttempt(db, user.id, ctx.now);
+    await recordFailure(
+      user.id,
+      replayRejected ? 'totp_reused' : recovery ? 'invalid_recovery' : 'invalid_totp',
+    );
     throw new UnauthorizedError();
   }
 
   await resetFailedAttempts(db, user.id);
 
   const uaSummary = summarizeUserAgent(ctx.request.headers.get('user-agent'));
-  const ipHash = ipHashOf(ctx, runtime.ipHasher);
   const promoted = await runtime.sessions.promoteToActive(
     principal.sessionId,
     { uaSummary, ipHash },

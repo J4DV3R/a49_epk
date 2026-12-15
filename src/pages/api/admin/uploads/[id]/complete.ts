@@ -1,9 +1,14 @@
-import { auditStep, getAuthRuntime, requireAuth, requireRole } from '@core/auth';
+import { auditStep, getAuthRuntime, limitAuthIp, requireAuth, requireRole } from '@core/auth';
 import { getStorageAdapter } from '@core/adapters/storage';
 import { accessPolicy } from '@core/auth/rbac';
-import { assembleUpload, finishUpload } from '@core/content/chunkedUpload';
+import { assembleUpload, claimUpload } from '@core/content/chunkedUpload';
 import { createMedia, replaceMedia } from '@core/content/mediaUpload';
-import { ForbiddenError, NotFoundError, ServiceUnavailableError } from '@core/http/errors';
+import {
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  ServiceUnavailableError,
+} from '@core/http/errors';
 import { pipeline } from '@core/http/pipeline';
 import { json } from '@core/http/responses';
 import { recordAudit } from '@core/http/steps/audit';
@@ -18,6 +23,7 @@ const authUser = requireAuth();
  * `replace_id`) como en `/api/admin/media`.
  */
 export const POST = pipeline(
+  limitAuthIp('admin-uploads-complete', 20, 900),
   authUser,
   requireRole('create', 'media'),
   csrf(),
@@ -32,10 +38,16 @@ export const POST = pipeline(
   const principal = authUser.get(ctx);
   const { upload, file, fields } = await assembleUpload(db, principal.userId, id);
 
+  if (upload.replace_id && !accessPolicy.can(principal, 'update', 'media')) {
+    throw new ForbiddenError();
+  }
+  // Reclama la subida de forma atómica antes de tocar GitHub: dos peticiones simultáneas no pueden duplicarla.
+  if (!(await claimUpload(db, principal.userId, id))) {
+    throw new ConflictError();
+  }
+
   let result;
   if (upload.replace_id) {
-    // La sustitución pide permiso de edición (como `/api/admin/media/[id]/replace`).
-    if (!accessPolicy.can(principal, 'update', 'media')) throw new ForbiddenError();
     const replaced = await replaceMedia(db, storage, upload.replace_id, file, fields);
     result = { item: replaced.item, commit: replaced.commit };
     recordAudit(ctx, {
@@ -53,7 +65,6 @@ export const POST = pipeline(
       diff: { path: result.item.path, kind: result.item.kind },
     });
   }
-  await finishUpload(db, id);
 
   await runtime.eventBus().emit('media.committed', {
     path: result.item.path,

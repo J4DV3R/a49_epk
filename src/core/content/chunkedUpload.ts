@@ -3,7 +3,12 @@ import { MAX_FILE_BYTES, UPLOAD_CHUNK_BYTES } from '@core/adapters/storage';
 import type { Database } from '@core/db/client';
 import { media, uploadChunks, uploads } from '@core/db/schema';
 import type { Id } from '@core/domain/types';
-import { NotFoundError, PayloadTooLargeError, ValidationError } from '@core/http/errors';
+import {
+  NotFoundError,
+  PayloadTooLargeError,
+  TooManyRequestsError,
+  ValidationError,
+} from '@core/http/errors';
 import { uploadFieldsFrom, type IncomingFile, type UploadFields } from './mediaUpload';
 
 /**
@@ -22,11 +27,14 @@ export interface StartUpload {
   replace_id?: string | undefined;
 }
 
+export const MAX_OPEN_UPLOADS_PER_USER = 2;
+export const MAX_OPEN_UPLOADS_GLOBAL = 5;
+
 export function chunkCount(size: number): number {
   return Math.ceil(size / UPLOAD_CHUNK_BYTES);
 }
 
-/** Abre una subida comprobando el tamaño para su tipo y, si sustituye, que el elemento exista. */
+/** Abre una subida comprobando límites de subidas abiertas, tamaño y si sustituye un elemento. */
 export async function startUpload(
   db: Database,
   userId: Id,
@@ -34,6 +42,20 @@ export async function startUpload(
 ): Promise<UploadRow> {
   const fields = uploadFieldsFrom(input.fields);
   if (input.size > MAX_FILE_BYTES[fields.kind]) throw new PayloadTooLargeError();
+
+  const [counts] = await db
+    .select({
+      total: sql<number>`count(*)::int`,
+      own: sql<number>`count(*) filter (where ${uploads.user_id} = ${userId})::int`,
+    })
+    .from(uploads);
+  if (
+    (counts?.own ?? 0) >= MAX_OPEN_UPLOADS_PER_USER ||
+    (counts?.total ?? 0) >= MAX_OPEN_UPLOADS_GLOBAL
+  ) {
+    throw new TooManyRequestsError(60);
+  }
+
   if (input.replace_id) {
     const [found] = await db
       .select({ id: media.id })
@@ -124,6 +146,20 @@ export async function assembleUpload(
     file: { filename: upload.filename, data, contentType: upload.content_type },
     fields: uploadFieldsFrom(upload.fields),
   };
+}
+
+/** Reclama y elimina de forma atómica una subida abierta antes de publicarla en el almacén. */
+export async function claimUpload(db: Database, userId: Id, id: Id): Promise<boolean> {
+  const claimed = await db
+    .delete(uploads)
+    .where(and(eq(uploads.id, id), eq(uploads.user_id, userId)))
+    .returning({ id: uploads.id });
+  return claimed.length > 0;
+}
+
+/** Cancela una subida propia abierta (borra sus trozos en cascada). */
+export async function cancelUpload(db: Database, userId: Id, id: Id): Promise<void> {
+  if (!(await claimUpload(db, userId, id))) throw new NotFoundError();
 }
 
 export async function finishUpload(db: Database, id: Id): Promise<void> {

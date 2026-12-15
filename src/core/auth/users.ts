@@ -59,21 +59,31 @@ export async function countActiveAdmins(db: Database): Promise<number> {
   return row?.count ?? 0;
 }
 
+const atLeastTwoAdmins = () =>
+  sql`(select count(*)::int from users u where u.role = 'admin' and u.deleted_at is null) > 1`;
+
 export async function updateUserRole(
   db: Database,
   userId: string,
   role: Role,
 ): Promise<PublicUser> {
   const current = await getActiveUser(db, userId);
-  if (current.role === 'admin' && role !== 'admin') {
-    if ((await countActiveAdmins(db)) <= 1) throw new ConflictError();
-  }
+  const demotingAdmin = current.role === 'admin' && role !== 'admin';
   const [updated] = await db
     .update(users)
     .set({ role })
-    .where(and(eq(users.id, userId), isNull(users.deleted_at)))
+    .where(
+      and(
+        eq(users.id, userId),
+        isNull(users.deleted_at),
+        ...(demotingAdmin ? [atLeastTwoAdmins()] : []),
+      ),
+    )
     .returning(publicColumns);
-  if (!updated) throw new NotFoundError();
+  if (!updated) {
+    if (demotingAdmin) throw new ConflictError();
+    throw new NotFoundError();
+  }
   return updated;
 }
 
@@ -87,11 +97,9 @@ export async function softDeleteUser(
   now: Date = new Date(),
 ): Promise<{ previousEmail: string; previousRole: Role }> {
   const current = await getActiveUser(db, userId);
-  if (current.role === 'admin' && (await countActiveAdmins(db)) <= 1) {
-    throw new ConflictError();
-  }
+  const deletingAdmin = current.role === 'admin';
 
-  await db
+  const [deleted] = await db
     .update(users)
     .set({
       deleted_at: now,
@@ -100,7 +108,19 @@ export async function softDeleteUser(
       failed_attempts: 0,
       locked_until: null,
     })
-    .where(and(eq(users.id, userId), isNull(users.deleted_at)));
+    .where(
+      and(
+        eq(users.id, userId),
+        isNull(users.deleted_at),
+        ...(deletingAdmin ? [atLeastTwoAdmins()] : []),
+      ),
+    )
+    .returning({ id: users.id });
+
+  if (!deleted) {
+    if (deletingAdmin) throw new ConflictError();
+    throw new NotFoundError();
+  }
 
   await db
     .update(sessions)

@@ -472,9 +472,43 @@ Convenciones (las fija WP0):
   - En Vercel (Preview primero, luego Production): `BACKEND_ENABLED=true`, `DATABASE_URL`, `TOTP_ENCRYPTION_KEY`, `IP_HASH_SECRET`, `CRON_SECRET`, `VERCEL_DEPLOY_HOOK_URL`, `GITHUB_TOKEN`, `GITHUB_REPO`, `GITHUB_BRANCH`. Sin `PUBLIC_FORMS_ENABLED`, `ALTCHA_HMAC_KEY` ni las de correo.
   - Pasos: `npm run db:migrate`, `npm run db:seed`, `npm run admin:bootstrap`, desplegar y comprobar en una vista previa que guardar en el panel y publicar cambia la web (README, «Encender solo el panel»).
 
+- **Ajuste (2026-12-11): archivos e imágenes desde el panel.** Petición del usuario: poder hacer CRUD de todo lo que tenga fotos o documentos. En producción desde el 2026-12-11 (`main` 1f01208), probado por el usuario y con sus textos aprobados.
+  - Biblioteca (`/admin/media`): miniaturas, filtro por tipo, "Se usa en…", sustituir conservando el id (un solo commit `media:`) y borrado bloqueado (409) si se usa.
+  - Selector de archivos en los formularios; fotos de las galerías (añadir, ordenar, pie, quitar); textos de las páginas en `/admin/bloques` (título, párrafos y foto; sin crear ni borrar bloques).
+  - Logo e imagen para compartir como elementos `logo` e `imagen-compartir` de la biblioteca; de ellos salen el logo de la portada, `/og/logo.jpg`, `/og/web.jpg` y el OG de cada concierto.
+  - Subidas por trozos (R-23). Migración 0006 aplicada en producción el 2026-12-11.
+  - Lo subido como documento se puede descargar en `/media/docs/…` y queda en el repositorio aunque no se enlace; el usuario prefirió no avisarlo en el panel.
+  - No volver a ejecutar `db:seed` en producción: sobrescribiría lo cambiado desde el panel.
+
+### Auditoría independiente (2026-12-12)
+Dos auditores (web publicada y código). Web: Lighthouse 100 en todo, sin enlaces rotos ni errores de axe. Arreglados en `fix/auditoria-panel`: A1 y A2. Lo demás, pendiente por orden:
+- **A1 (hecho)** Sustituir un archivo borraba el anterior antes de validar y de actualizar la base de datos: un fallo dejaba la fila apuntando a un archivo borrado y el build fallaba. Ahora: validar, subir el nuevo, actualizar la fila y borrar el anterior (dos commits `media:`, así que dos despliegues por sustitución).
+- **A2 (hecho)** Un editor podía cambiar `path`, `content_type` y `kind` de un archivo (XSS de editor a admin sirviendo HTML en `/api/admin/media/[id]/file`, o borrar una foto en uso). Ahora el PATCH solo admite `alt`, `credit` y `bw_filter`, y el archivo se sirve con el tipo de su extensión y `CSP: sandbox`.
+- **Media, código (hechos en `fix/endurecimiento-seguridad`, 2026-12-15)**:
+  - **M1 (hecho)**: límite de subidas abiertas por usuario (`2`) y global (`5`), retención reducida a 4 h, `DELETE /api/admin/uploads/[id]` con cancelación automática desde el cliente y rate limit por IP.
+  - **M2 (hecho)**: `claimUpload` atómico en `complete`, orden atómico de galería en un único `UPDATE`, guarda atómica SQL de último administrador activo en `updateUserRole` y `softDeleteUser`, y cálculo de hash/comprobaciones antes de quemar la invitación (con reversión si falla el alta).
+  - **M3 (hecho)**: `runRetentionPurges` aísla cada estrategia en `try/catch` para no bloquear la publicación diaria, más rate limit en `/api/cron/daily`.
+  - **M4 (hecho)**: registro en `audit_log` de `auth.login_failed`, `auth.2fa_failed` y `account.delete_failed`.
+  - **M5 (hecho)**: `sanitizeErrorForLog` en `responses.ts` y `retention.ts` para omitir `query` y `params` SQL en los logs.
+  - Extra resueltos: lista blanca contra `registry` y `Object.hasOwn` en `PATCH /api/admin/modules`, y rate limit + bloqueo en `DELETE /api/account`.
+- **Media, web**:
+  - Fichas de conciertos pasados con "Entradas: …" sin decir que ya se celebraron (texto nuevo a aprobar).
+  - La descripción de `/conciertos` promete "próximas fechas con entradas".
+  - El `performer` del JSON-LD de cada concierto apunta a `#banda`, que solo existe en la portada: repetir el nombre.
+- **Baja (seguridad de backend hecha en `fix/endurecimiento-seguridad`, 2026-12-15; web pendiente)**:
+  - **(hecho)** Anti-replay TOTP en `/api/auth/2fa` (`verifyTotpStep` + `totp-used` 120 s) y secreto de invitación mínimo 160 bits (`>= 32` Base32).
+  - **(hecho)** `?v=<path>` en `mediaFileUrl` para evitar caché de 24 h tras sustituir.
+  - **(hecho)** `verifyDummyPassword` en cuentas bloqueadas al intentar login.
+  - **(hecho)** `DbSessionResolver` reutiliza `locals.principal` cuando `sessionLoader` ya la resolvió.
+  - **(hecho)** `createMedia` valida con `mediaCreateSchema` antes de `storage.put`; `sitePathSchema` prohíbe `..`.
+  - **(hecho)** `users.invited` ya no guarda `email` en `audit_log.diff`.
+  - Pendientes menores web/docs: regex de rutas duplicadas; README desfasado; `favicon.ico` 404; `/img` y `/og` con `max-age=0`; primer cartel de `/conciertos` con `lazy`; `/banda` sin barra no redirige.
+- **Contenido (decide el usuario)**: no hay forma de escuchar a la banda (ni vídeo); el dossier y el rider no llevan la web ni un contacto técnico; el dossier pesa 15 MB (recomprimible a 2–4 MB) y tiene "04" repetido; los textos mezclan estilos y personas.
+- **Descartado**: formato de fecha (decisión del usuario), bio corta, `startDate` sin hora (ADR-0002 §5), Instagram de los miembros, correo oculto, `/admin/login` (ya lleva `noindex`).
+
 ### Ampliaciones para el final (si da tiempo)
 Peticiones del usuario (2026-12-09) que no entran en el MVP. Se hacen al final, después del Hito 2 y solo si da tiempo; no bloquean ningún WP.
-- **AMP-1 · Redes de cada miembro**: un enlace a sus redes bajo cada retrato de `/banda` y en el JSON-LD de cada `Person` (`sameAs`).
+- **AMP-1 · Redes de cada miembro**: hecho (Instagram de cada miembro, 2026-12-10). un enlace a sus redes bajo cada retrato de `/banda` y en el JSON-LD de cada `Person` (`sameAs`).
   - Necesita: los perfiles de cada miembro, dados por el usuario (§6).
   - Toca: el esquema de `members` (lista de redes), el retrato de `ui/`, el JSON-LD de miembros y el panel.
 - **AMP-2 · Ficha de cada miembro**: `/banda/[miembro]`, como ya prevé la ruta de WP13. Solo se genera para quien tenga bio (R-04b).
@@ -646,7 +680,7 @@ R-01 (WP12), R-02, R-03 (Hito 1 de una página + WP13), R-04, R-04b, R-05, R-06,
 ### 5.2 Siguen abiertos
 - **R-20** El plan Hobby de Vercel es para uso no comercial, y las contrataciones lo rozan. La salida es Cloudflare Pages.
 - **R-22** La URL canónica depende del dominio, que sigue pendiente. Al cambiarlo: `site.ts`, reconstruir y reenviar el sitemap.
-- **R-23** Los PDF y otros archivos que no se pueden reducir en el navegador están limitados a ~4,5 MB por petición. Si un dossier o rider pesa más, hay que subirlo por otra vía (lo sube el orquestador con un commit) o reducirlo antes.
+- **R-23** Resuelto (2026-12-11): los archivos que no se reducen en el navegador (PDF, o JPG y PNG del kit de prensa) se suben por trozos de 3,5 MB, hasta 40 MB (`/api/admin/uploads`); los de más de 10 MB van al repositorio con la API de datos de git.
 - **R-24** El token de GitHub del panel puede escribir en el repositorio. Mitigaciones:
   - token fine-grained solo de este repo (`contents`);
   - rutas, extensiones y tipo comprobados;
@@ -654,7 +688,7 @@ R-01 (WP12), R-02, R-03 (Hito 1 de una página + WP13), R-04, R-04b, R-05, R-06,
   - cuentas con 2FA;
   - rotación del token si hay sospecha.
   - Riesgo residual: si alguien compromete el panel, puede escribir en las rutas de media.
-- **R-25** Los commits del panel en `main` obligan a hacer merge de `main` en `develop` con frecuencia. Las vistas previas deben escribir en `GITHUB_BRANCH` ≠ `main`. El repositorio crecerá con las fotos.
+- **R-25** Los commits del panel en `main` obligan a hacer merge de `main` en `develop` con frecuencia (hecho por última vez el 2026-12-11). Las vistas previas deben escribir en `GITHUB_BRANCH` ≠ `main`. El repositorio crecerá con las fotos.
 - **R-26** Si Vercel no permite saltar el build de los commits `media:`, cada subida despliega (ver la alternativa en ADR-0002 §1.2). El plan Hobby limita los despliegues diarios.
 - **R-27** Las funciones del correo (RF-12, RF-13 formulario, RF-23, RF-32, RF-33) y los avisos de RNF-06 no se podrán comprobar en producción hasta que haya dominio. El Hito 2 los acepta con e2e en entorno de prueba.
 - **R-28** La oleada 3 carga más a B (WP13 + WP9 seguidos). Si se retrasa, WP9 puede pasar a la oleada 4 junto a WP10.

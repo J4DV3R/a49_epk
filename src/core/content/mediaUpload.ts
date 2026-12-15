@@ -107,25 +107,43 @@ function uploadInput(file: IncomingFile, fields: UploadFields, name?: string) {
   };
 }
 
-/** Sube un archivo nuevo y crea su fila. Si la fila no se puede guardar, se borra el archivo. */
+/** Sube un archivo nuevo y crea su fila. Valida metadatos antes de escribir y, si falla el guardado, borra el archivo. */
 export async function createMedia(
   db: Database,
   storage: StorageAdapter,
   file: IncomingFile,
   fields: UploadFields,
 ): Promise<{ item: MediaRow; commit: string | undefined }> {
-  const stored = await storage.put(uploadInput(file, fields));
-  try {
-    const parsed = mediaCreateSchema.parse({
-      kind: stored.kind,
-      path: stored.path,
-      content_type: stored.contentType,
-      size: stored.size,
+  const placeholder =
+    fields.kind === 'image'
+      ? { path: 'src/assets/media/2026/000000000000-check.jpg', content_type: 'image/jpeg' }
+      : { path: 'public/media/docs/check-v1.pdf', content_type: 'application/pdf' };
+  const buildRecord = (meta: { kind: string; path: string; content_type: string; size: number }) =>
+    mediaCreateSchema.parse({
+      kind: meta.kind,
+      path: meta.path,
+      content_type: meta.content_type,
+      size: meta.size,
       ...(fields.width !== undefined ? { width: fields.width } : {}),
       ...(fields.height !== undefined ? { height: fields.height } : {}),
       ...(fields.alt ? { alt: fields.alt } : {}),
       ...(fields.credit ? { credit: fields.credit } : {}),
       ...(fields.bwFilter ? { bw_filter: fields.bwFilter } : {}),
+    });
+
+  buildRecord({
+    kind: fields.kind,
+    ...placeholder,
+    size: Math.max(1, file.data.byteLength),
+  });
+
+  const stored = await storage.put(uploadInput(file, fields));
+  try {
+    const parsed = buildRecord({
+      kind: stored.kind,
+      path: stored.path,
+      content_type: stored.contentType,
+      size: stored.size,
     });
     const [created] = await db.insert(media).values(parsed).returning();
     if (!created) throw new Error('No se pudo guardar el registro de media');
@@ -145,9 +163,14 @@ export function documentBaseName(path: string): string | undefined {
 }
 
 /**
- * Sustituye el archivo de `id` conservando el id: cambia en todos los sitios donde se usa. El
- * archivo anterior se borra en el mismo commit si lo subió el panel (las fotos de siempre, en
- * `public/img`, no se tocan). El alt, el crédito y el filtro se conservan si no se dan otros.
+ * Sustituye el archivo de `id` conservando el id: cambia en todos los sitios donde se usa. El alt,
+ * el crédito y el filtro se conservan si no se dan otros.
+ *
+ * Va en tres pasos para que un fallo nunca deje la fila apuntando a un archivo borrado (el build
+ * fallaría y no se podría publicar): se valida todo, se sube el archivo nuevo sin tocar el
+ * anterior, se actualiza la fila (si falla, se borra el nuevo) y solo entonces se borra el
+ * anterior, si lo subió el panel (las fotos de siempre, en `public/img`, no se tocan). Si ese
+ * último borrado falla, queda un archivo sin usar, que no rompe nada.
  */
 export async function replaceMedia(
   db: Database,
@@ -165,24 +188,45 @@ export async function replaceMedia(
     throw new ValidationError(['width', 'height']);
   }
 
-  const previous = isAllowedPath(current.path) ? current.path : null;
-  const baseName = current.kind === 'document' ? documentBaseName(current.path) : undefined;
-  const stored = await storage.replace(uploadInput(file, fields, baseName), previous);
-
-  const patch = mediaUpdateSchema.parse({
-    kind: stored.kind,
-    path: stored.path,
-    content_type: stored.contentType,
-    size: stored.size,
-    width: fields.width ?? null,
-    height: fields.height ?? null,
-    // Las variantes de las fotos de siempre ya no valen: las nuevas salen en el build.
-    variants: null,
-    ...(fields.alt ? { alt: fields.alt } : {}),
-    ...(fields.credit ? { credit: fields.credit } : {}),
-    ...(fields.bwFilter ? { bw_filter: fields.bwFilter } : {}),
+  const patchFor = (stored: { kind: string; path: string; contentType: string; size: number }) =>
+    mediaUpdateSchema.parse({
+      kind: stored.kind,
+      path: stored.path,
+      content_type: stored.contentType,
+      size: stored.size,
+      width: fields.width ?? null,
+      height: fields.height ?? null,
+      // Las variantes de las fotos de siempre ya no valen: las nuevas salen en el build.
+      variants: null,
+      ...(fields.alt ? { alt: fields.alt } : {}),
+      ...(fields.credit ? { credit: fields.credit } : {}),
+      ...(fields.bwFilter ? { bw_filter: fields.bwFilter } : {}),
+    });
+  // Antes de tocar el repositorio: los datos del formulario tienen que ser válidos.
+  patchFor({
+    kind: current.kind,
+    path: current.path,
+    contentType: current.content_type,
+    size: file.data.byteLength,
   });
-  const [updated] = await db.update(media).set(patch).where(eq(media.id, id)).returning();
-  if (!updated) throw new NotFoundError();
+
+  const baseName = current.kind === 'document' ? documentBaseName(current.path) : undefined;
+  const stored = await storage.put(uploadInput(file, fields, baseName));
+  let updated: MediaRow | undefined;
+  try {
+    [updated] = await db.update(media).set(patchFor(stored)).where(eq(media.id, id)).returning();
+    if (!updated) throw new NotFoundError();
+  } catch (error) {
+    await storage.delete(stored.path).catch(() => undefined);
+    throw error;
+  }
+
+  if (isAllowedPath(current.path) && current.path !== stored.path) {
+    await storage.delete(current.path).catch((error: unknown) => {
+      console.warn(
+        `[media] no se pudo borrar ${current.path}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    });
+  }
   return { item: updated, previous: current.path, commit: stored.commit };
 }
