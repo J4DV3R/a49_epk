@@ -10,6 +10,7 @@ import type {
   BreadcrumbListInput,
   CreativeWorkInput,
   JsonLdBuilder,
+  JsonLdContext,
   MusicEventInput,
   MusicGroupInput,
   NewsArticleInput,
@@ -114,14 +115,24 @@ function offer(input: OfferInput, site: SiteConfig) {
 }
 
 /** La banda primero (enlazada por `@id`) y después las demás, en el orden del cartel. */
-function performers(names: readonly string[], site: SiteConfig) {
+function performers(names: readonly string[], site: SiteConfig, includeBandName: boolean) {
   const own = new Set([site.name, ...site.alternateName]);
   const others = names.filter((name) => !own.has(name));
-  const band = names.some((name) => own.has(name)) ? [{ '@id': bandId(site) }] : [];
+  const band = names.some((name) => own.has(name))
+    ? [
+        includeBandName
+          ? { '@type': 'MusicGroup', '@id': bandId(site), name: site.name }
+          : { '@id': bandId(site) },
+      ]
+    : [];
   return [...band, ...others.map((name) => ({ '@type': 'MusicGroup', name }))];
 }
 
-export const musicEvent: JsonLdBuilder<MusicEventInput> = (input, { site, now }) => {
+function buildMusicEvent(
+  input: MusicEventInput,
+  { site, now }: JsonLdContext,
+  includeBandName: boolean,
+): JsonLdNode {
   const upcoming = isUpcoming(concertStatus(input.startDate, now));
   const offers = input.offers?.length
     ? input.offers.map((o) => offer(o, site))
@@ -141,10 +152,13 @@ export const musicEvent: JsonLdBuilder<MusicEventInput> = (input, { site, now })
     eventAttendanceMode: `${SCHEMA}OfflineEventAttendanceMode`,
     location: place(input.location),
     organizer: input.organizer ? { '@type': 'Organization', name: input.organizer } : undefined,
-    performer: performers(input.performers, site),
+    performer: performers(input.performers, site, includeBandName),
     offers: upcoming && offers.length > 0 ? offers : undefined,
   });
-};
+}
+
+export const musicEvent: JsonLdBuilder<MusicEventInput> = (input, ctx) =>
+  buildMusicEvent(input, ctx, true);
 
 export const musicGroup: JsonLdBuilder<MusicGroupInput> = (input, ctx) => {
   const { site, locale } = ctx;
@@ -176,7 +190,7 @@ export const musicGroup: JsonLdBuilder<MusicGroupInput> = (input, ctx) => {
     sameAs: site.social.map((profile) => resourceUrl(profile.url, site.url)),
     member: members.length > 0 ? members.map((m) => personNode(m, site)) : undefined,
     subjectOf: works.length > 0 ? oneOrMany(works.map((w) => creativeWork(w, site))) : undefined,
-    event: events.length > 0 ? events.map((e) => musicEvent(e, ctx)) : undefined,
+    event: events.length > 0 ? events.map((e) => buildMusicEvent(e, ctx, false)) : undefined,
   });
 };
 

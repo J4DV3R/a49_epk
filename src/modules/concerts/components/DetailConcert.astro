@@ -87,6 +87,7 @@ const jsonld = event ? [new JsonLdFactory({ locale }).create('MusicEvent', event
   <Section id="concierto">
     <Row align="start">
       <div>
+        {!isUpcoming && <p class="eyebrow reveal">{t('concerts.detail.past', locale)}</p>}
         <h1 class="reveal">{name}</h1>
         <ConcertInfo concert={concert} venue={venue} locale={locale} />
         {((isUpcoming && concert.tickets_url) || galleryHref) && (

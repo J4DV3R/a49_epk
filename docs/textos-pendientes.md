@@ -421,3 +421,12 @@ Selector de archivos en los formularios, fotos de las galerías, sustituir archi
 | `panel.sections.moveUp` | `src/core/i18n/es.json` | Mover antes | Botón para subir un párrafo | aprobado USR 2026-12-11 |
 | `panel.sections.moveDown` | `src/core/i18n/es.json` | Mover después | Botón para bajar un párrafo | aprobado USR 2026-12-11 |
 | `panel.sections.image` | `src/core/i18n/es.json` | Foto | Selector de la foto del bloque | aprobado USR 2026-12-11 |
+
+## Pulido SEO y auditoría web (2026-12-15)
+
+Textos añadidos para aclarar en las fichas de conciertos pasados que ya se celebraron y ajustar la descripción de `/conciertos` cuando no hay próximas fechas anunciadas.
+
+| Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
+|---|---|---|---|---|
+| `concerts.detail.past` | `src/modules/concerts/i18n.json` | Concierto ya celebrado | Rótulo sobre el título en la ficha de un concierto pasado | aprobado USR 2026-12-15 |
+| `concerts.seo.description.past` | `src/modules/concerts/i18n.json` | Conciertos de A-49, banda de rock alternativo, funk y punk de Sevilla: historial de conciertos celebrados con su cartel y calendario para próximas fechas. | Descripción de `/conciertos` cuando no hay próximas fechas anunciadas | aprobado USR 2026-12-15 |

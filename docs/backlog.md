@@ -491,18 +491,19 @@ Dos auditores (web publicada y código). Web: Lighthouse 100 en todo, sin enlace
   - **M4 (hecho)**: registro en `audit_log` de `auth.login_failed`, `auth.2fa_failed` y `account.delete_failed`.
   - **M5 (hecho)**: `sanitizeErrorForLog` en `responses.ts` y `retention.ts` para omitir `query` y `params` SQL en los logs.
   - Extra resueltos: lista blanca contra `registry` y `Object.hasOwn` en `PATCH /api/admin/modules`, y rate limit + bloqueo en `DELETE /api/account`.
-- **Media, web**:
-  - Fichas de conciertos pasados con "Entradas: …" sin decir que ya se celebraron (texto nuevo a aprobar).
-  - La descripción de `/conciertos` promete "próximas fechas con entradas".
-  - El `performer` del JSON-LD de cada concierto apunta a `#banda`, que solo existe en la portada: repetir el nombre.
-- **Baja (seguridad de backend hecha en `fix/endurecimiento-seguridad`, 2026-12-15; web pendiente)**:
+- **Media, web (hechos en `develop`, 2026-12-15)**:
+  - **(hecho)** Fichas de conciertos pasados con rótulo «Concierto ya celebrado» sobre el título (conservando los precios históricos del cartel).
+  - **(hecho)** La descripción de `/conciertos` cambia a `concerts.seo.description.past` cuando no hay próximas fechas anunciadas.
+  - **(hecho)** El `performer` del JSON-LD `MusicEvent` en páginas de concierto incluye `@type: 'MusicGroup'` y `name: 'A-49'` junto a `#banda`.
+- **Baja (seguridad de backend hecha en `fix/endurecimiento-seguridad`, 2026-12-15; pulido web parcial el 2026-12-15)**:
   - **(hecho)** Anti-replay TOTP en `/api/auth/2fa` (`verifyTotpStep` + `totp-used` 120 s) y secreto de invitación mínimo 160 bits (`>= 32` Base32).
   - **(hecho)** `?v=<path>` en `mediaFileUrl` para evitar caché de 24 h tras sustituir.
   - **(hecho)** `verifyDummyPassword` en cuentas bloqueadas al intentar login.
   - **(hecho)** `DbSessionResolver` reutiliza `locals.principal` cuando `sessionLoader` ya la resolvió.
   - **(hecho)** `createMedia` valida con `mediaCreateSchema` antes de `storage.put`; `sitePathSchema` prohíbe `..`.
   - **(hecho)** `users.invited` ya no guarda `email` en `audit_log.diff`.
-  - Pendientes menores web/docs: regex de rutas duplicadas; README desfasado; `favicon.ico` 404; `/img` y `/og` con `max-age=0`; primer cartel de `/conciertos` con `lazy`; `/banda` sin barra no redirige.
+  - **(hecho)** `public/favicon.ico` generado desde `favicon.png`; `Cache-Control` en `/img/(.*)` y `/og/(.*)` en `vercel.json`; primer cartel de `/conciertos` con carga `eager` y `fetchpriority="high"`.
+  - Pendientes menores web/docs: regex de rutas duplicadas; README desfasado; `/banda` sin barra no redirige.
 - **Contenido (decide el usuario)**: no hay forma de escuchar a la banda (ni vídeo); el dossier y el rider no llevan la web ni un contacto técnico; el dossier pesa 15 MB (recomprimible a 2–4 MB) y tiene "04" repetido; los textos mezclan estilos y personas.
 - **Descartado**: formato de fecha (decisión del usuario), bio corta, `startDate` sin hora (ADR-0002 §5), Instagram de los miembros, correo oculto, `/admin/login` (ya lleva `noindex`).
 

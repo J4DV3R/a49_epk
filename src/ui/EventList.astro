@@ -40,9 +40,11 @@ interface Props {
   items: readonly EventItem[];
   id?: string;
   locale?: Locale;
+  /** En `/conciertos`, el primer cartel visible es el LCP y debe cargarse sin diferir. */
+  eagerFirst?: boolean;
 }
 
-const { variant, label, items, id, locale: override } = Astro.props;
+const { variant, label, items, id, locale: override, eagerFirst = false } = Astro.props;
 const locale = resolveLocale(Astro.currentLocale, override);
 const past = variant === 'past';
 ---
@@ -51,7 +53,7 @@ const past = variant === 'past';
   <div class={cx('gig-group', past && 'gig-group-past')} id={id}>
     <p class="eyebrow reveal">{label}</p>
     <ul class="gigs">
-      {items.map(({ date, venue, city, href, poster, tickets }) => (
+      {items.map(({ date, venue, city, href, poster, tickets }, index) => (
         <li class={cx('gig', 'reveal', past && 'past')}>
           {poster && href && (
             <a class="poster" href={href} tabindex="-1" aria-hidden="true">
@@ -59,6 +61,8 @@ const past = variant === 'past';
                 image={poster.image}
                 alt={poster.alt}
                 sizes={past ? '(max-width: 640px) 48vw, 240px' : '92px'}
+                loading={eagerFirst && index === 0 ? 'eager' : 'lazy'}
+                fetchpriority={eagerFirst && index === 0 ? 'high' : undefined}
               />
             </a>
           )}
@@ -75,6 +79,8 @@ const past = variant === 'past';
                 image={poster.image}
                 alt={poster.alt}
                 sizes={past ? '(max-width: 640px) 48vw, 240px' : '92px'}
+                loading={eagerFirst && index === 0 ? 'eager' : 'lazy'}
+                fetchpriority={eagerFirst && index === 0 ? 'high' : undefined}
               />
             </a>
           )}

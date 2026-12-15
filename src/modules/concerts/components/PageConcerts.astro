@@ -27,7 +27,10 @@ const [view, concerts, venues] = await Promise.all([
 ]);
 const { upcoming, past } = splitPublishedConcerts(concerts);
 const title = view.sectionTitle('conciertos') ?? uiText('ui.nav.concerts', locale);
-const description = pageDescription('concerts.seo.description', locale);
+const description = pageDescription(
+  upcoming.length > 0 ? 'concerts.seo.description' : 'concerts.seo.description.past',
+  locale,
+);
 ---
 
 <SiteLayout
