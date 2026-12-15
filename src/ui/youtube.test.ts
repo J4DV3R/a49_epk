@@ -12,7 +12,7 @@ beforeAll(async () => {
 });
 
 describe('<YouTubeEmbed> y <RichText>', () => {
-  it('pinta un disparador accesible sin iframe ni cookies en el HTML inicial', async () => {
+  it('sin foto usa la miniatura automática de YouTube sin aviso ni iframe en el HTML inicial', async () => {
     const html = await container.renderToString(YouTubeEmbed, {
       props: {
         id: 'ptbPFROsCjU',
@@ -21,9 +21,28 @@ describe('<YouTubeEmbed> y <RichText>', () => {
       },
     });
     expect(html).toContain('data-yt-id="ptbPFROsCjU"');
+    expect(html).toContain('https://i.ytimg.com/vi/ptbPFROsCjU/maxresdefault.jpg');
+    expect(html).toContain('data-yt-thumb="ptbPFROsCjU"');
     expect(html).toContain('href="https://www.youtube.com/watch?v=ptbPFROsCjU"');
     expect(html).toContain('Reproducir vídeo');
+    expect(html).not.toContain('Al reproducir se carga');
     expect(html).not.toContain('<iframe');
+  });
+
+  it('con foto propia usa la imagen local en lugar de la miniatura externa de YouTube', async () => {
+    const html = await container.renderToString(YouTubeEmbed, {
+      props: {
+        id: 'ptbPFROsCjU',
+        title: 'Entrevista a A-49',
+        poster: {
+          image: { src: '/img/foto.webp', width: 1200, height: 675 },
+          alt: 'Portada local',
+        },
+        locale: 'es',
+      },
+    });
+    expect(html).toContain('src="/img/foto.webp"');
+    expect(html).not.toContain('i.ytimg.com');
   });
 
   it('RichText conserva texto plano y convierte una URL de YouTube en su línea en reproductor', async () => {

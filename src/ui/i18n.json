@@ -32,8 +32,7 @@
     "ui.lightbox.next": "Foto siguiente",
     "ui.nav.gallery": "Galería",
     "ui.nav.epk": "EPK",
-    "ui.youtube.play": "Reproducir vídeo",
-    "ui.youtube.notice": "Al reproducir se carga el reproductor externo de YouTube."
+    "ui.youtube.play": "Reproducir vídeo"
   },
   "en": {}
 }

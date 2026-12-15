@@ -438,4 +438,4 @@ Textos de accesibilidad y privacidad del reproductor de YouTube embebido bajo de
 | Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
 |---|---|---|---|---|
 | `ui.youtube.play` | `src/ui/i18n.json` | Reproducir vídeo | Etiqueta y botón de reproducción del vídeo bajo demanda | aprobado USR 2026-12-15 |
-| `ui.youtube.notice` | `src/ui/i18n.json` | Al reproducir se carga el reproductor externo de YouTube. | Aviso breve antes de cargar el reproductor externo de YouTube | aprobado USR 2026-12-15 |
+| `ui.youtube.notice` | `src/ui/i18n.json` | Al reproducir se carga el reproductor externo de YouTube. | Aviso breve antes de cargar el reproductor externo de YouTube (retirado a petición del usuario) | rechazado |
