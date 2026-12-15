@@ -42,7 +42,7 @@ export const POST = pipeline(
     action: 'users.invited',
     entity: 'invitations',
     entity_id: created.id,
-    diff: { email: created.email, role: created.role },
+    diff: { role: created.role },
   });
 
   return json(

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { and, eq, inArray, isNotNull, lt, or } from 'drizzle-orm';
 import type { Database } from '../db';
+import { sanitizeErrorForLog } from '../http/responses';
 import {
   altchaUsed,
   auditLog,
@@ -30,7 +31,7 @@ export const RETENTION = {
   knownDeviceDays: 90,
   rateLimitHours: 24,
   altchaUsedHours: 24,
-  abandonedUploadHours: 24,
+  abandonedUploadHours: 4,
   invitationDays: 30,
   passwordResetDays: 30,
   deletedUserDays: 30,
@@ -39,6 +40,7 @@ export const RETENTION = {
 export interface PurgeResult {
   name: string;
   deleted: number;
+  failed?: boolean;
 }
 
 export interface PurgeStrategy {
@@ -216,16 +218,23 @@ export const RETENTION_STRATEGIES: readonly PurgeStrategy[] = [
   abandonedUploadsPurge,
 ];
 
-/** Ejecuta todas las purgas de retención en orden determinista y devuelve los contadores. */
+/** Ejecuta todas las purgas de retención aislando errores para no bloquear la publicación diaria. */
 export async function runRetentionPurges(
   db: Database,
   now: Date = new Date(),
   strategies: readonly PurgeStrategy[] = RETENTION_STRATEGIES,
+  log: (message: string, error: unknown) => void = (message, error) =>
+    console.error(message, sanitizeErrorForLog(error)),
 ): Promise<PurgeResult[]> {
   const results: PurgeResult[] = [];
   for (const strategy of strategies) {
-    const deleted = await strategy.purge(db, now);
-    results.push({ name: strategy.name, deleted });
+    try {
+      const deleted = await strategy.purge(db, now);
+      results.push({ name: strategy.name, deleted });
+    } catch (error) {
+      log(`[retention] falló purga "${strategy.name}"`, error);
+      results.push({ name: strategy.name, deleted: 0, failed: true });
+    }
   }
   return results;
 }

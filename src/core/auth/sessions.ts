@@ -287,6 +287,8 @@ export class DbSessionResolver implements SessionResolver {
   constructor(private readonly service: SessionService | (() => SessionService)) {}
 
   async resolve(ctx: PipelineContext): Promise<ResolvedSession | null> {
+    const preloaded = ctx.astro?.locals.principal;
+    if (preloaded) return preloaded as ResolvedSession;
     const token = readSessionCookie(ctx.request);
     if (!token) return null;
     const service = typeof this.service === 'function' ? this.service() : this.service;

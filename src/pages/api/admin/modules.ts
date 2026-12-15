@@ -1,6 +1,7 @@
 import { auditStep, getAuthRuntime, requireAuth, requireRole } from '@core/auth';
 import { updateModulesSchema } from '@core/auth/schemas';
-import { resolveSettings } from '@core/modules';
+import { ValidationError } from '@core/http/errors';
+import { resolveSettings, type ModuleSettings } from '@core/modules';
 import { pipeline } from '@core/http/pipeline';
 import { json } from '@core/http/responses';
 import { recordAudit } from '@core/http/steps/audit';
@@ -38,12 +39,23 @@ export const PATCH = pipeline(
   auditStep(),
 )(async (ctx) => {
   const patch = input.get(ctx);
+  const invalidKeys = Object.keys(patch).filter((key) => !registry.get(key));
+  if (invalidKeys.length > 0) throw new ValidationError(invalidKeys);
+
   const runtime = getAuthRuntime();
   const repo = new SettingsRepository(runtime.db);
   const current = await repo.load();
-  const merged = { ...current };
+  const merged: Record<string, Partial<ModuleSettings>> = {};
+  for (const key of Object.keys(current)) {
+    const existing = Object.hasOwn(current, key) ? current[key] : undefined;
+    if (registry.get(key) && existing) {
+      merged[key] = existing;
+    }
+  }
   for (const [key, value] of Object.entries(patch)) {
-    merged[key] = { ...current[key], ...value };
+    if (!registry.get(key)) continue;
+    const base = Object.hasOwn(current, key) ? current[key] : undefined;
+    merged[key] = { ...base, ...value };
   }
   await repo.saveModuleSettings(merged);
   await runtime.eventBus().emit('content.saved', {

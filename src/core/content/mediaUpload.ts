@@ -107,25 +107,43 @@ function uploadInput(file: IncomingFile, fields: UploadFields, name?: string) {
   };
 }
 
-/** Sube un archivo nuevo y crea su fila. Si la fila no se puede guardar, se borra el archivo. */
+/** Sube un archivo nuevo y crea su fila. Valida metadatos antes de escribir y, si falla el guardado, borra el archivo. */
 export async function createMedia(
   db: Database,
   storage: StorageAdapter,
   file: IncomingFile,
   fields: UploadFields,
 ): Promise<{ item: MediaRow; commit: string | undefined }> {
-  const stored = await storage.put(uploadInput(file, fields));
-  try {
-    const parsed = mediaCreateSchema.parse({
-      kind: stored.kind,
-      path: stored.path,
-      content_type: stored.contentType,
-      size: stored.size,
+  const placeholder =
+    fields.kind === 'image'
+      ? { path: 'src/assets/media/2026/000000000000-check.jpg', content_type: 'image/jpeg' }
+      : { path: 'public/media/docs/check-v1.pdf', content_type: 'application/pdf' };
+  const buildRecord = (meta: { kind: string; path: string; content_type: string; size: number }) =>
+    mediaCreateSchema.parse({
+      kind: meta.kind,
+      path: meta.path,
+      content_type: meta.content_type,
+      size: meta.size,
       ...(fields.width !== undefined ? { width: fields.width } : {}),
       ...(fields.height !== undefined ? { height: fields.height } : {}),
       ...(fields.alt ? { alt: fields.alt } : {}),
       ...(fields.credit ? { credit: fields.credit } : {}),
       ...(fields.bwFilter ? { bw_filter: fields.bwFilter } : {}),
+    });
+
+  buildRecord({
+    kind: fields.kind,
+    ...placeholder,
+    size: Math.max(1, file.data.byteLength),
+  });
+
+  const stored = await storage.put(uploadInput(file, fields));
+  try {
+    const parsed = buildRecord({
+      kind: stored.kind,
+      path: stored.path,
+      content_type: stored.contentType,
+      size: stored.size,
     });
     const [created] = await db.insert(media).values(parsed).returning();
     if (!created) throw new Error('No se pudo guardar el registro de media');

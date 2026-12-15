@@ -19,7 +19,10 @@ export const twoFactorSchema = z.strictObject({
 export const acceptInviteSchema = z.strictObject({
   token: z.string().trim().min(16).max(256),
   password: z.string().min(1).max(256),
-  totpSecret: z.string().trim().min(16).max(128),
+  totpSecret: z
+    .string()
+    .trim()
+    .regex(/^[A-Z2-7]{32,128}=*$/i, 'Secreto TOTP Base32 no válido'),
   totpCode: z.string().trim().min(6).max(16),
 });
 

@@ -40,24 +40,34 @@ export function normalizeTotpCode(code: string): string {
   return code.replace(/[\s-]+/g, '').trim();
 }
 
+/** Comprueba un código TOTP con ventana ±1 período y devuelve el paso temporal usado, o `null`. */
+export function verifyTotpStep(
+  secretBase32: string,
+  code: string,
+  now: Date = new Date(),
+): number | null {
+  const normalized = normalizeTotpCode(code);
+  if (!/^\d{6}$/.test(normalized)) return null;
+  try {
+    const totp = createTotp(TOTP_ISSUER, secretBase32);
+    const delta = totp.validate({
+      token: normalized,
+      window: TOTP_WINDOW,
+      timestamp: now.getTime(),
+    });
+    if (delta === null) return null;
+    const baseStep = Math.floor(now.getTime() / (TOTP_PERIOD_SECONDS * 1000));
+    return baseStep + delta;
+  } catch {
+    return null;
+  }
+}
+
 /** Comprueba un código TOTP de 6 dígitos con ventana ±1 período (30 s). */
 export function verifyTotpCode(
   secretBase32: string,
   code: string,
   now: Date = new Date(),
 ): boolean {
-  const normalized = normalizeTotpCode(code);
-  if (!/^\d{6}$/.test(normalized)) return false;
-  try {
-    const totp = createTotp(TOTP_ISSUER, secretBase32);
-    return (
-      totp.validate({
-        token: normalized,
-        window: TOTP_WINDOW,
-        timestamp: now.getTime(),
-      }) !== null
-    );
-  } catch {
-    return false;
-  }
+  return verifyTotpStep(secretBase32, code, now) !== null;
 }

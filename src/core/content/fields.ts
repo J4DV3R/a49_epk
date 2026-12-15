@@ -11,7 +11,8 @@ export const publicationStatusSchema = z.enum(PUBLICATION_STATUSES);
 export const positiveIntSchema = z.number().int().positive();
 export const sitePathSchema = z
   .string()
-  .regex(/^\/(?!\/)[\w\-./]+$/, 'Ruta dentro de la web, con una "/"');
+  .regex(/^\/(?!\/)[\w\-./]+$/, 'Ruta dentro de la web, con una "/"')
+  .refine((path) => !path.includes('..'), 'Ruta sin segmentos ".."');
 export const httpsUrlSchema = z.url({ protocol: /^https$/ });
 export const isoDateSchema = z.string().refine(isIsoDate, 'Fecha AAAA-MM-DD');
 
