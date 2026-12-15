@@ -140,13 +140,22 @@ test.describe('WP13 · Páginas del MVP', () => {
     await page.goto('/');
     await page.locator('.site-footer nav').getByRole('link', { name: 'Conciertos' }).click();
     await expect(page).toHaveURL(/\/conciertos\/$/);
+    const concertsDescription = await page
+      .locator('meta[name="description"]')
+      .getAttribute('content');
+    expect(concertsDescription).toContain('historial de conciertos celebrados');
+    expect(concertsDescription).not.toContain('próximas fechas con entradas');
     await expect(page.locator('#gigs-next')).toHaveCount(0);
     await expect(page.locator('#gigs-past .gig')).toHaveCount(2);
+    const firstPoster = page.locator('#gigs-past .gig .poster img').first();
+    await expect(firstPoster).toHaveAttribute('loading', 'eager');
+    await expect(firstPoster).toHaveAttribute('fetchpriority', 'high');
     await page
       .locator('#gigs-past')
       .getByRole('link', { name: 'Malandar Music Club', exact: true })
       .click();
     await expect(page).toHaveURL(/\/conciertos\/malandar-2026-05-01\/$/);
+    await expect(page.getByText('Concierto ya celebrado')).toBeVisible();
     await expect(page.locator('h1')).toHaveText('A-49 en Malandar Music Club');
     await expect(page.getByText('Apertura de puertas: 19:30')).toBeVisible();
     for (const band of ['A-49', 'Sierpes', 'Anthill', 'Eighteen Weeks']) {
@@ -161,6 +170,15 @@ test.describe('WP13 · Páginas del MVP', () => {
     );
     await expect(page.getByText('Cartel: @33spacioblanco')).toBeVisible();
     expect(await jsonLdTypes(page)).toEqual(['MusicEvent', 'BreadcrumbList']);
+    const concertGraph = JSON.parse(
+      (await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}',
+    ) as { '@graph'?: { '@type'?: string; performer?: unknown[] }[] };
+    const musicEventNode = concertGraph['@graph']?.find((n) => n['@type'] === 'MusicEvent');
+    expect(musicEventNode?.performer?.[0]).toEqual({
+      '@type': 'MusicGroup',
+      '@id': 'https://whatthea49.vercel.app/#banda',
+      name: 'A-49',
+    });
   });
 
   test('"El primer paso" en /banda con la cita de Bolosur y enlace a /prensa, que lleva su foto', async ({
@@ -262,6 +280,20 @@ test.describe('WP13 · Páginas del MVP', () => {
     await expect(page.locator('h1')).toHaveText('404');
     await expect(page.getByText('Página no encontrada')).toBeVisible();
     await expect(page.locator('main a[href="/"]')).toHaveText('Volver al inicio');
+  });
+
+  test('favicon.ico responde 200 y /img + /og llevan Cache-Control público', async ({
+    request,
+  }) => {
+    const favicon = await request.get('/favicon.ico');
+    expect(favicon.status()).toBe(200);
+    expect(favicon.headers()['content-type']).toContain('image/x-icon');
+
+    for (const assetPath of ['/og/web.jpg', '/img/logo-1080.webp']) {
+      const res = await request.get(assetPath);
+      expect(res.status()).toBe(200);
+      expect(res.headers()['cache-control']).toContain('max-age=604800');
+    }
   });
 });
 

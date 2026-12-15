@@ -14,7 +14,9 @@
     "concerts.home.last": "Último concierto",
     "concerts.home.all": "Ver todos los conciertos",
     "concerts.detail.gallery": "Ver la galería",
-    "concerts.seo.description": "Conciertos de A-49, banda de rock alternativo, funk y punk de Sevilla: próximas fechas con entradas y calendario, y conciertos anteriores con su cartel."
+    "concerts.detail.past": "Concierto ya celebrado",
+    "concerts.seo.description": "Conciertos de A-49, banda de rock alternativo, funk y punk de Sevilla: próximas fechas con entradas y calendario, y conciertos anteriores con su cartel.",
+    "concerts.seo.description.past": "Conciertos de A-49, banda de rock alternativo, funk y punk de Sevilla: historial de conciertos celebrados con su cartel y calendario para próximas fechas."
   },
   "en": {}
 }

@@ -32,6 +32,7 @@ const hasConcerts = upcoming.length > 0 || past.length > 0;
       label={uiText('ui.concerts.upcoming', locale)}
       items={upcoming}
       locale={locale}
+      eagerFirst={level === 1 && upcoming.length > 0}
     />
     <EventList
       variant="past"
@@ -39,6 +40,7 @@ const hasConcerts = upcoming.length > 0 || past.length > 0;
       label={uiText('ui.concerts.past', locale)}
       items={past}
       locale={locale}
+      eagerFirst={level === 1 && upcoming.length === 0}
     />
     <slot />
   </Section>

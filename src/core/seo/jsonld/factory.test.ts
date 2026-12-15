@@ -161,7 +161,10 @@ describe('MusicEvent', () => {
 
   it('la banda va primero, enlazada por @id, también si el cartel la escribe "A49"', () => {
     const node = factory.create('MusicEvent', { ...malandar, performers: ['Sierpes', 'A49'] });
-    expect(node.performer).toEqual([{ '@id': BAND }, { '@type': 'MusicGroup', name: 'Sierpes' }]);
+    expect(node.performer).toEqual([
+      { '@type': 'MusicGroup', '@id': BAND, name: 'A-49' },
+      { '@type': 'MusicGroup', name: 'Sierpes' },
+    ]);
   });
 
   it('traduce cada event_status del modelo a su URL de schema.org', () => {
