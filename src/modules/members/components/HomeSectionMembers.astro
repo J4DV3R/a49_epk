@@ -5,14 +5,15 @@
  * El slot final permite insertar "El primer paso" (`<HomeSectionPress />`) dentro de `#escenario`,
  * igual que en `main:index.html`.
  */
-import { reveal } from '@ui/attrs';
 import Lines from '@ui/Lines.astro';
 import Photo from '@ui/Photo.astro';
 import type { PortraitProps } from '@ui/Portrait.astro';
 import PortraitGrid from '@ui/PortraitGrid.astro';
 import Row from '@ui/Row.astro';
 import Section from '@ui/Section.astro';
+import { resolveLocale } from '@ui/text';
 import type { StaticImage } from '@ui/types';
+import RichText from '@ui/RichText.astro';
 
 export interface SectionParagraphCopy {
   text: string;
@@ -42,10 +43,15 @@ interface Props {
 }
 
 const { band, six, sound, stage, portraits, level = 2 } = Astro.props;
+const locale = resolveLocale(Astro.currentLocale);
 const BandHeading = level === 1 ? 'h1' : 'h2';
 const delay = (step: number) => Math.round(step * 100) / 100;
 const soundLeft = sound.paragraphs.slice(0, 2);
 const soundRight = sound.paragraphs[2];
+const bandTitle = band.title.replace(/\n/g, ' ');
+const sixTitle = six.title.replace(/\n/g, ' ');
+const soundTitle = sound.title.replace(/\n/g, ' ');
+const stageTitle = stage.title.replace(/\n/g, ' ');
 ---
 
 <Section id={band.id} rays="below">
@@ -54,9 +60,13 @@ const soundRight = sound.paragraphs[2];
   </BandHeading>
   <Row align="start" space="sm">
     {band.paragraphs.map((paragraph, index) => (
-      <p {...reveal(delay((index + 1) * 0.1), paragraph.lead ? 'lead' : undefined)}>
-        {paragraph.text}
-      </p>
+      <RichText
+        text={paragraph.text}
+        title={bandTitle}
+        locale={locale}
+        reveal={delay((index + 1) * 0.1)}
+        lead={paragraph.lead}
+      />
     ))}
   </Row>
   <Photo
@@ -78,9 +88,13 @@ const soundRight = sound.paragraphs[2];
   </h2>
   <Row align="start" space="md">
     {six.paragraphs.map((paragraph, index) => (
-      <p {...reveal(index === 0 ? true : delay(index * 0.1), paragraph.lead ? 'lead' : undefined)}>
-        {paragraph.text}
-      </p>
+      <RichText
+        text={paragraph.text}
+        title={sixTitle}
+        locale={locale}
+        reveal={index === 0 ? true : delay(index * 0.1)}
+        lead={paragraph.lead}
+      />
     ))}
   </Row>
   <Photo
@@ -101,14 +115,24 @@ const soundRight = sound.paragraphs[2];
   <Row align="start" space="lg">
     <div>
       {soundLeft.map((paragraph, index) => (
-        <p
-          {...reveal(index === 0 ? true : delay(index * 0.1), paragraph.lead ? 'lead' : undefined)}
-        >
-          {paragraph.text}
-        </p>
+        <RichText
+          text={paragraph.text}
+          title={soundTitle}
+          locale={locale}
+          reveal={index === 0 ? true : delay(index * 0.1)}
+          lead={paragraph.lead}
+        />
       ))}
     </div>
-    {soundRight && <p {...reveal(0.2, soundRight.lead ? 'lead' : undefined)}>{soundRight.text}</p>}
+    {soundRight && (
+      <RichText
+        text={soundRight.text}
+        title={soundTitle}
+        locale={locale}
+        reveal={0.2}
+        lead={soundRight.lead}
+      />
+    )}
   </Row>
   <Photo
     image={sound.image}
@@ -128,9 +152,13 @@ const soundRight = sound.paragraphs[2];
         <Lines text={stage.title} />
       </h2>
       {stage.paragraphs.map((paragraph, index) => (
-        <p {...reveal(delay((index + 1) * 0.1), paragraph.lead ? 'lead' : undefined)}>
-          {paragraph.text}
-        </p>
+        <RichText
+          text={paragraph.text}
+          title={stageTitle}
+          locale={locale}
+          reveal={delay((index + 1) * 0.1)}
+          lead={paragraph.lead}
+        />
       ))}
     </div>
     <Photo
@@ -144,7 +172,14 @@ const soundRight = sound.paragraphs[2];
     />
   </Row>
 
-  <p {...reveal(true, 'lead space-block measure-wide')}>{stage.instruments}</p>
+  <RichText
+    text={stage.instruments}
+    title={stageTitle}
+    locale={locale}
+    reveal={true}
+    lead
+    class="space-block measure-wide"
+  />
   <PortraitGrid portraits={portraits} space="2xl" />
   <slot />
 </Section>

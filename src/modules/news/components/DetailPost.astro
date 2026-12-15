@@ -14,6 +14,7 @@ import { JsonLdFactory } from '@core/seo/jsonld/factory';
 import Actions from '@ui/Actions.astro';
 import Button from '@ui/Button.astro';
 import Photo from '@ui/Photo.astro';
+import RichText from '@ui/RichText.astro';
 import Section from '@ui/Section.astro';
 import { uiText } from '@ui/text';
 import SiteLayout from '../../../layouts/SiteLayout.astro';
@@ -92,7 +93,13 @@ const jsonld = date
       )}
       <div class="post-body">
         {paragraphs.map((paragraph, index) => (
-          <p class={index === 0 ? 'lead reveal' : 'reveal'}>{paragraph}</p>
+          <RichText
+            text={paragraph}
+            title={title}
+            locale={locale}
+            reveal={true}
+            lead={index === 0}
+          />
         ))}
       </div>
     </article>

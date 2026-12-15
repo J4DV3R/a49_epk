@@ -1,5 +1,6 @@
 import { inLocale } from '@core/content/localized';
 import type { PageView } from '@core/content/view';
+import { parseYoutubeId } from '@core/content/youtube';
 import { formatDate } from '@core/domain/dates';
 import { isPublished } from '@core/domain/visibility';
 import type { Press } from './schema';
@@ -10,6 +11,7 @@ export function mentionView(item: Press, view: PageView) {
   return {
     id: item.id,
     href: item.url,
+    youtubeId: parseYoutubeId(item.url),
     citeLabel: `${item.outlet}, ${item.title}`,
     date: item.published_on
       ? { iso: item.published_on, label: formatDate(item.published_on, locale, 'long') }

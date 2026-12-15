@@ -15,6 +15,7 @@ import { pageDescription, pageTitle } from '@core/pages';
 import Actions from '@ui/Actions.astro';
 import Button from '@ui/Button.astro';
 import CopyButton from '@ui/CopyButton.astro';
+import RichText from '@ui/RichText.astro';
 import Section from '@ui/Section.astro';
 import SiteLayout from '../../../layouts/SiteLayout.astro';
 import { epkContent } from '../content';
@@ -61,7 +62,7 @@ const details = (file: EpkFile) =>
           </h2>
           <div id={bio.id} class="bio-text">
             {bio.paragraphs.map((paragraph) => (
-              <p>{paragraph}</p>
+              <RichText text={paragraph} title={bio.title} locale={locale} />
             ))}
           </div>
           <Actions>
@@ -126,7 +127,7 @@ const details = (file: EpkFile) =>
     margin-bottom: 8px;
   }
 
-  .bio-text p {
+  .bio-text :global(p) {
     margin: 0 0 1em;
   }
 

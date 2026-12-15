@@ -5,20 +5,26 @@
  * (petición del usuario 2026-12-10: la cita de portada, con su imagen). Lo que se pase en el slot
  * (el botón de la portada) va bajo la cita.
  */
+import type { Locale } from '@core/i18n/locales';
 import Photo from '@ui/Photo.astro';
 import Quote from '@ui/Quote.astro';
 import Row from '@ui/Row.astro';
+import { resolveLocale } from '@ui/text';
+import YouTubeEmbed from '@ui/YouTubeEmbed.astro';
 import type { MentionView } from '../view';
 
 interface Props {
   mention: MentionView;
   /** Retraso del revelado de la cita. */
   delay?: number;
+  locale?: Locale;
 }
 
-const { mention, delay = 0.1 } = Astro.props;
-const Wrapper = mention.photo ? Row : 'div';
-const wrapperProps = mention.photo ? { space: '2xl' as const } : {};
+const { mention, delay = 0.1, locale: override } = Astro.props;
+const locale = resolveLocale(Astro.currentLocale, override);
+const hasMedia = Boolean(mention.youtubeId || mention.photo);
+const Wrapper = hasMedia ? Row : 'div';
+const wrapperProps = hasMedia ? { space: '2xl' as const } : {};
 ---
 
 <Wrapper {...wrapperProps}>
@@ -46,15 +52,28 @@ const wrapperProps = mention.photo ? { space: '2xl' as const } : {};
     )}
     <slot />
   </div>
-  {mention.photo && (
-    <Photo
-      image={mention.photo.image}
-      alt={mention.photo.alt}
-      ratio="16:9"
+  {mention.youtubeId ? (
+    <YouTubeEmbed
+      id={mention.youtubeId}
+      url={mention.href}
+      title={mention.citeLabel}
+      poster={mention.photo}
+      locale={locale}
       frame
       reveal="rise"
       media
-      sizes="(max-width: 820px) 92vw, (max-width: 1240px) 46vw, 560px"
     />
+  ) : (
+    mention.photo && (
+      <Photo
+        image={mention.photo.image}
+        alt={mention.photo.alt}
+        ratio="16:9"
+        frame
+        reveal="rise"
+        media
+        sizes="(max-width: 820px) 92vw, (max-width: 1240px) 46vw, 560px"
+      />
+    )
   )}
 </Wrapper>

@@ -1,0 +1,43 @@
+---
+/**
+ * Texto enriquecido mínimo: divide líneas que contengan exclusivamente un enlace de YouTube y
+ * pinta allí el reproductor bajo demanda (`<YouTubeEmbed>`), dejando intacto el texto normal.
+ */
+import { splitTextWithYoutube } from '@core/content/youtube';
+import type { Locale } from '@core/i18n/locales';
+import { cx, reveal as revealAttrs } from './attrs';
+import type { Reveal } from './types';
+import YouTubeEmbed from './YouTubeEmbed.astro';
+
+interface Props {
+  text: string;
+  title: string;
+  locale?: Locale;
+  class?: string | undefined;
+  reveal?: Reveal | undefined;
+  lead?: boolean | undefined;
+}
+
+const { text, title, locale, class: className, reveal, lead } = Astro.props;
+const segments = splitTextWithYoutube(text);
+const paragraphClass = cx(lead && 'lead', className);
+---
+
+{segments.map((segment) =>
+  segment.type === 'text' ? (
+    reveal !== undefined ? (
+      <p {...revealAttrs(reveal, paragraphClass)}>{segment.text}</p>
+    ) : (
+      <p class={paragraphClass}>{segment.text}</p>
+    )
+  ) : (
+    <YouTubeEmbed
+      id={segment.id}
+      url={segment.url}
+      title={title}
+      locale={locale}
+      frame
+      space="md"
+    />
+  ),
+)}
