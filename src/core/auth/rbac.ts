@@ -38,6 +38,11 @@ const ROLE_PERMISSIONS: Readonly<Record<Role, Readonly<Record<string, ReadonlySe
   },
 };
 
+/** Recurso RBAC de un módulo del panel: `newsletter` y `subscribers` tienen el suyo; el resto es `content`. */
+export function moduleResource(key: string): string {
+  return key === 'newsletter' || key === 'subscribers' ? key : 'content';
+}
+
 export class A49AccessPolicy implements AccessPolicy {
   can(principal: Principal, action: string, resource: string): boolean {
     if (principal.state === 'pending_2fa') return false;

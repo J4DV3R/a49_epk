@@ -1,4 +1,5 @@
 import type { MiddlewareHandler } from 'astro';
+import { SAFE_METHODS } from './methods';
 import { API_HEADERS, withApiHeaders } from './responses';
 
 /**
@@ -51,11 +52,16 @@ export function parseBackendEnabled(
   value: string | undefined,
   warn: (message: string) => void = (message) => console.warn(message),
 ): boolean {
+  return parseFlag(value, () =>
+    warn('[backend] BACKEND_ENABLED no es "true" ni "false": el backend queda apagado'),
+  );
+}
+
+/** Interruptor booleano de entorno: solo `true` enciende; cualquier otro valor no vacío avisa. */
+function parseFlag(value: string | undefined, onInvalid: () => void): boolean {
   const normalized = (value ?? '').trim().toLowerCase();
   if (normalized === 'true') return true;
-  if (normalized !== '' && normalized !== 'false') {
-    warn('[backend] BACKEND_ENABLED no es "true" ni "false": el backend queda apagado');
-  }
+  if (normalized !== '' && normalized !== 'false') onInvalid();
   return false;
 }
 
@@ -83,12 +89,9 @@ export function parsePublicFormsEnabled(
   value: string | undefined,
   warn: (message: string) => void = (message) => console.warn(message),
 ): boolean {
-  const normalized = (value ?? '').trim().toLowerCase();
-  if (normalized === 'true') return true;
-  if (normalized !== '' && normalized !== 'false') {
-    warn('[backend] PUBLIC_FORMS_ENABLED no es "true" ni "false": los formularios quedan apagados');
-  }
-  return false;
+  return parseFlag(value, () =>
+    warn('[backend] PUBLIC_FORMS_ENABLED no es "true" ni "false": los formularios quedan apagados'),
+  );
 }
 
 function textResponse(status: number, body: string): Response {
@@ -135,8 +138,6 @@ export function noStoreForBackend(): MiddlewareHandler {
     return isBackendPath(context.url.pathname) ? withApiHeaders(response) : response;
   };
 }
-
-const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 /**
  * Petición que modifica datos enviada desde otro sitio. Como `security.checkOrigin` de Astro,

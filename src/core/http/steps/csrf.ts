@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { ForbiddenError } from '../errors';
+import { SAFE_METHODS } from '../methods';
 import type { PipelineContext, Step } from '../pipeline';
 import { principalSlot } from './auth';
 
@@ -14,8 +15,6 @@ import { principalSlot } from './auth';
  * `token: false` solo se comprueba el origen (formularios públicos sin sesión).
  */
 export const CSRF_HEADER = 'X-CSRF-Token';
-
-const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 type ExpectedToken = (
   ctx: PipelineContext,

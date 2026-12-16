@@ -1,5 +1,5 @@
 import { auditStep, getAuthRuntime, requireAuth, requireRole } from '@core/auth';
-import { protectRepository } from '@core/auth/rbac';
+import { moduleResource, protectRepository } from '@core/auth/rbac';
 import { NotFoundError } from '@core/http/errors';
 import { pipeline, type PipelineContext } from '@core/http/pipeline';
 import { json } from '@core/http/responses';
@@ -17,19 +17,15 @@ function moduleKeyOf(ctx: PipelineContext): string {
   return key;
 }
 
-function resourceOf(key: string): string {
-  return key === 'newsletter' || key === 'subscribers' ? key : 'content';
-}
-
 /** Lista los registros de un módulo registrado (panel). */
 export const GET = pipeline(
   authUser,
-  requireRole('read', (ctx) => resourceOf(moduleKeyOf(ctx))),
+  requireRole('read', (ctx) => moduleResource(moduleKeyOf(ctx))),
 )(async (ctx) => {
   const key = moduleKeyOf(ctx);
   const mod = registry.get(key);
   if (!mod) throw new NotFoundError();
-  const repo = protectRepository(mod.repository, authUser.get(ctx), resourceOf(key));
+  const repo = protectRepository(mod.repository, authUser.get(ctx), moduleResource(key));
   const items = await repo.list();
   return json({ items });
 });
@@ -37,7 +33,7 @@ export const GET = pipeline(
 /** Crea un registro nuevo en un módulo registrado, validado por el repositorio. */
 export const POST = pipeline(
   authUser,
-  requireRole('create', (ctx) => resourceOf(moduleKeyOf(ctx))),
+  requireRole('create', (ctx) => moduleResource(moduleKeyOf(ctx))),
   csrf(),
   auditStep(),
 )(async (ctx) => {
@@ -45,7 +41,7 @@ export const POST = pipeline(
   const mod = registry.get(key);
   if (!mod) throw new NotFoundError();
   const principal = authUser.get(ctx);
-  const repo = protectRepository(mod.repository, principal, resourceOf(key));
+  const repo = protectRepository(mod.repository, principal, moduleResource(key));
   const body = (await ctx.body()) as Record<string, unknown> | undefined;
   const item = (await repo.create(body as never)) as { id?: string };
   const id = typeof item?.id === 'string' ? item.id : null;

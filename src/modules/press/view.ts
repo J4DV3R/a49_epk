@@ -1,6 +1,6 @@
 import { inLocale } from '@core/content/localized';
 import type { PageView } from '@core/content/view';
-import { parseYoutubeId } from '@core/content/youtube';
+import { cleanYoutubeUrl, parseYoutubeId } from '@core/content/youtube';
 import { formatDate } from '@core/domain/dates';
 import { isPublished } from '@core/domain/visibility';
 import type { Press } from './schema';
@@ -13,7 +13,7 @@ export function mentionView(item: Press, view: PageView) {
     outlet: item.outlet,
     title: item.title,
     subtitle: item.subtitle ?? undefined,
-    href: item.url,
+    href: cleanYoutubeUrl(item.url) ?? item.url,
     youtubeId: parseYoutubeId(item.url),
     citeLabel: `${item.outlet}, ${item.title}`,
     date: item.published_on

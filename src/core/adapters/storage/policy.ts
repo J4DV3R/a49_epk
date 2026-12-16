@@ -4,6 +4,7 @@ import {
   PayloadTooLargeError,
   UnsupportedMediaTypeError,
 } from '../../http/errors';
+import { isRepoMediaPath } from '../../content/mediaPaths';
 import type { MediaKind, UploadInput } from './types';
 
 /**
@@ -93,14 +94,9 @@ export function newMediaId(): string {
 
 const VERSION_PATTERN = /^[0-9a-z]+(?:[.-][0-9a-z]+)*$/;
 
-const IMAGE_PATH =
-  /^src\/assets\/media\/\d{4}\/[a-z0-9]+-[a-z0-9]+(?:-[a-z0-9]+)*\.(?:jpg|png|webp|avif)$/;
-const DOCUMENT_PATH =
-  /^public\/media\/docs\/[a-z0-9]+(?:-[a-z0-9]+)*-v[0-9a-z]+(?:[.-][0-9a-z]+)*\.(?:pdf|jpg|png)$/;
-
 /** La ruta está en una de las carpetas del panel y tiene la forma que generan estas reglas. */
 export function isAllowedPath(path: string): boolean {
-  return IMAGE_PATH.test(path) || DOCUMENT_PATH.test(path);
+  return isRepoMediaPath(path);
 }
 
 export function assertAllowedPath(path: string): void {
