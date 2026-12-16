@@ -296,6 +296,12 @@
     "credit": "@33spacioblanco",
     "variants": [
       {
+        "path": "/img/cartel-funclub-360.webp",
+        "width": 360,
+        "height": 509,
+        "avif": "/img/cartel-funclub-360.avif"
+      },
+      {
         "path": "/img/cartel-funclub-500.webp",
         "width": 500,
         "height": 707,
@@ -321,6 +327,12 @@
     },
     "credit": "@33spacioblanco",
     "variants": [
+      {
+        "path": "/img/cartel-malandar-360.webp",
+        "width": 360,
+        "height": 509,
+        "avif": "/img/cartel-malandar-360.avif"
+      },
       {
         "path": "/img/cartel-malandar-500.webp",
         "width": 500,
