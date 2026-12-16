@@ -1,5 +1,5 @@
 import { auditStep, getAuthRuntime, requireAuth, requireRole } from '@core/auth';
-import { protectRepository } from '@core/auth/rbac';
+import { moduleResource, protectRepository } from '@core/auth/rbac';
 import { NotFoundError } from '@core/http/errors';
 import { pipeline, type PipelineContext } from '@core/http/pipeline';
 import { json, noContent } from '@core/http/responses';
@@ -18,18 +18,14 @@ function paramsOf(ctx: PipelineContext): { key: string; id: string } {
   return { key, id };
 }
 
-function resourceOf(key: string): string {
-  return key === 'newsletter' || key === 'subscribers' ? key : 'content';
-}
-
 export const GET = pipeline(
   authUser,
-  requireRole('read', (ctx) => resourceOf(paramsOf(ctx).key)),
+  requireRole('read', (ctx) => moduleResource(paramsOf(ctx).key)),
 )(async (ctx) => {
   const { key, id } = paramsOf(ctx);
   const mod = registry.get(key);
   if (!mod) throw new NotFoundError();
-  const repo = protectRepository(mod.repository, authUser.get(ctx), resourceOf(key));
+  const repo = protectRepository(mod.repository, authUser.get(ctx), moduleResource(key));
   const item = await repo.get(id);
   if (!item) throw new NotFoundError();
   return json({ item });
@@ -37,7 +33,7 @@ export const GET = pipeline(
 
 export const PATCH = pipeline(
   authUser,
-  requireRole('update', (ctx) => resourceOf(paramsOf(ctx).key)),
+  requireRole('update', (ctx) => moduleResource(paramsOf(ctx).key)),
   csrf(),
   auditStep(),
 )(async (ctx) => {
@@ -45,7 +41,7 @@ export const PATCH = pipeline(
   const mod = registry.get(key);
   if (!mod) throw new NotFoundError();
   const principal = authUser.get(ctx);
-  const repo = protectRepository(mod.repository, principal, resourceOf(key));
+  const repo = protectRepository(mod.repository, principal, moduleResource(key));
   const body = (await ctx.body()) as Record<string, unknown> | undefined;
   const item = await repo.update(id, (body ?? {}) as never);
 
@@ -67,7 +63,7 @@ export const PATCH = pipeline(
 
 export const DELETE = pipeline(
   authUser,
-  requireRole('delete', (ctx) => resourceOf(paramsOf(ctx).key)),
+  requireRole('delete', (ctx) => moduleResource(paramsOf(ctx).key)),
   csrf(),
   auditStep(),
 )(async (ctx) => {
@@ -75,7 +71,7 @@ export const DELETE = pipeline(
   const mod = registry.get(key);
   if (!mod) throw new NotFoundError();
   const principal = authUser.get(ctx);
-  const repo = protectRepository(mod.repository, principal, resourceOf(key));
+  const repo = protectRepository(mod.repository, principal, moduleResource(key));
   await repo.delete(id);
 
   await getAuthRuntime().eventBus().emit('content.deleted', {

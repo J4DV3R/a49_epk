@@ -3,6 +3,13 @@
   "framework": "astro",
   "regions": ["fra1"],
   "crons": [{ "path": "/api/cron/daily", "schedule": "0 3 * * *" }],
+  "redirects": [
+    {
+      "source": "/:path((?!api(?:/|$)|admin(?:/|$)|_astro/|_vercel/|og/|fonts/|img/|media/|newsletter/)(?:[^/]+/)*[^/.]+)",
+      "destination": "/:path/",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/fonts/(.*)",

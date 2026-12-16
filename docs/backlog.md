@@ -503,7 +503,10 @@ Dos auditores (web publicada y código). Web: Lighthouse 100 en todo, sin enlace
   - **(hecho)** `createMedia` valida con `mediaCreateSchema` antes de `storage.put`; `sitePathSchema` prohíbe `..`.
   - **(hecho)** `users.invited` ya no guarda `email` en `audit_log.diff`.
   - **(hecho)** `public/favicon.ico` generado desde `favicon.png`; `Cache-Control` en `/img/(.*)` y `/og/(.*)` en `vercel.json`; primer cartel de `/conciertos` con carga `eager` y `fetchpriority="high"`.
-  - Pendientes menores web/docs: regex de rutas duplicadas; README desfasado; `/banda` sin barra no redirige.
+  - **(hecho, `fix/pulido-final`, 2026-12-16)** Duplicados unificados: rutas de media del panel en `core/content/mediaPaths.ts`, `SAFE_METHODS` en `core/http/methods.ts`, un solo `parseFlag` para `BACKEND_ENABLED` y `PUBLIC_FORMS_ENABLED`, y `moduleResource` en `core/auth/rbac.ts`.
+  - **(hecho, 2026-12-16)** README al día (panel encendido, fotos sin usar, YouTube, modo blanco, rutas).
+  - **(hecho, 2026-12-16)** `/banda` y demás páginas sin barra final redirigen con 308 a la canónica (`vercel.json`, probado en `src/core/vercel-redirects.test.ts`).
+  - **(hecho, 2026-12-16)** El enlace de los vídeos de YouTube sale limpio (`cleanYoutubeUrl`): sin `?si=` ni otros parámetros de seguimiento; conserva `t`.
 - **Contenido (decide el usuario)**: no hay forma de escuchar a la banda (ni vídeo); el dossier y el rider no llevan la web ni un contacto técnico; el dossier pesa 15 MB (recomprimible a 2–4 MB) y tiene "04" repetido; los textos mezclan estilos y personas.
 - **Descartado**: formato de fecha (decisión del usuario), bio corta, `startDate` sin hora (ADR-0002 §5), Instagram de los miembros, correo oculto, `/admin/login` (ya lleva `noindex`).
 
