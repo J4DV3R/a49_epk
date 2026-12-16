@@ -41,6 +41,14 @@ async function brandImage(id: string, fallback: Media, service: ContentService):
   return resolveMediaFile(found ?? fallback);
 }
 
+/**
+ * Si la imagen para compartir es la de siempre (la del logo, `public/og-image.jpg`) y no una
+ * subida desde el panel: solo esa lleva el fondo de conejos en `/og/web.jpg`.
+ */
+export function isDefaultShareImage(image: Media): boolean {
+  return image.path === DEFAULT_SHARE_IMAGE.path;
+}
+
 /** El logo, ya listo para la web (variantes). */
 export function brandLogo(service: ContentService = defaultContent): Promise<Media> {
   return brandImage(LOGO_MEDIA_ID, DEFAULT_LOGO, service);
