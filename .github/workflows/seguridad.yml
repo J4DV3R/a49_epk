@@ -49,6 +49,11 @@ jobs:
         with:
           languages: javascript-typescript
           queries: security-extended
+          # Las pruebas no llegan a la web: solo se analiza el código que se publica.
+          config: |
+            paths-ignore:
+              - '**/*.test.ts'
+              - tests/**
       - uses: github/codeql-action/analyze@v4
         with:
           category: seguridad-semanal

@@ -31,8 +31,10 @@ Resultado del 16-12-2026: los 102 ataques se bloquean; no hizo falta corregir na
 
 - **Dependencias**: OSV-Scanner sobre `package-lock.json`. Las vulnerabilidades revisadas y aceptadas
   están en `osv-scanner.toml`, cada una con su motivo y fecha de caducidad.
-- **Código**: CodeQL (`security-extended`). GitHub añade reglas con el tiempo; los avisos se ven en
-  Security → Code scanning.
+- **Código**: CodeQL (`security-extended`, sin los archivos de prueba). GitHub añade reglas con el
+  tiempo; los avisos se ven en Security → Code scanning. Primer análisis (16-12-2026): 4 falsos
+  positivos descartados allí con su motivo (SHA-1 que exige la API de Have I Been Pwned, SHA-256 de
+  tokens aleatorios, el resumen que escribe la revisión) y 2 en archivos de prueba.
 - **Web publicada**: `scripts/revision-seguridad.mjs` (unas 45 peticiones espaciadas): cabeceras,
   CSP estricta, cookies, correos en el HTML, archivos internos, mapas de código, HTTPS, que la API
   pide sesión y no abre CORS, que la tarea diaria pide clave y que los formularios siguen apagados.
