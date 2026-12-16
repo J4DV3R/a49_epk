@@ -45,6 +45,22 @@ export function youtubeWatchUrl(id: string): string {
   return `https://www.youtube.com/watch?v=${id}`;
 }
 
+const START_PATTERN = /^(?:\d+|(?:\d+h)?(?:\d+m)?(?:\d+s)?)$/;
+
+/**
+ * Enlace limpio a un vídeo de YouTube: `watch?v=<id>` sin parámetros de seguimiento (`si`,
+ * `feature`, `pp`, `utm_*`…). Conserva solo el minuto de inicio (`t` o `start`) si es válido.
+ * Devuelve `undefined` si la URL no es de YouTube.
+ */
+export function cleanYoutubeUrl(raw: string): string | undefined {
+  const id = parseYoutubeId(raw);
+  if (!id) return undefined;
+  const params = new URL(raw.trim()).searchParams;
+  const start = params.get('t') ?? params.get('start');
+  const watch = youtubeWatchUrl(id);
+  return start && START_PATTERN.test(start) ? `${watch}&t=${start}` : watch;
+}
+
 /**
  * Divide un bloque de texto en fragmentos de texto y vídeos de YouTube cuando una línea entera
  * contiene únicamente una URL de YouTube válida. Si no hay ninguna, devuelve el texto intacto.
@@ -66,7 +82,7 @@ export function splitTextWithYoutube(text: string): TextSegment[] {
     if (id) {
       foundYoutube = true;
       flush();
-      segments.push({ type: 'youtube', id, url: youtubeWatchUrl(id) });
+      segments.push({ type: 'youtube', id, url: cleanYoutubeUrl(line) ?? youtubeWatchUrl(id) });
     } else {
       buffer.push(line);
     }

@@ -8,6 +8,7 @@
 import { site } from '@core/config/site';
 import { inLocale } from '@core/content/localized';
 import { pageView } from '@core/content/view';
+import { cleanYoutubeUrl } from '@core/content/youtube';
 import { formatDate } from '@core/domain/dates';
 import type { ModulePageProps } from '@core/modules';
 import { pageDescription, pageTitle } from '@core/pages';
@@ -85,7 +86,7 @@ const chronicles = splitPublishedConcerts(concerts).past.flatMap((concert) => {
           ? {
               text: quoteText,
               citeLabel: `${mention.outlet}, ${mention.title}`,
-              citeHref: mention.url,
+              citeHref: cleanYoutubeUrl(mention.url) ?? mention.url,
             }
           : undefined,
     },

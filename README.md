@@ -1,8 +1,8 @@
 # A-49 · Web de la banda
 
 Web de A-49 hecha con [Astro](https://astro.build) y TypeScript. Las páginas públicas se generan
-estáticas; la API y el panel de administración son funciones de Vercel (región `fra1`), hoy apagadas
-(ver [Backend](#backend-base-de-datos-y-api)).
+estáticas; la API y el panel de administración son funciones de Vercel (región `fra1`). En producción está encendido el
+panel, sin formularios públicos (ver [Backend](#backend-base-de-datos-y-api)).
 
 ## Estructura
 
@@ -20,7 +20,7 @@ astro.config.ts       Configuración de Astro (Vercel, Preact, prefetch, idiomas
 drizzle.config.ts     Esquema y migraciones de la base de datos (src/core/db/)
 lighthouserc.json     Umbrales de Lighthouse CI (RNF-01)
 playwright.config.ts  Pruebas e2e a 1440, 1024, 768 y 375 px, y 1024×6000
-vercel.json           Cabeceras de seguridad, caché de fuentes y región
+vercel.json           Cabeceras de seguridad, caché, redirección a la barra final, cron y región
 .env.example          Variables de entorno previstas, sin valores
 ```
 
@@ -37,8 +37,9 @@ Para las partes con backend, copia `.env.example` a `.env` y rellena los valores
 
 ## Backend (base de datos y API)
 
-El backend está integrado pero apagado: mientras `BACKEND_ENABLED` no valga `true`, `/api/*` y
-`/admin/*` responden 404 y la web publicada es solo la parte estática.
+En producción el backend está encendido solo para el panel (desde el 11-12-2026). Mientras
+`BACKEND_ENABLED` no valga `true` (vistas previas sin esa variable, pruebas), `/api/*` y `/admin/*`
+responden 404 y la web es solo la parte estática.
 
 Hay un segundo interruptor, `PUBLIC_FORMS_ENABLED`, para los formularios públicos (contacto,
 contratación y newsletter). Sin él valiendo `true`, `/api/contact`, `/api/booking`,
@@ -77,8 +78,8 @@ envían (quedan en `audit_log` y en el log). Ninguna pantalla del panel depende 
   `npm run db:seed` carga las semillas de `src/core/content/seeds/` (se puede repetir sin duplicar).
 - **De dónde lee la web su contenido** (`src/core/content/source.ts`):
   - Con el backend apagado, de las semillas del repositorio: el build no necesita base de datos.
-    Así se construyen hoy producción, las vistas previas sin `BACKEND_ENABLED` y las pruebas.
-  - Con `BACKEND_ENABLED=true`, de la base de datos, que es donde guarda el panel. Así, al publicar
+    Así se construyen las vistas previas sin `BACKEND_ENABLED` y las pruebas.
+  - Con `BACKEND_ENABLED=true` (producción), de la base de datos, que es donde guarda el panel. Así, al publicar
     (deploy hook), la web lleva lo guardado. Cada colección se lee una vez por build.
   - **Antes de encender el backend**, carga las semillas en la base de datos (`npm run db:seed`):
     a partir de entonces el contenido vive allí y las semillas ya no se publican.
@@ -131,10 +132,13 @@ envían (quedan en `audit_log` y en el log). Ninguna pantalla del panel depende 
   - Las fotos van a `src/assets/media/<año>/` y el build genera sus versiones WebP y AVIF (de 400 a
     2000 px).
   - Los documentos van a `public/media/docs/` y se sirven tal cual en `/media/docs/…`.
-  - Si la base de datos apunta a una foto que no está en el repositorio, el build falla: nunca se
-    publica una foto rota.
-- **Migración 0006** (subidas por trozos, logo e imagen para compartir): hay que aplicarla en la base
-  de datos de producción con `npm run db:migrate` antes de usar estas funciones.
+  - Si la base de datos apunta a una foto que no está en el repositorio y alguna página la usa, el
+    build falla: nunca se publica una foto rota. Si no la usa nadie, se omite con un aviso en el log.
+- **Migración 0006** (subidas por trozos, logo e imagen para compartir): aplicada en producción el
+  11-12-2026. Una migración nueva se aplica igual, con `npm run db:migrate`, antes de publicar el
+  código que la usa.
+- **Sustituir un archivo** hace dos commits `media:` (subir el nuevo y, tras actualizar la base de
+  datos, borrar el anterior), así que lanza dos despliegues.
 
 ### Publicación y commits de media
 
@@ -175,6 +179,7 @@ Lighthouse CI en cada push, en cualquier rama, y en cada pull request.
 ## Publicación (Vercel)
 
 La web está publicada en Vercel, conectada al repositorio de GitHub `J4DV3R/a49_epk`: **https://whatthea49.vercel.app**
+(la dirección anterior, `a49epk.vercel.app`, redirige a esta).
 
 Cada `git push` a `main` la vuelve a publicar sola en uno o dos minutos; las demás ramas generan una
 vista previa con su propia dirección, sin tocar la web publicada. No hace falta activar GitHub Pages:
@@ -185,17 +190,18 @@ tener la misma web en dos direcciones solo confunde a Google.
 Vercel Cron llama cada día a las 03:00 UTC a `/api/cron/daily` (`vercel.json`). Es la única ruta de
 `/api` que funciona con el backend apagado, y solo responde si la petición lleva `CRON_SECRET`.
 
-- **Con el backend apagado** (hoy): solo lanza el deploy hook (`VERCEL_DEPLOY_HOOK_URL`) para volver
+- **Con el backend apagado**: solo lanza el deploy hook (`VERCEL_DEPLOY_HOOK_URL`) para volver
   a generar la web. Así, el día después de un concierto este pasa solo a "anteriores" y pierde las
   entradas y el botón de calendario, sin tocar nada.
-- **Con el backend encendido**: además borra los datos personales que han cumplido su plazo de
+- **Con el backend encendido** (producción): además borra los datos personales que han cumplido su plazo de
   conservación.
 - Las dos variables se configuran en Vercel (**Project → Settings → Environment Variables**), nunca en
   el repositorio. Sin `VERCEL_DEPLOY_HOOK_URL` el cron responde bien, pero no reconstruye nada.
 
 ## Añadir un concierto (sin panel)
 
-Mientras el backend esté apagado, el contenido sale de las semillas de `src/core/content/seeds/`. Un
+En producción los conciertos se añaden desde el panel (`/admin`). Esto es solo para el backend
+apagado (vistas previas y pruebas), donde el contenido sale de las semillas de `src/core/content/seeds/`. Un
 concierto nuevo es un registro en `concerts.json`; su sala va en `venues.json` y su cartel en
 `media.json` (con los archivos en `public/img/`). Al subirlo a `main`, la web se publica sola.
 
@@ -220,6 +226,28 @@ Google solo destaca los conciertos futuros.
   - Algunas fotos tienen también versión AVIF (campo `avif` en `media.json`, por ejemplo `grupo-bosque-bn-800.avif`). El navegador la prefiere a la WebP, así que si solo cambias la WebP seguirá viéndose la foto antigua: genera también las AVIF. Las pruebas comprueban que existen y que tienen las mismas medidas, no que sean la misma foto.
 - Documentos del EPK (`public/media/docs/`): PDF sin el correo escrito (las pruebas lo comprueban). Al sustituir uno, actualiza su `size` en `media.json`.
 - Fuentes (`public/fonts/`): se guardan un año en el navegador. Si alguna vez cambias una, ponle otro nombre al archivo y actualízalo en `src/styles/fonts.css`.
+
+## Vídeos de YouTube
+
+- En los textos del panel (párrafos de los bloques, noticias, EPK), una línea que solo contiene un enlace
+  de YouTube se muestra como reproductor. En prensa, igual con una mención cuyo enlace es de YouTube.
+- El reproductor (`youtube-nocookie.com`) no se carga hasta que se pulsa. Antes solo se ve la
+  portada: la foto de la mención o, si no tiene, la miniatura de YouTube (`i.ytimg.com`).
+- El enlace sale limpio (`youtube.com/watch?v=…`), sin los parámetros que YouTube añade al
+  compartir (`?si=…`). Solo se conserva el minuto de inicio (`t`).
+
+## Modo blanco
+
+El botón fijo de arriba alterna entre el tema oscuro (el de siempre) y el modo blanco. La preferencia
+se guarda en el navegador (`localStorage`, clave `a49-theme`), sin cookies. Sin JavaScript el botón
+no aparece y la web se ve en oscuro.
+
+## Rutas sin barra final
+
+Las páginas tienen su dirección canónica con barra final (`/banda/`). `vercel.json` redirige con un
+308 las direcciones sin ella (`/banda` → `/banda/`), salvo `/api`, `/admin`, los recursos (`/_astro`,
+`/img`, `/og`, `/fonts`, `/media`), los enlaces del boletín y los archivos con extensión. Lo prueba
+`src/core/vercel-redirects.test.ts`.
 
 ## Correo
 

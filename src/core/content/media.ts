@@ -5,6 +5,7 @@ import type { Id } from '@core/domain/types';
 import { content as defaultContent, type ContentService } from './ContentService';
 import { positiveIntSchema, sitePathSchema, slugId, trimmedText } from './fields';
 import { localized } from './localized';
+import { isRepoMediaPath } from './mediaPaths';
 import { resolveMediaFile } from './mediaFiles';
 
 const CSS_FILTER_FN =
@@ -24,13 +25,10 @@ export const mediaVariantSchema = z.strictObject({
   avif: sitePathSchema.regex(/\.avif$/, 'Ruta .avif').optional(),
 });
 
-const REPO_MEDIA_PATH_PATTERN =
-  /^(?:src\/assets\/media\/\d{4}\/[a-z0-9]+-[a-z0-9]+(?:-[a-z0-9]+)*\.(?:jpg|png|webp|avif)|public\/media\/docs\/[a-z0-9]+(?:-[a-z0-9]+)*-v[0-9a-z]+(?:[.-][0-9a-z]+)*\.(?:pdf|jpg|png))$/;
-
 /** Rutas públicas existentes (`/img/…`) o rutas de subida del panel (ADR-0002 §1.2). */
 export const mediaPathSchema = z.union([
   sitePathSchema,
-  z.string().regex(REPO_MEDIA_PATH_PATTERN, 'Ruta de media no permitida'),
+  z.string().refine(isRepoMediaPath, 'Ruta de media no permitida'),
 ]);
 
 const mediaFields = {
