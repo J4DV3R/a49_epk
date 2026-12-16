@@ -21,6 +21,12 @@
   transform: none;
 }
 
+/* Solo desplazamiento, sin fundido: para lo principal de la página (LCP), que así se pinta al
+   cargar y no al acabar la animación. */
+.js .reveal.reveal-move {
+  opacity: 1;
+}
+
 .js .reveal.above {
   transform: translateY(calc(-1 * var(--reveal-shift)));
 }
