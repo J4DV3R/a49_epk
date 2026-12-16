@@ -1,0 +1,30 @@
+# Excepciones de la revisión semanal de dependencias (OSV-Scanner, .github/workflows/seguridad.yml).
+#
+# Solo vulnerabilidades revisadas a mano que no se pueden explotar en esta web, cada una con su
+# motivo y una fecha de caducidad: al caducar, la revisión vuelve a avisar y hay que mirarla otra
+# vez (actualizar la dependencia o renovar la excepción con su motivo). Detalle en docs/seguridad.md.
+
+[[IgnoredVulns]]
+id = "GHSA-4x64-245j-54h4"
+ignoreUntil = 2027-03-16
+reason = "css-what (vía astro → svgo y @astrojs/preact): solo se usa al generar la web, con los SVG y estilos del propio proyecto; nunca procesa datos de visitantes. Se quita cuando Astro actualice svgo."
+
+[[IgnoredVulns]]
+id = "GHSA-2xp8-p559-r942"
+ignoreUntil = 2027-03-16
+reason = "css-what: desbordamiento de pila con selectores anidados. Mismo caso: solo en el build, con selectores propios."
+
+[[IgnoredVulns]]
+id = "GHSA-9j36-46c5-8qff"
+ignoreUntil = 2027-03-16
+reason = "css-what: desbordamiento de pila al serializar. Mismo caso: solo en el build, con selectores propios."
+
+[[IgnoredVulns]]
+id = "GHSA-67mh-4wv8-2f99"
+ignoreUntil = 2027-03-16
+reason = "esbuild 0.18 (vía drizzle-kit, dependencia de desarrollo): el fallo afecta al servidor de desarrollo de esbuild, que este proyecto no usa; drizzle-kit solo genera migraciones en local."
+
+[[IgnoredVulns]]
+id = "GHSA-c6wh-w8c3-cv3g"
+ignoreUntil = 2027-03-16
+reason = "glob 7 (vía @lhci/cli → chrome-launcher → rimraf, dependencia de desarrollo): solo borra carpetas temporales de Lighthouse en la CI, sin patrones que vengan de fuera."

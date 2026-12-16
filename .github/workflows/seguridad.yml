@@ -1,0 +1,108 @@
+name: Seguridad semanal
+
+# Revisión de seguridad automática (docs/seguridad.md):
+# - dependencias: vulnerabilidades nuevas en las librerías (OSV-Scanner, con las excepciones
+#   revisadas de osv-scanner.toml);
+# - código: análisis estático de GitHub (CodeQL), que estrena reglas con el tiempo;
+# - web publicada: cabeceras, CSP, archivos expuestos y accesos del panel
+#   (scripts/revision-seguridad.mjs).
+# Los ataques simulados (src/core/security) van en la CI normal, en cada subida.
+# Si algo falla en la revisión programada, se abre (o se actualiza) una incidencia.
+
+on:
+  schedule:
+    - cron: '17 6 * * 1' # lunes, 06:17 UTC
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/seguridad.yml
+      - osv-scanner.toml
+      - scripts/revision-seguridad.mjs
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seguridad-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dependencias:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: OSV-Scanner
+        uses: google/osv-scanner-action/osv-scanner-action@v2.7.1
+        with:
+          scan-args: |-
+            --config=osv-scanner.toml
+            --lockfile=package-lock.json
+
+  codigo:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: seguridad-semanal
+      - name: Avisos abiertos del análisis de código
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          alerts=$(gh api "repos/${GITHUB_REPOSITORY}/code-scanning/alerts?state=open&per_page=100" \
+            --jq '[.[] | select(.rule.security_severity_level != null or .rule.severity == "error")] | length')
+          echo "Avisos abiertos: ${alerts}"
+          if [ "${alerts}" -gt 0 ]; then
+            echo "::error::Hay ${alerts} avisos de seguridad abiertos en Security → Code scanning"
+            exit 1
+          fi
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Web publicada
+        run: |
+          code=0
+          node scripts/revision-seguridad.mjs https://whatthea49.vercel.app || code=$?
+          if [ "${code}" = 2 ]; then
+            echo "::warning::El cortafuegos de Vercel frenó la revisión: sin conclusión esta semana"
+            exit 0
+          fi
+          exit "${code}"
+
+  aviso:
+    needs: [dependencias, codigo, web]
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Abrir o actualizar la incidencia
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          title="Revisión de seguridad semanal: hay avisos"
+          body="La revisión de seguridad del $(date -u +%d-%m-%Y) ha encontrado algo. Detalle: ${RUN_URL}
+
+          Qué hacer: docs/seguridad.md, apartado «Si salta un aviso»."
+          number=$(gh issue list --state open --search "in:title \"${title}\"" --json number --jq '.[0].number // empty')
+          if [ -n "${number}" ]; then
+            gh issue comment "${number}" --body "${body}"
+          else
+            gh issue create --title "${title}" --body "${body}"
+          fi
