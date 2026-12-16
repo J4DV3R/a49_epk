@@ -10,6 +10,7 @@
   --red: #fd0604;
   --red-soft: #ff3131;
   --red-btn: #d40000; /* fondo de botones con texto blanco (contraste AA) */
+  --pattern: #5a5a5a; /* trazos de los conejos del fondo (base.css) */
   --on-red: #ffffff; /* texto e iconos sobre botones rojos */
   --on-photo: #ffffff; /* texto e iconos sobre foto o velo oscuro */
   --line: rgba(253, 6, 4, 0.55);
@@ -75,6 +76,7 @@
   --red: #d40000;
   --red-soft: #c20000;
   --red-btn: #c40000;
+  --pattern: #a5a5a5;
   --on-red: #ffffff;
   --on-photo: #ffffff;
   --line: rgba(212, 0, 0, 0.45);

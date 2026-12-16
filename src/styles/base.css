@@ -21,6 +21,34 @@ body {
   overflow-x: hidden;
 }
 
+/* Fondo de conejos (los del logo y los carteles de Malandar y Fun Club, solo sus trazos). La
+   baldosa es una máscara: el color sale de `--pattern`, así sirve en los dos temas. Va fija
+   detrás del contenido y no recibe clics. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--pattern);
+  -webkit-mask: url('/img/patron-conejos.webp') 0 0 / 990px 560px repeat;
+  mask: url('/img/patron-conejos.webp') 0 0 / 990px 560px repeat;
+}
+
+/* En pantallas estrechas, conejos al 70 %. */
+@media (max-width: 600px) {
+  body::before {
+    -webkit-mask-size: 693px 392px;
+    mask-size: 693px 392px;
+  }
+}
+
+@media print {
+  body::before {
+    display: none;
+  }
+}
+
 a {
   color: var(--fg);
   text-decoration-color: var(--red);
