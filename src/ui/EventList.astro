@@ -40,7 +40,10 @@ interface Props {
   items: readonly EventItem[];
   id?: string;
   locale?: Locale;
-  /** En `/conciertos`, el primer cartel visible es el LCP y debe cargarse sin diferir. */
+  /**
+   * En `/conciertos`, el primer cartel visible es el LCP: se carga sin diferir y su concierto
+   * entra solo con el desplazamiento, sin fundido (`reveal-move`), para que se pinte enseguida.
+   */
   eagerFirst?: boolean;
 }
 
@@ -54,7 +57,7 @@ const past = variant === 'past';
     <p class="eyebrow reveal">{label}</p>
     <ul class="gigs">
       {items.map(({ date, venue, city, href, poster, tickets }, index) => (
-        <li class={cx('gig', 'reveal', past && 'past')}>
+        <li class={cx('gig', 'reveal', past && 'past', eagerFirst && index === 0 && 'reveal-move')}>
           {poster && href && (
             <a class="poster" href={href} tabindex="-1" aria-hidden="true">
               <Picture
