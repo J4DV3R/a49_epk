@@ -30,7 +30,7 @@ function dilate(mask: Uint8Array, width: number, height: number, radius: number)
     for (let x = 0; x < width; x++) {
       let on = 0;
       for (let k = Math.max(0, x - radius); k <= Math.min(width - 1, x + radius) && !on; k++) {
-        on = mask[y * width + k];
+        on = mask[y * width + k] ?? 0;
       }
       rows[y * width + x] = on;
     }
@@ -40,7 +40,7 @@ function dilate(mask: Uint8Array, width: number, height: number, radius: number)
     for (let y = 0; y < height; y++) {
       let on = 0;
       for (let k = Math.max(0, y - radius); k <= Math.min(height - 1, y + radius) && !on; k++) {
-        on = rows[k * width + x];
+        on = rows[k * width + x] ?? 0;
       }
       out[y * width + x] = on;
     }
@@ -69,7 +69,7 @@ function background(drawn: Uint8Array, width: number, height: number): Uint8Arra
     visit(y * width + width - 1);
   }
   while (head < tail) {
-    const i = queue[head++];
+    const i = queue[head++] ?? 0;
     const x = i % width;
     if (x > 0) visit(i - 1);
     if (x < width - 1) visit(i + 1);
@@ -91,7 +91,7 @@ export async function withRabbitPattern(image: Buffer, pattern: Buffer): Promise
   const size = OG_WIDTH * OG_HEIGHT;
   const ink = new Uint8Array(size);
   for (let i = 0; i < size; i++) {
-    ink[i] = Math.max(rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]) > INK ? 1 : 0;
+    ink[i] = Math.max(rgb[i * 3] ?? 0, rgb[i * 3 + 1] ?? 0, rgb[i * 3 + 2] ?? 0) > INK ? 1 : 0;
   }
   const free = await sharp(
     background(dilate(ink, OG_WIDTH, OG_HEIGHT, MARGIN), OG_WIDTH, OG_HEIGHT),
@@ -117,7 +117,7 @@ export async function withRabbitPattern(image: Buffer, pattern: Buffer): Promise
       const tx = (((x - TILE_OFFSET_X) % TILE_WIDTH) + TILE_WIDTH) % TILE_WIDTH;
       const i = y * OG_WIDTH + x;
       layer[i * 4] = layer[i * 4 + 1] = layer[i * 4 + 2] = GRAY;
-      layer[i * 4 + 3] = Math.round((tile[ty * TILE_WIDTH + tx] * free[i]) / 255);
+      layer[i * 4 + 3] = Math.round(((tile[ty * TILE_WIDTH + tx] ?? 0) * (free[i] ?? 0)) / 255);
     }
   }
 

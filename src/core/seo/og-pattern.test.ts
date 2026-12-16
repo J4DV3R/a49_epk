@@ -11,7 +11,7 @@ async function pixels(image: Buffer) {
   const { data } = await sharp(image).raw().toBuffer({ resolveWithObject: true });
   return (x: number, y: number) => {
     const i = (y * OG_WIDTH + x) * 3;
-    return [data[i], data[i + 1], data[i + 2]];
+    return [data[i] ?? 0, data[i + 1] ?? 0, data[i + 2] ?? 0] as const;
   };
 }
 
