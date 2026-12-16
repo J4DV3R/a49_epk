@@ -7,13 +7,14 @@ import { pageView } from '@core/content/view';
 import { isItemVisible } from '@core/domain/visibility';
 import { DEFAULT_LOCALE } from '@core/i18n/locales';
 import { concertOgImage } from '@core/seo/og-image';
+import { PATTERN_PATH } from '@core/seo/og-pattern';
 import { listConcerts, type Concert } from '@modules/concerts/schema';
 import { concertPoster } from '@modules/concerts/view';
 
 /**
  * Imagen OG de cada concierto publicado con cartel (RF-41): `/og/conciertos/<slug>.jpg`. Se genera
  * en el build a partir del archivo original del cartel (de `public/` o subido desde el panel) y
- * del logo de la biblioteca (el build corre en la raíz del repo).
+ * del logo de la biblioteca, con el fondo de conejos (el build corre en la raíz del repo).
  */
 const readRepo = (path: string) => {
   if (path.includes('..')) throw new Error(`Ruta no válida: "${path}"`);
@@ -34,11 +35,12 @@ interface Props {
 }
 
 export const GET: APIRoute<Props> = async ({ props }) => {
-  const [poster, logo] = await Promise.all([
+  const [poster, logo, pattern] = await Promise.all([
     readRepo(props.poster),
     brandLogo().then((image) => readRepo(mediaSource(image))),
+    readRepo(PATTERN_PATH),
   ]);
-  return new Response(new Uint8Array(await concertOgImage(poster, logo)), {
+  return new Response(new Uint8Array(await concertOgImage(poster, logo, pattern)), {
     headers: { 'Content-Type': 'image/jpeg' },
   });
 };
