@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
+import { postJson, resolveErrorMessage } from '@core/auth/adminClient';
 import { adminRequest } from './api';
 import { buildAdminNav, filterModuleActions } from './navigation';
 
@@ -108,6 +109,19 @@ describe('WP7 · cliente HTTP y tokens de estilo del panel', () => {
     const colorLiteral =
       /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(|(?<![-\w])(?:white|black|red)(?![-\w])/gi;
     expect(css.match(colorLiteral)).toBeNull();
+  });
+
+  it('sin conexión, las pantallas de acceso enseñan el mensaje genérico', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+    try {
+      const res = await postJson('/api/auth/login', {});
+      expect(res).toEqual({ ok: false, code: 'network' });
+      expect(resolveErrorMessage('network', { generic: 'No se ha podido' })).toBe(
+        'No se ha podido',
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('sin conexión, adminRequest devuelve un error en vez de lanzar', async () => {

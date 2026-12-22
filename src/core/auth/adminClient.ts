@@ -1,7 +1,8 @@
 /**
  * Cliente mínimo de las pantallas de acceso de WP4 (`/admin/*`).
  * Envía peticiones JSON a `/api/auth/*`, aplica `X-CSRF-Token` cuando hay sesión y traduce los
- * códigos genéricos de la API a los mensajes configurados en `data-err-*`.
+ * códigos genéricos de la API a los mensajes configurados en `data-err-*`. Sin conexión no lanza:
+ * devuelve `network`, que se enseña con el mensaje genérico.
  */
 
 export interface AuthErrorMessages {
@@ -47,12 +48,17 @@ export async function postJson(
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (csrfToken) headers['X-CSRF-Token'] = csrfToken;
 
-  const response = await fetch(url, {
-    method: 'POST',
-    headers,
-    credentials: 'same-origin',
-    body: JSON.stringify(payload),
-  });
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      headers,
+      credentials: 'same-origin',
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    return { ok: false, code: 'network' };
+  }
 
   if (response.status === 204) return { ok: true, data: {} };
   const data = (await response.json().catch(() => ({}))) as Record<string, unknown>;
