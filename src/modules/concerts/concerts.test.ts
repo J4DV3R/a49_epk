@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { ContentService } from '@core/content/ContentService';
 import { SEED_FILES, SeedSource } from '@core/content/SeedSource';
+import { pageView } from '@core/content/view';
 import moduleDef from './index';
 import { concertsEventInputs, concertsJsonLd } from './jsonld';
-import { concertSchema } from './schema';
+import { concertSchema, listVenues } from './schema';
+import { concertEventItem, featuredConcert, nextConcertClosing, statusLabel } from './view';
 
 const now = new Date('2026-12-09T12:00+01:00');
 
@@ -47,5 +49,67 @@ describe('módulo concerts', () => {
     const nodes = await concertsJsonLd('es', now, service);
     expect(nodes[0]?.offers).toEqual([{ '@type': 'Offer', url: 'https://example.org/entradas' }]);
     expect(nodes[1]).not.toHaveProperty('offers');
+  });
+
+  it('un concierto cancelado no lleva Entradas ni offers; uno pospuesto avisa', async () => {
+    const [funClub] = SEED_FILES.concerts as Record<string, unknown>[];
+    const base = {
+      ...funClub,
+      date: '2099-01-15',
+      starts_at: null,
+      doors_at: null,
+      ends_at: null,
+      tickets_url: 'https://example.org/entradas',
+    };
+    const cancelled = concertSchema.parse({ ...base, event_status: 'cancelled' });
+    const service = new ContentService(new SeedSource({ ...SEED_FILES, concerts: [cancelled] }));
+    const [venues, view, [node]] = await Promise.all([
+      listVenues(service),
+      pageView('es', service),
+      concertsJsonLd('es', now, service),
+    ]);
+    const item = concertEventItem(cancelled, venues, view, true);
+    expect(item.status).toBe('Cancelado');
+    expect(item.tickets).toBeUndefined();
+    expect(node).toMatchObject({ eventStatus: 'https://schema.org/EventCancelled' });
+    expect(node).not.toHaveProperty('offers');
+
+    const postponed = concertSchema.parse({ ...base, event_status: 'postponed' });
+    expect(concertEventItem(postponed, venues, view, true).tickets).toBeDefined();
+    expect(statusLabel(postponed, 'es')).toBe('Pospuesto');
+    expect(statusLabel(concertSchema.parse(base), 'es')).toBeUndefined();
+    // Ya pasado: el cambio de fecha no se avisa; que no se celebrara, sí.
+    const later = new Date('2099-02-01T12:00+01:00');
+    const moved = concertSchema.parse({ ...base, event_status: 'rescheduled' });
+    expect(statusLabel(moved, 'es')).toBe('Reprogramado');
+    expect(statusLabel(moved, 'es', later)).toBeUndefined();
+    expect(statusLabel(cancelled, 'es', later)).toBe('Cancelado');
+    expect(nextConcertClosing(postponed, venues, 'es')?.status).toBe('Pospuesto');
+  });
+
+  it('la portada destaca el próximo sin cancelar o el último que se celebró', () => {
+    const [funClub] = SEED_FILES.concerts as Record<string, unknown>[];
+    const make = (date: string, event_status: string) =>
+      concertSchema.parse({
+        ...funClub,
+        id: `c-${date}`,
+        date,
+        starts_at: null,
+        doors_at: null,
+        ends_at: null,
+        event_status,
+      });
+    const today = new Date('2027-01-10T12:00+01:00');
+    const held = make('2026-12-04', 'scheduled');
+    const postponed = make('2027-01-05', 'postponed');
+    const cancelled = make('2027-03-05', 'cancelled');
+    const next = make('2027-04-05', 'scheduled');
+    expect(featuredConcert([held, postponed, cancelled, next], today)).toEqual({
+      concert: next,
+      isNext: true,
+    });
+    expect(featuredConcert([held, cancelled], today)).toEqual({ concert: cancelled, isNext: true });
+    expect(featuredConcert([held, postponed], today)).toEqual({ concert: held, isNext: false });
+    expect(featuredConcert([postponed], today).concert).toBeUndefined();
   });
 });

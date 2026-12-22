@@ -26,7 +26,7 @@ import type {
  * - sin correo; `alternateName` y `disambiguatingDescription` de `site.ts`;
  * - la prensa como `subjectOf` de tipo `CreativeWork`;
  * - la hora de puertas solo en `doorTime`; sin hora de inicio, `startDate` lleva solo la fecha;
- * - `offers` solo en conciertos futuros.
+ * - `offers` solo en conciertos futuros que no estén cancelados.
  */
 
 const SCHEMA = 'https://schema.org/';
@@ -153,7 +153,7 @@ function buildMusicEvent(
     location: place(input.location),
     organizer: input.organizer ? { '@type': 'Organization', name: input.organizer } : undefined,
     performer: performers(input.performers, site, includeBandName),
-    offers: upcoming && offers.length > 0 ? offers : undefined,
+    offers: upcoming && input.eventStatus !== 'cancelled' && offers.length > 0 ? offers : undefined,
   });
 }
 

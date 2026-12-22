@@ -35,11 +35,29 @@ const memberFields = {
   status: publicationStatusSchema,
 };
 
+/**
+ * Un miembro publicado necesita foto: `/banda` pinta el retrato de todos y sin él la web entera no
+ * se podría generar.
+ */
+function checkPhoto(
+  member: { status?: string | undefined; photo_id?: string | null | undefined },
+  ctx: z.RefinementCtx,
+) {
+  if (member.status === 'published' && !member.photo_id) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['photo_id'],
+      message: 'Un miembro publicado la necesita',
+    });
+  }
+}
+
 /** Esquema de miembro refinado sobre `membersBase.insert` (ADR-0003 §4). */
 export const memberSchema = membersBase.insert.extend(memberFields).strict();
 export const memberCreateSchema = membersBase.insert
   .extend({ ...memberFields, id: slugId.optional() })
-  .strict();
+  .strict()
+  .superRefine(checkPhoto);
 export const memberUpdateSchema = membersBase.update
   .extend({
     slug: slugId.optional(),
@@ -52,6 +70,9 @@ export const memberUpdateSchema = membersBase.update
     status: publicationStatusSchema.optional(),
   })
   .strict();
+
+/** Miembro completo tal como quedaría al modificarlo. */
+export const memberRecordSchema = memberSchema.superRefine(checkPhoto);
 
 export type Member = z.infer<typeof memberSchema>;
 

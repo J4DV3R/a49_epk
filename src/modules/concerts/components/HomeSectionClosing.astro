@@ -15,6 +15,8 @@ export interface NextConcertClosing {
   dateLabel: string;
   venue: string;
   city: string;
+  /** Aviso de cambio ("Pospuesto"…), si no sigue como se anunció. */
+  status?: string | undefined;
   ticketsUrl?: string;
 }
 
@@ -45,6 +47,7 @@ const locale = resolveLocale(Astro.currentLocale, override);
   {nextConcert && (
     <p {...reveal(0.1)}>
       {nextConcert.dateLabel} · {nextConcert.venue} · {nextConcert.city}
+      {nextConcert.status && <strong>{` · ${nextConcert.status}`}</strong>}
     </p>
   )}
   <Actions reveal={0.2}>

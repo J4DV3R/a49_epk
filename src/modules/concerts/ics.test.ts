@@ -95,7 +95,7 @@ describe('renderConcertsIcs()', () => {
       starts_at: '2027-06-15T21:30+02:00',
       doors_at: '2027-06-15T20:30+02:00',
       ends_at: '2027-06-15T23:45+02:00',
-      event_status: 'cancelled',
+      event_status: 'postponed',
     });
     const ics = renderConcertsIcs([timed], venues, 'es', {
       now: new Date('2026-12-09T12:00+01:00'),
@@ -105,7 +105,7 @@ describe('renderConcertsIcs()', () => {
     expect(ics).toContain('DTSTART;TZID=Europe/Madrid:20270615T213000\r\n');
     expect(ics).toContain('DTEND;TZID=Europe/Madrid:20270615T234500\r\n');
     expect(ics).toContain('URL:https://entradium.com/events/ejemplo\r\n');
-    expect(ics).toContain('STATUS:CANCELLED\r\n');
+    expect(ics).toContain('STATUS:TENTATIVE\r\n');
   });
 });
 
@@ -138,5 +138,14 @@ describe('Google Calendar y webcal', () => {
     expect(googleCalendarFeedUrl('/conciertos.ics')).toBe(
       'https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fwhatthea49.vercel.app%2Fconciertos.ics',
     );
+  });
+
+  it('un concierto cancelado va como CANCELLED y enlaza a su ficha, no a las entradas', () => {
+    const cancelled = { ...baseConcert, event_status: 'cancelled' as const };
+    const ics = renderConcertsIcs([cancelled], venues, 'es', {
+      now: new Date('2026-12-01T12:00+01:00'),
+    });
+    expect(ics).toContain('STATUS:CANCELLED\r\n');
+    expect(ics).not.toContain('entradium.com');
   });
 });

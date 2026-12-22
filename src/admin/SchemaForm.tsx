@@ -3,6 +3,7 @@ import { useState } from 'preact/hooks';
 import type { FieldSpec } from '@ui/form/fields';
 import { adminRequest } from './api';
 import {
+  changedFields,
   formValuesToPayload,
   payloadToFormValues,
   type FormValue,
@@ -87,7 +88,7 @@ function renderControl(
           aria-describedby={describedBy}
           onChange={(e) => onChange(spec.name, e.currentTarget.value)}
         >
-          {!spec.required && <option value="">—</option>}
+          {(!spec.required || !strValue) && <option value="">—</option>}
           {(spec.options ?? []).map((opt) => (
             <option key={opt} value={opt}>
               {optionLabels[opt] ?? opt}
@@ -188,6 +189,8 @@ export default function SchemaForm({
   const [values, setValues] = useState<FormValues>(() =>
     payloadToFormValues(fields, initialRecord),
   );
+  /** Lo último guardado, en la forma en que se envía: para mandar solo los campos cambiados. */
+  const [saved, setSaved] = useState(() => formValuesToPayload(fields, values, initialRecord));
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [statusMsg, setStatusMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -254,21 +257,29 @@ export default function SchemaForm({
 
   const handleSubmit = async (event: SubmitEvent) => {
     event.preventDefault();
-    setBusy(true);
     setFieldErrors({});
+
+    const payload = formValuesToPayload(fields, values, initialRecord);
+    const body = recordId ? changedFields(saved, payload) : payload;
+    // Sin cambios no se envía nada: ya está guardado y no hace falta publicar la web otra vez.
+    if (recordId && Object.keys(body).length === 0) {
+      setStatusMsg({ kind: 'ok', text: common.saved });
+      return;
+    }
+    setBusy(true);
     setStatusMsg(null);
 
-    const payload = formValuesToPayload(fields, values);
     const url = recordId ? `/api/admin/${moduleKey}/${recordId}` : `/api/admin/${moduleKey}`;
     const method = recordId ? 'PATCH' : 'POST';
     const res = await adminRequest<{ item: { id?: string } }>(url, {
       method,
-      body: payload,
+      body,
       csrfToken,
     });
     setBusy(false);
 
     if (res.ok) {
+      setSaved(payload);
       window.dispatchEvent(new CustomEvent(CONTENT_CHANGED_EVENT));
       if (!recordId && typeof res.data.item?.id === 'string') {
         window.location.href = `/admin/${moduleKey}/${res.data.item.id}`;
@@ -280,7 +291,11 @@ export default function SchemaForm({
 
     if (res.fields?.length) {
       const nextErrors: Record<string, string> = {};
-      for (const field of res.fields) nextErrors[field] = texts.fieldInvalid;
+      for (const field of res.fields) {
+        nextErrors[field] = texts.fieldInvalid;
+        // El error de un elemento de una lista (`lineup.0`) se enseña en su campo.
+        nextErrors[field.split('.')[0] ?? field] = texts.fieldInvalid;
+      }
       setFieldErrors(nextErrors);
     }
     setStatusMsg({ kind: 'err', text: errorTextFromCode(res.code, common) });

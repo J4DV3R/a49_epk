@@ -1,4 +1,4 @@
-import { and, asc, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, sql } from 'drizzle-orm';
 import { MAX_FILE_BYTES, UPLOAD_CHUNK_BYTES } from '@core/adapters/storage';
 import type { Database } from '@core/db/client';
 import { media, uploadChunks, uploads } from '@core/db/schema';
@@ -9,6 +9,7 @@ import {
   TooManyRequestsError,
   ValidationError,
 } from '@core/http/errors';
+import { abandonedUploadsPurge } from '@core/privacy/retention';
 import { uploadFieldsFrom, type IncomingFile, type UploadFields } from './mediaUpload';
 
 /**
@@ -29,6 +30,11 @@ export interface StartUpload {
 
 export const MAX_OPEN_UPLOADS_PER_USER = 2;
 export const MAX_OPEN_UPLOADS_GLOBAL = 5;
+/**
+ * Una subida cuenta como abierta durante una hora. Si se cierra la pestaña a medias nadie la
+ * termina: pasado ese tiempo deja de ocupar sitio en el límite.
+ */
+export const OPEN_UPLOAD_MS = 60 * 60 * 1000;
 
 export function chunkCount(size: number): number {
   return Math.ceil(size / UPLOAD_CHUNK_BYTES);
@@ -39,16 +45,21 @@ export async function startUpload(
   db: Database,
   userId: Id,
   input: StartUpload,
+  now: Date = new Date(),
 ): Promise<UploadRow> {
   const fields = uploadFieldsFrom(input.fields);
   if (input.size > MAX_FILE_BYTES[fields.kind]) throw new PayloadTooLargeError();
+
+  // Las abandonadas se borran aquí además de en la tarea diaria, para que no se acumulen trozos.
+  await abandonedUploadsPurge.purge(db, now);
 
   const [counts] = await db
     .select({
       total: sql<number>`count(*)::int`,
       own: sql<number>`count(*) filter (where ${uploads.user_id} = ${userId})::int`,
     })
-    .from(uploads);
+    .from(uploads)
+    .where(gt(uploads.created_at, new Date(now.getTime() - OPEN_UPLOAD_MS)));
   if (
     (counts?.own ?? 0) >= MAX_OPEN_UPLOADS_PER_USER ||
     (counts?.total ?? 0) >= MAX_OPEN_UPLOADS_GLOBAL

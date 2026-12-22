@@ -17,6 +17,9 @@ import type { Id } from '@core/domain/types';
 
 const localizedText = z.strictObject(localized(trimmedText).shape);
 
+/** ISO 3166-1 alfa-2. */
+const countryCode = z.string().regex(/^[A-Z]{2}$/);
+
 const venueFields = {
   id: slugId,
   name: trimmedText,
@@ -24,8 +27,7 @@ const venueFields = {
   /** Solo si consta en una fuente (hoy no consta ninguna). */
   address: trimmedText.nullable().optional(),
   map_url: httpsUrlSchema.nullable().optional(),
-  /** ISO 3166-1 alfa-2. */
-  country: z.string().regex(/^[A-Z]{2}$/),
+  country: countryCode.default('ES'),
 };
 
 /** Esquema de sala refinado sobre `venuesBase.insert` (ADR-0003 §4). */
@@ -39,7 +41,7 @@ export const venueUpdateSchema = venuesBase.update
     city: trimmedText.optional(),
     address: venueFields.address,
     map_url: venueFields.map_url,
-    country: venueFields.country.optional(),
+    country: countryCode.optional(),
   })
   .strict();
 
@@ -97,6 +99,24 @@ function checkConcertDates(
   }
 }
 
+/**
+ * Un concierto publicado con crónica necesita la foto de la crónica: `/banda` la pinta y sin ella
+ * la web entera no se podría generar.
+ */
+function checkReportPhoto(
+  c: {
+    status?: string | undefined;
+    report_title?: unknown;
+    report?: unknown;
+    report_image_id?: string | null | undefined;
+  },
+  ctx: z.RefinementCtx,
+) {
+  if (c.status === 'published' && c.report_title && c.report && !c.report_image_id) {
+    ctx.addIssue({ code: 'custom', path: ['report_image_id'], message: 'La crónica la necesita' });
+  }
+}
+
 /** Esquema de concierto refinado sobre `concertsBase.insert` (ADR-0003 §4). */
 export const concertSchema = concertsBase.insert
   .extend(concertFields)
@@ -106,7 +126,11 @@ export const concertSchema = concertsBase.insert
 export const concertCreateSchema = concertsBase.insert
   .extend({ ...concertFields, id: slugId.optional() })
   .strict()
-  .superRefine(checkConcertDates);
+  .superRefine(checkConcertDates)
+  .superRefine(checkReportPhoto);
+
+/** Concierto completo tal como quedaría al modificarlo. */
+export const concertRecordSchema = concertSchema.superRefine(checkReportPhoto);
 
 export const concertUpdateSchema = concertsBase.update
   .extend({
@@ -149,6 +173,11 @@ export async function listVenues(
 /** Conciertos publicados. */
 export function listConcerts(service: ContentService = defaultContent): Promise<Concert[]> {
   return service.list('concerts', concertSchema);
+}
+
+/** Un concierto cancelado no se anuncia como próximo ni lleva Entradas. */
+export function isCancelled(concert: Pick<Concert, 'event_status'>): boolean {
+  return concert.event_status === 'cancelled';
 }
 
 /** Reparte conciertos publicados entre próximos y anteriores para `now`. */

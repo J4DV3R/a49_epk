@@ -7,7 +7,7 @@ import type { Locale } from '@core/i18n/locales';
 import { routePath } from '@core/i18n/routes';
 import { assertPublishable } from '@core/seo/guards';
 import { CONCERT_ROUTE } from './routes';
-import type { Concert, Venue } from './schema';
+import { isCancelled, type Concert, type Venue } from './schema';
 
 /**
  * Generación de ficheros iCalendar (RFC 5545) para un concierto y para el feed `/conciertos.ics`.
@@ -15,7 +15,8 @@ import type { Concert, Venue } from './schema';
  *   puertas (`doors_at`): es la hora a la que hay que estar en la sala. Con hora, va con
  *   `TZID=Europe/Madrid` y el `VTIMEZONE` estándar de CET/CEST.
  * - Sin ninguna de las dos: evento de día completo (`VALUE=DATE`), sin inventar hora.
- * - `URL`: las entradas si el concierto es futuro y las tiene; si no, la ficha del concierto
+ * - `STATUS`: cancelado (`CANCELLED`), pospuesto (`TENTATIVE`) o confirmado.
+ * - `URL`: las entradas si el concierto es futuro, no está cancelado y las tiene; si no, la ficha del concierto
  *   (o la web, si la ficha no existe en el idioma).
  */
 
@@ -195,7 +196,9 @@ export function concertToVEventLines(
   const location = concertLocation(venue);
   const upcoming = isUpcoming(concertStatus(concert.starts_at ?? concert.date, now, TIME_ZONE));
   const eventUrl =
-    upcoming && concert.tickets_url ? concert.tickets_url : concertPageUrl(concert, locale, site);
+    upcoming && concert.tickets_url && !isCancelled(concert)
+      ? concert.tickets_url
+      : concertPageUrl(concert, locale, site);
 
   const lines = ['BEGIN:VEVENT', `UID:${concert.id}@${host}`, `DTSTAMP:${formatUtcStamp(now)}`];
 
@@ -212,7 +215,10 @@ export function concertToVEventLines(
   lines.push(`LOCATION:${escapeIcsText(location)}`);
   if (description) lines.push(`DESCRIPTION:${escapeIcsText(description)}`);
   lines.push(`URL:${eventUrl}`);
-  lines.push(`STATUS:${concert.event_status === 'cancelled' ? 'CANCELLED' : 'CONFIRMED'}`);
+  const status = concert.event_status;
+  lines.push(
+    `STATUS:${isCancelled(concert) ? 'CANCELLED' : status === 'postponed' ? 'TENTATIVE' : 'CONFIRMED'}`,
+  );
   lines.push('END:VEVENT');
   return lines;
 }
