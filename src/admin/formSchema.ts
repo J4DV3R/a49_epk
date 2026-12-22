@@ -112,13 +112,14 @@ function convertScalar(spec: FieldSpec, value: FormValue | undefined): unknown {
 function buildObject(
   fields: readonly FieldSpec[],
   values: Readonly<FormValues>,
+  record: Record<string, unknown> | null,
 ): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const spec of fields) {
     const key = spec.path.at(-1);
     if (!key) continue;
     if (spec.kind === 'localized' && spec.fields) {
-      const nested = buildObject(spec.fields, values);
+      const nested = buildObject(spec.fields, values, record);
       const nonEmpty = Object.fromEntries(
         Object.entries(nested).filter(([, v]) => typeof v === 'string' && v.trim() !== ''),
       );
@@ -126,12 +127,15 @@ function buildObject(
         if (spec.required) out[key] = { es: '' };
         else out[key] = null;
       } else {
-        out[key] = nonEmpty;
+        // Los idiomas que el formulario no enseña (`FORM_LOCALES`) se conservan como estaban.
+        const stored = record ? valueAt(record, spec.path) : undefined;
+        const hidden = Object.entries(stored ?? {}).filter(([locale]) => !(locale in nested));
+        out[key] = { ...Object.fromEntries(hidden), ...nonEmpty };
       }
       continue;
     }
     if (spec.kind === 'group' && spec.fields) {
-      out[key] = buildObject(spec.fields, values);
+      out[key] = buildObject(spec.fields, values, record);
       continue;
     }
     out[key] = convertScalar(spec, values[spec.name]);
@@ -142,6 +146,22 @@ function buildObject(
 export function formValuesToPayload(
   fields: readonly FieldSpec[],
   values: Readonly<FormValues>,
+  record: Record<string, unknown> | null = null,
 ): Record<string, unknown> {
-  return buildObject(fields, values);
+  return buildObject(fields, values, record);
+}
+
+/**
+ * Campos que han cambiado entre dos envíos del mismo formulario. Al editar se manda solo esto: así
+ * no se pisa lo que otra persona haya guardado mientras tanto en los demás campos.
+ */
+export function changedFields(
+  before: Readonly<Record<string, unknown>>,
+  after: Readonly<Record<string, unknown>>,
+): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(after).filter(
+      ([key, value]) => JSON.stringify(value) !== JSON.stringify(before[key]),
+    ),
+  );
 }

@@ -109,4 +109,15 @@ describe('WP7 · cliente HTTP y tokens de estilo del panel', () => {
       /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(|(?<![-\w])(?:white|black|red)(?![-\w])/gi;
     expect(css.match(colorLiteral)).toBeNull();
   });
+
+  it('sin conexión, adminRequest devuelve un error en vez de lanzar', async () => {
+    const fetchImpl = vi.fn(async () => {
+      throw new TypeError('Failed to fetch');
+    });
+    expect(await adminRequest('/api/admin/concerts', { fetchImpl })).toEqual({
+      ok: false,
+      status: 0,
+      code: 'network',
+    });
+  });
 });
