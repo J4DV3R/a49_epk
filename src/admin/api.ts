@@ -1,6 +1,8 @@
 /**
  * Cliente HTTP del panel (`/api/admin/*`, `/api/account/*`): envía `X-CSRF-Token` en
- * mutaciones y devuelve respuestas tipadas con los códigos genéricos de error.
+ * mutaciones y devuelve respuestas tipadas con los códigos genéricos de error. Nunca lanza: sin
+ * conexión devuelve un error normal (`status: 0`), para que los formularios avisen y no se
+ * queden en "Guardando…".
  */
 export type AdminApiResult<T = Record<string, unknown>> =
   | { ok: true; status: number; data: T }
@@ -32,12 +34,17 @@ export async function adminRequest<T = Record<string, unknown>>(
     headers['X-CSRF-Token'] = csrfToken;
   }
 
-  const response = await fetchImpl(url, {
-    method,
-    headers,
-    credentials: 'same-origin',
-    ...(payload !== undefined ? { body: payload } : {}),
-  });
+  let response: Response;
+  try {
+    response = await fetchImpl(url, {
+      method,
+      headers,
+      credentials: 'same-origin',
+      ...(payload !== undefined ? { body: payload } : {}),
+    });
+  } catch {
+    return { ok: false, status: 0, code: 'network' };
+  }
 
   if (response.status === 204) {
     return { ok: true, status: 204, data: {} as T };

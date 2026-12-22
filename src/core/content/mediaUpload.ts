@@ -6,6 +6,7 @@ import { MEDIA_KINDS, type MediaKind } from '@core/domain/enums';
 import type { Id } from '@core/domain/types';
 import { NotFoundError, ValidationError } from '@core/http/errors';
 import { mediaCreateSchema, mediaUpdateSchema } from './media';
+import { assertPublishableFields } from './publishable';
 
 /**
  * Subir y sustituir archivos de la biblioteca (RF-35, CU-17), lo comparten la subida en una
@@ -80,6 +81,7 @@ export function uploadFieldsFrom(form: Record<string, unknown>): UploadFields {
   if (bwFilter) out.bwFilter = bwFilter;
   if (width !== undefined) out.width = width;
   if (height !== undefined) out.height = height;
+  assertPublishableFields({ alt, credit });
   return out;
 }
 

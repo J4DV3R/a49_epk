@@ -8,7 +8,13 @@ import type { DomainEvents } from '@core/events/types';
 import { MemoryAuditSink } from '@core/http/steps/audit';
 import { DbAuditSink, listAuditLog } from './audit';
 import { checkAndRecordDevice, KNOWN_DEVICE_TTL_MS, summarizeUserAgent } from './devices';
-import { isLocked, lockoutDurationMs, recordFailedAttempt, resetFailedAttempts } from './lockout';
+import {
+  isLocked,
+  lockoutDurationMs,
+  LOGIN_MAX_FAILURES,
+  recordFailedAttempt,
+  resetFailedAttempts,
+} from './lockout';
 import { subscribeSecurityNotifications } from './notifications';
 
 let t: TestDatabase;
@@ -61,6 +67,26 @@ describe('bloqueo progresivo, dispositivo nuevo (90 días) y avisos de seguridad
     const [fresh] = await t.db.select().from(users).where(eq(users.id, user.id));
     expect(fresh?.failed_attempts).toBe(0);
     expect(fresh?.locked_until).toBeNull();
+  });
+
+  it('al entrar, muchos fallos seguidos no bloquean más de un minuto', async () => {
+    const user = await seedUser();
+    const now = new Date('2026-12-22T12:00:00Z');
+    let last;
+    for (let i = 1; i <= 12; i++) {
+      last = await recordFailedAttempt(t.db, user.id, now, LOGIN_MAX_FAILURES);
+    }
+    expect(last?.lockedUntil?.getTime()).toBe(now.getTime() + 60_000);
+    // Las contraseñas malas de otra persona no dejan a un solo error del 2FA de una hora fuera.
+    expect(last?.failedAttempts).toBe(5);
+    const twoFactor = await recordFailedAttempt(t.db, user.id, now);
+    expect(twoFactor.lockedUntil?.getTime()).toBe(now.getTime() + 300_000);
+    // Los fallos del 2FA sí siguen el calendario completo, y una contraseña mala no los rebaja.
+    for (let i = 7; i <= 9; i++) last = await recordFailedAttempt(t.db, user.id, now);
+    expect(last?.lockedUntil?.getTime()).toBe(now.getTime() + 3_600_000);
+    last = await recordFailedAttempt(t.db, user.id, now, LOGIN_MAX_FAILURES);
+    expect(last.failedAttempts).toBe(9);
+    expect(last.lockedUntil?.getTime()).toBe(now.getTime() + 60_000);
   });
 
   it('detecta dispositivo nuevo tras 90 días y registra resumen de UA', async () => {

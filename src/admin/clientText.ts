@@ -20,6 +20,7 @@ export interface PanelCommonTexts {
   errorConflict: string;
   errorRateLimited: string;
   errorInvalid: string;
+  errorUnpublishable: string;
   empty: string;
   status: string;
   published: string;
@@ -31,6 +32,7 @@ export function errorTextFromCode(code: string, common: PanelCommonTexts): strin
   if (code === 'conflict') return common.errorConflict;
   if (code === 'rate_limited') return common.errorRateLimited;
   if (code === 'invalid') return common.errorInvalid;
+  if (code === 'unpublishable') return common.errorUnpublishable;
   return common.errorGeneric;
 }
 

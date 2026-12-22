@@ -22,7 +22,8 @@ export const GET = pipeline(
 )(async () => {
   const repo = new SettingsRepository(getAuthRuntime().db);
   const saved = await repo.load();
-  const modules = registry.list().map((mod) => ({
+  // Los de `audience: 'admin'` (Salas) no salen en la web: no hay nada que activar ni ordenar.
+  const modules = registry.list('public').map((mod) => ({
     key: mod.key,
     audience: mod.audience,
     admin: mod.admin ?? null,

@@ -1,7 +1,7 @@
 ---
 /**
  * Datos de un concierto bajo su título, comunes a la ficha y al bloque de portada: fecha, sala y
- * ciudad; dirección con enlace al mapa; hora de puertas; precios del cartel y bandas del cartel.
+ * ciudad; aviso si está cancelado, pospuesto…; dirección con enlace al mapa; hora de puertas; precios del cartel y bandas del cartel.
  * Lo que no consta no se pinta.
  */
 import { formatDate } from '@core/domain/dates';
@@ -10,7 +10,7 @@ import type { Locale } from '@core/i18n/locales';
 import { reveal } from '@ui/attrs';
 import Eyebrow from '@ui/Eyebrow.astro';
 import type { Concert, Venue } from '../schema';
-import { doorsLabel, pricesLabel } from '../view';
+import { doorsLabel, pricesLabel, statusLabel } from '../view';
 
 interface Props {
   concert: Concert;
@@ -20,6 +20,7 @@ interface Props {
 
 const { concert, venue, locale } = Astro.props;
 const doors = doorsLabel(concert);
+const status = statusLabel(concert, locale);
 const prices = pricesLabel(concert, locale);
 ---
 
@@ -27,6 +28,11 @@ const prices = pricesLabel(concert, locale);
   <time datetime={concert.date}>{formatDate(concert.date, locale, 'long')}</time>
   {` · ${venue.name}, ${venue.city}`}
 </Eyebrow>
+{status && (
+  <p {...reveal(0.1, 'status')}>
+    <strong>{status}</strong>
+  </p>
+)}
 {venue.address && (
   <p {...reveal(0.12)} class="address">
     {venue.map_url ? (
@@ -64,6 +70,19 @@ const prices = pricesLabel(concert, locale);
     font-family: var(--font-display);
     font-size: clamp(24px, 2.6vw, 32px);
     letter-spacing: 0.04em;
+  }
+
+  .status {
+    margin-bottom: 18px;
+    font-family: var(--font-display);
+    font-size: clamp(30px, 3.4vw, 42px);
+    line-height: 1;
+    letter-spacing: 0.04em;
+    color: var(--red-soft);
+  }
+
+  .status strong {
+    font-weight: 400;
   }
 
   .address a {

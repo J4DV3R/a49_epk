@@ -2,6 +2,7 @@ import { eq } from 'drizzle-orm';
 import { auditStep, getAuthRuntime, requireAuth, requireRole } from '@core/auth';
 import { getStorageAdapter, isAllowedPath } from '@core/adapters/storage';
 import { mediaMetaUpdateSchema } from '@core/content/media';
+import { assertPublishableFields } from '@core/content/publishable';
 import { media } from '@core/db/schema';
 import { usagesOf } from '@core/content/mediaUsages';
 import { ConflictError, NotFoundError } from '@core/http/errors';
@@ -26,6 +27,7 @@ export const PATCH = pipeline(
   const id = ctx.astro?.params.id;
   if (!id) throw new NotFoundError();
   const patch = input.get(ctx);
+  assertPublishableFields(patch);
   const runtime = getAuthRuntime();
 
   const [updated] = await runtime.db().update(media).set(patch).where(eq(media.id, id)).returning();

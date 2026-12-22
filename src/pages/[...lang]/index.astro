@@ -14,7 +14,12 @@ import { HOME_ROUTE, localeStaticPaths, routeAlternates, routePath } from '@core
 import { homeSections } from '@core/pages';
 import { homeJsonLd } from '@core/seo/home';
 import HomeSectionClosing from '@modules/concerts/components/HomeSectionClosing.astro';
-import { listConcerts, listVenues, splitPublishedConcerts } from '@modules/concerts/schema';
+import {
+  isCancelled,
+  listConcerts,
+  listVenues,
+  splitPublishedConcerts,
+} from '@modules/concerts/schema';
 import { nextConcertClosing } from '@modules/concerts/view';
 import { registry } from '@modules/index';
 import Hero from '@ui/Hero.astro';
@@ -46,7 +51,11 @@ const closing = view.section('cierre');
 const linktree = site.social.find((s) => s.network === 'linktree');
 if (!linktree) throw new Error('Falta Linktree en site.social');
 const { upcoming } = splitPublishedConcerts(concerts, now);
-const nextConcert = nextConcertClosing(upcoming[0], venues, locale);
+const nextConcert = nextConcertClosing(
+  upcoming.find((c) => !isCancelled(c)),
+  venues,
+  locale,
+);
 
 // El logo se cambia desde el panel (elemento `logo` de la biblioteca).
 const logoImage = toStaticImage(toMediaAsset(logo));

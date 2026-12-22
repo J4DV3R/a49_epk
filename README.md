@@ -200,7 +200,8 @@ Vercel Cron llama cada día a las 03:00 UTC a `/api/cron/daily` (`vercel.json`).
 
 ## Añadir un concierto (sin panel)
 
-En producción los conciertos se añaden desde el panel (`/admin`). Esto es solo para el backend
+En producción los conciertos se añaden desde el panel (`/admin`); si la sala es nueva, se crea antes
+en **Salas**. Esto es solo para el backend
 apagado (vistas previas y pruebas), donde el contenido sale de las semillas de `src/core/content/seeds/`. Un
 concierto nuevo es un registro en `concerts.json`; su sala va en `venues.json` y su cartel en
 `media.json` (con los archivos en `public/img/`). Al subirlo a `main`, la web se publica sola.

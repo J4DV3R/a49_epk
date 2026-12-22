@@ -3,7 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { concertSchema } from '@modules/concerts/schema';
 import { memberSchema } from '@modules/members/schema';
 import { pressSchema } from '@modules/press/schema';
-import { formValuesToPayload, moduleFields, payloadToFormValues } from './formSchema';
+import {
+  changedFields,
+  formValuesToPayload,
+  moduleFields,
+  payloadToFormValues,
+} from './formSchema';
 
 describe('WP7 · derivación de formularios del panel desde schema.ts', () => {
   it('deriva los campos de todos los módulos persistentes sin errores', () => {
@@ -95,5 +100,32 @@ describe('WP7 · derivación de formularios del panel desde schema.ts', () => {
     expect(payload.price_door_cents).toBeNull();
     expect(payload.name).toEqual({ es: 'A-49 en Fun Club' });
     expect(typeof payload.doors_at).toBe('string');
+  });
+
+  it('al editar solo se mandan los campos cambiados y se conserva el inglés guardado', () => {
+    const fields = moduleFields(concertSchema);
+    const record = {
+      slug: 'fun-club',
+      date: '2026-12-04',
+      doors_at: new Date('2026-12-04T19:30:00Z'),
+      venue_id: 'fun-club',
+      name: { es: 'Concierto', en: 'Concert' },
+      event_status: 'scheduled',
+      lineup: ['A-49'],
+      status: 'published',
+    };
+    const values = payloadToFormValues(fields, record);
+    const before = formValuesToPayload(fields, values, record);
+    expect(changedFields(before, formValuesToPayload(fields, { ...values }, record))).toEqual({});
+
+    const after = formValuesToPayload(
+      fields,
+      { ...values, 'name.es': 'Concierto nuevo', event_status: 'cancelled' },
+      record,
+    );
+    expect(changedFields(before, after)).toEqual({
+      name: { es: 'Concierto nuevo', en: 'Concert' },
+      event_status: 'cancelled',
+    });
   });
 });

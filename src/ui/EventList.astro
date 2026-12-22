@@ -21,6 +21,8 @@ export interface EventItem {
   date: { iso: string; label: string };
   venue: string;
   city: string;
+  /** Aviso de cambio ("Cancelado", "Pospuesto"…), si no sigue como se anunció. */
+  status?: string | undefined;
   /** Ficha del concierto (`/conciertos/<slug>/`), si existe. */
   href?: string | undefined;
   poster?: {
@@ -56,7 +58,7 @@ const past = variant === 'past';
   <div class={cx('gig-group', past && 'gig-group-past')} id={id}>
     <p class="eyebrow reveal">{label}</p>
     <ul class="gigs">
-      {items.map(({ date, venue, city, href, poster, tickets }, index) => (
+      {items.map(({ date, venue, city, status, href, poster, tickets }, index) => (
         <li class={cx('gig', 'reveal', past && 'past', eagerFirst && index === 0 && 'reveal-move')}>
           {poster && href && (
             <a class="poster" href={href} tabindex="-1" aria-hidden="true">
@@ -91,6 +93,7 @@ const past = variant === 'past';
           <div class="where">
             <b>{href ? <a href={href}>{venue}</a> : venue}</b>
             <span>{city}</span>
+            {status && <strong class="gig-status">{status}</strong>}
           </div>
           {!past && tickets && (
             <Button href={tickets.href} external>
@@ -185,6 +188,15 @@ const past = variant === 'past';
     display: block;
     margin-top: 6px;
     color: var(--muted);
+    font-size: 15px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .gig .gig-status {
+    display: block;
+    margin-top: 8px;
+    color: var(--red-soft);
     font-size: 15px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
