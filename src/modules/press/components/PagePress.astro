@@ -4,11 +4,10 @@
  * publicación (título y medio, como en la portada del Hito 1) y su fecha si consta. Si la mención tiene foto
  * (`photo_id`, una de la banda que aparece en el artículo), va al lado con su marco.
  */
-import { site } from '@core/config/site';
 import { pageView } from '@core/content/view';
 import { routeAlternates } from '@core/i18n/routes';
 import type { ModulePageProps } from '@core/modules';
-import { pageDescription, pageTitle } from '@core/pages';
+import { pageDescription, seoTitle } from '@core/pages';
 import Section from '@ui/Section.astro';
 import { uiText } from '@ui/text';
 import SiteLayout from '../../../layouts/SiteLayout.astro';
@@ -29,7 +28,7 @@ const description = pageDescription('press.seo.description', locale);
 
 <SiteLayout
   seo={{
-    title: pageTitle(name, site.name),
+    title: seoTitle('press.seo.title', name, locale),
     description,
     locale,
     path,

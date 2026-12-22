@@ -8,7 +8,8 @@ import type { JsonLdNode } from './types';
 
 /**
  * JSON-LD de la portada: la banda (`MusicGroup`) con sus miembros, la prensa (`subjectOf`) y los
- * conciertos (`event`), aportados por cada módulo desde su `jsonld.ts` (ADR-0003 §4).
+ * conciertos (`event`), aportados por cada módulo desde su `jsonld.ts` (ADR-0003 §4), y el sitio
+ * (`WebSite`), de donde Google toma el nombre que enseña en los resultados.
  */
 
 export interface HomeJsonLdOptions {
@@ -29,5 +30,8 @@ export async function homeJsonLd({
     concertsEventInputs(locale, now, content),
   ]);
   const factory = new JsonLdFactory({ locale, now });
-  return [factory.create('MusicGroup', { members, subjectOf, events })];
+  return [
+    factory.create('MusicGroup', { members, subjectOf, events }),
+    factory.create('WebSite', {}),
+  ];
 }
