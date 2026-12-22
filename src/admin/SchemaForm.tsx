@@ -257,16 +257,23 @@ export default function SchemaForm({
 
   const handleSubmit = async (event: SubmitEvent) => {
     event.preventDefault();
-    setBusy(true);
     setFieldErrors({});
-    setStatusMsg(null);
 
     const payload = formValuesToPayload(fields, values, initialRecord);
+    const body = recordId ? changedFields(saved, payload) : payload;
+    // Sin cambios no se envía nada: ya está guardado y no hace falta publicar la web otra vez.
+    if (recordId && Object.keys(body).length === 0) {
+      setStatusMsg({ kind: 'ok', text: common.saved });
+      return;
+    }
+    setBusy(true);
+    setStatusMsg(null);
+
     const url = recordId ? `/api/admin/${moduleKey}/${recordId}` : `/api/admin/${moduleKey}`;
     const method = recordId ? 'PATCH' : 'POST';
     const res = await adminRequest<{ item: { id?: string } }>(url, {
       method,
-      body: recordId ? changedFields(saved, payload) : payload,
+      body,
       csrfToken,
     });
     setBusy(false);

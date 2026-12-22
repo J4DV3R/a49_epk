@@ -57,6 +57,13 @@ describe('salas desde el panel', () => {
 });
 
 describe('reglas al guardar', () => {
+  it('guardar sin cambios devuelve el registro como estaba, sin error', async () => {
+    const venues = new VenuesRepository(db);
+    const venue = await venues.create({ name: 'Sala', city: 'Sevilla' });
+    expect(await venues.update(venue.id, {})).toEqual(venue);
+    await expect(venues.update('no-existe', {})).rejects.toMatchObject({ status: 404 });
+  });
+
   it('rechaza un correo, la otra banda o "A-49 Sevilla" en cualquier texto', async () => {
     const venue = await new VenuesRepository(db).create({ name: 'Sala', city: 'Sevilla' });
     const concerts = new ConcertsRepository(db);

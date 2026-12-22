@@ -156,10 +156,13 @@ export class BaseRepository<
   async update(id: Id, input: unknown, context: ChangeContext = {}): Promise<Row> {
     const patch = await this.beforeUpdate(id, this.parseUpdate(input), context);
     assertPublishableFields(patch);
-    if (this.#recordSchema) {
+    const empty = Object.values(patch).every((value) => value === undefined);
+    if (empty || this.#recordSchema) {
       const current = await this.get(id);
       if (!current) throw new NotFoundError();
-      this.#recordSchema.parse({ ...current, ...patch });
+      // Sin ningún campo no hay nada que guardar (Drizzle no admite un `set` vacío).
+      if (empty) return current;
+      this.#recordSchema?.parse({ ...current, ...patch });
     }
     const rows = (await this.#run(() =>
       this.db()
