@@ -9,8 +9,10 @@ const now = new Date('2026-12-08T12:00+01:00');
 
 describe('JSON-LD de la portada (Hito 1)', () => {
   it('desde las semillas equivale al de main con los ajustes del ADR 0002 §5', async () => {
-    const document = jsonLdDocument(await homeJsonLd({ locale: 'es', now }));
-    expect(document).toEqual(expectedFromMain());
+    const [band, web] = await homeJsonLd({ locale: 'es', now });
+    expect(band && jsonLdDocument([band])).toEqual(expectedFromMain());
+    // El nombre del sitio para los resultados de Google.
+    expect(web).toMatchObject({ '@type': 'WebSite', name: 'A-49' });
   });
 
   it('solo cambia startDate respecto a main: las puertas siguen en doorTime', async () => {

@@ -2,10 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { ContentService } from '@core/content/ContentService';
 import { SEED_FILES, SeedSource } from '@core/content/SeedSource';
 import { pageView } from '@core/content/view';
+import { seoTitle } from '@core/pages';
 import moduleDef from './index';
 import { concertsEventInputs, concertsJsonLd } from './jsonld';
 import { concertSchema, listVenues } from './schema';
-import { concertEventItem, featuredConcert, nextConcertClosing, statusLabel } from './view';
+import {
+  concertEventItem,
+  featuredConcert,
+  nextConcertClosing,
+  statusLabel,
+  titleParams,
+  venueOf,
+} from './view';
 
 const now = new Date('2026-12-09T12:00+01:00');
 
@@ -85,6 +93,20 @@ describe('módulo concerts', () => {
     expect(statusLabel(moved, 'es', later)).toBeUndefined();
     expect(statusLabel(cancelled, 'es', later)).toBe('Cancelado');
     expect(nextConcertClosing(postponed, venues, 'es')?.status).toBe('Pospuesto');
+  });
+
+  it('el título para Google lleva todas las bandas del cartel, la sala y la fecha', async () => {
+    const venues = await listVenues();
+    const titles = (SEED_FILES.concerts as unknown[]).map((raw) => {
+      const concert = concertSchema.parse(raw);
+      const params = titleParams(concert, venueOf(concert, venues), 'es');
+      return seoTitle('concerts.seo.title.detail', 'x', 'es', params);
+    });
+    expect(titles).toEqual([
+      'A-49 y Mar de Plata en Fun Club, Sevilla · 04-12-2026',
+      'A-49, Sierpes, Anthill y Eighteen Weeks en Malandar Music Club, Sevilla · 01-05-2026',
+    ]);
+    expect(seoTitle('no.existe', 'Contacto', 'es')).toBe('Contacto · A-49');
   });
 
   it('la portada destaca el próximo sin cancelar o el último que se celebró', () => {

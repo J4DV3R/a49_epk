@@ -1,6 +1,6 @@
 import { site } from '@core/config/site';
 import { inLocale } from '@core/content/localized';
-import { hasText, t } from '@core/i18n';
+import { hasText, t, type TextParams } from '@core/i18n';
 import type { Locale } from '@core/i18n/locales';
 import { HOME_ROUTE, localePrefix, routePath } from '@core/i18n/routes';
 import type { HomeSection, ModulePage, ModuleRegistry } from '@core/modules';
@@ -94,6 +94,14 @@ export function oneLine(text: string): string {
 /** Título de una página interior: `Conciertos · A-49` (la portada lleva el título de la web). */
 export function pageTitle(name: string, siteName: string): string {
   return `${oneLine(name)} · ${siteName}`;
+}
+
+/**
+ * Título de una página interior para Google: el suyo (`<módulo>.seo.title`) o, si no existe en el
+ * idioma, el de siempre (`pageTitle`).
+ */
+export function seoTitle(key: string, name: string, locale: Locale, params?: TextParams): string {
+  return hasText(key, locale) ? t(key, locale, params) : pageTitle(name, site.name);
 }
 
 /**
