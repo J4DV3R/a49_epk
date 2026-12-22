@@ -30,8 +30,8 @@ import ConcertPoster from './ConcertPoster.astro';
 import { googleCalendarEventUrl } from '../ics';
 import { concertEventInput } from '../jsonld';
 import { CONCERT_ROUTE, CONCERTS_ROUTE, concertIcsPath, concertOgPath } from '../routes';
-import { listVenues, splitPublishedConcerts, type Concert } from '../schema';
-import { concertPoster, venueOf } from '../view';
+import { isCancelled, listVenues, splitPublishedConcerts, type Concert } from '../schema';
+import { concertPoster, venueOf, wasHeld } from '../view';
 
 type Props = ModulePageProps;
 
@@ -53,6 +53,8 @@ const name = inLocale(concert.name, locale);
 if (!name) throw new Error(`Falta el nombre de "${concert.id}" en "${locale}"`);
 const venue = venueOf(concert, venues);
 const isUpcoming = splitPublishedConcerts([concert]).upcoming.length > 0;
+/** Se puede ir: es futuro y no está cancelado (Entradas y calendario). */
+const isOpen = isUpcoming && !isCancelled(concert);
 const poster = concertPoster(concert, view, 800);
 const posterCredit = concert.poster_id ? media.get(concert.poster_id)?.credit : undefined;
 
@@ -87,12 +89,14 @@ const jsonld = event ? [new JsonLdFactory({ locale }).create('MusicEvent', event
   <Section id="concierto">
     <Row align="start">
       <div>
-        {!isUpcoming && <p class="eyebrow reveal">{t('concerts.detail.past', locale)}</p>}
+        {!isUpcoming && wasHeld(concert) && (
+          <p class="eyebrow reveal">{t('concerts.detail.past', locale)}</p>
+        )}
         <h1 class="reveal">{name}</h1>
         <ConcertInfo concert={concert} venue={venue} locale={locale} />
-        {((isUpcoming && concert.tickets_url) || galleryHref) && (
+        {((isOpen && concert.tickets_url) || galleryHref) && (
           <Actions reveal={0.25}>
-            {isUpcoming && concert.tickets_url && (
+            {isOpen && concert.tickets_url && (
               <Button href={concert.tickets_url} external>
                 {uiText('ui.concerts.tickets', locale)}
               </Button>
@@ -105,7 +109,7 @@ const jsonld = event ? [new JsonLdFactory({ locale }).create('MusicEvent', event
           </Actions>
         )}
         {/* Calendarios solo si el concierto es futuro: uno pasado no se apunta (USR 2026-12-10) */}
-        {isUpcoming && (
+        {isOpen && (
           <CalendarLinks
             locale={locale}
             event={{

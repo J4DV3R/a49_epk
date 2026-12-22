@@ -219,7 +219,7 @@ describe('QA WP4 · flujos completos de cuentas, API del panel y seguridad', () 
         name: 'Carlos',
         role: { es: 'Batería' },
         sort_order: 2,
-        status: 'published',
+        status: 'draft',
       },
     });
     expect(createMember.status).toBe(201);

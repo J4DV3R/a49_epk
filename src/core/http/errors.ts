@@ -28,12 +28,18 @@ export class BadRequestError extends HttpError {
   }
 }
 
-/** Datos que no cumplen el esquema. `fields` lleva solo las rutas de los campos, sin mensajes. */
+/**
+ * Datos que no cumplen el esquema (`invalid`) o que no se pueden publicar (`unpublishable`).
+ * `fields` lleva solo las rutas de los campos, sin mensajes.
+ */
 export class ValidationError extends HttpError {
   readonly fields: readonly string[];
 
-  constructor(fields: readonly string[], options?: { cause?: unknown }) {
-    super(400, 'invalid', options);
+  constructor(
+    fields: readonly string[],
+    options: { cause?: unknown; code?: 'invalid' | 'unpublishable' } = {},
+  ) {
+    super(400, options.code ?? 'invalid', options);
     this.fields = fields;
   }
 }

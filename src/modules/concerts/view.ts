@@ -8,7 +8,7 @@ import type { EventItem } from '@ui/EventList.astro';
 import { largestPath } from '@ui/media';
 import { uiText } from '@ui/text';
 import { CONCERT_ROUTE } from './routes';
-import type { Concert, Venue } from './schema';
+import { isCancelled, splitPublishedConcerts, type Concert, type Venue } from './schema';
 
 /**
  * Vistas de conciertos, compartidas por la portada (cierre con el próximo concierto), el listado
@@ -42,6 +42,22 @@ export function concertPoster(concert: Concert, view: PageView, preferredWidth =
     : undefined;
 }
 
+/**
+ * Aviso de que el concierto no sigue como se anunció ("Cancelado", "Pospuesto"…), o `undefined`
+ * si va según lo previsto. En uno que ya pasó solo se avisa si no llegó a celebrarse ese día.
+ */
+export function statusLabel(concert: Concert, locale: Locale, now?: Date): string | undefined {
+  const status = concert.event_status;
+  if (status === 'scheduled') return undefined;
+  if (wasHeld(concert) && splitPublishedConcerts([concert], now).past.length > 0) return undefined;
+  return t(`concerts.status.${status}`, locale);
+}
+
+/** El concierto se celebra (o se celebró) en su fecha: ni cancelado ni pospuesto. */
+export function wasHeld(concert: Concert): boolean {
+  return !isCancelled(concert) && concert.event_status !== 'postponed';
+}
+
 /** Fila del listado de conciertos (`EventList`), con enlace a su ficha si existe. */
 export function concertEventItem(
   concert: Concert,
@@ -55,10 +71,11 @@ export function concertEventItem(
     date: { iso: concert.date, label: formatDate(concert.date, locale, 'short') },
     venue: venue.name,
     city: venue.city,
+    status: statusLabel(concert, locale),
     href: concertPath(concert, locale),
     poster: concertPoster(concert, view),
     tickets:
-      upcoming && concert.tickets_url
+      upcoming && concert.tickets_url && !isCancelled(concert)
         ? { href: concert.tickets_url, label: uiText('ui.concerts.tickets', locale) }
         : undefined,
   };

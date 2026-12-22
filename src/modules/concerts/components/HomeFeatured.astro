@@ -3,7 +3,8 @@
  * Bloque de portada del concierto destacado (WP9, ampliado a petición del usuario 2026-12-10):
  * el próximo o, si no hay ninguno anunciado, el último. Lleva lo mismo que la ficha (nombre,
  * fecha, sala, dirección, puertas, precios y bandas, con `ConcertInfo`) y el cartel grande, que
- * con el nombre lleva a la ficha; Entradas solo si es futuro, y el enlace a `/conciertos`.
+ * con el nombre lleva a la ficha; Entradas solo si es futuro, y el enlace a `/conciertos`. Uno
+ * cancelado solo se destaca, con su aviso, si no hay otro próximo.
  */
 import { listMedia } from '@core/content/media';
 import { inLocale } from '@core/content/localized';
@@ -17,7 +18,7 @@ import Row from '@ui/Row.astro';
 import Section from '@ui/Section.astro';
 import { uiText } from '@ui/text';
 import { CONCERTS_ROUTE } from '../routes';
-import { listConcerts, listVenues, splitPublishedConcerts } from '../schema';
+import { isCancelled, listConcerts, listVenues, splitPublishedConcerts } from '../schema';
 import { concertPath, concertPoster, venueOf } from '../view';
 import ConcertInfo from './ConcertInfo.astro';
 import ConcertPoster from './ConcertPoster.astro';
@@ -32,8 +33,9 @@ const [view, concerts, venues, media] = await Promise.all([
   listMedia(),
 ]);
 const { upcoming, past } = splitPublishedConcerts(concerts);
-const next = upcoming[0];
-const concert = next ?? past[0];
+const next = upcoming.find((c) => !isCancelled(c)) ?? upcoming[0];
+const concert = next ?? past.find((c) => !isCancelled(c));
+const cancelled = concert && isCancelled(concert);
 const venue = concert && venueOf(concert, venues);
 const name = concert && inLocale(concert.name, locale);
 const href = concert && concertPath(concert, locale);
@@ -46,14 +48,16 @@ const listPath = routePath(CONCERTS_ROUTE, locale);
   <Section id="inicio-concierto">
     <Row align="start">
       <div>
-        <p class="eyebrow reveal">
-          {t(next ? 'concerts.home.next' : 'concerts.home.last', locale)}
-        </p>
+        {!cancelled && (
+          <p class="eyebrow reveal">
+            {t(next ? 'concerts.home.next' : 'concerts.home.last', locale)}
+          </p>
+        )}
         <h2 class="reveal">{href ? <a href={href}>{name}</a> : name}</h2>
         <ConcertInfo concert={concert} venue={venue} locale={locale} />
-        {((next && concert.tickets_url) || listPath) && (
+        {((next && !cancelled && concert.tickets_url) || listPath) && (
           <Actions reveal={0.25}>
-            {next && concert.tickets_url && (
+            {next && !cancelled && concert.tickets_url && (
               <Button href={concert.tickets_url} external>
                 {uiText('ui.concerts.tickets', locale)}
               </Button>

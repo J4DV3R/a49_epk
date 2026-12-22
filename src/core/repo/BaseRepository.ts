@@ -10,6 +10,7 @@ import {
   type SQL,
 } from 'drizzle-orm';
 import type { PgColumn, PgInsertValue, PgTable, PgUpdateSetSource } from 'drizzle-orm/pg-core';
+import { assertPublishableFields } from '../content/publishable';
 import type { PublicationStatus } from '@core/domain/enums';
 import type { Id } from '@core/domain/types';
 import type { DatabaseProvider } from '../db/client';
@@ -53,8 +54,12 @@ export interface ChangeContext {
 export interface BaseRepositoryOptions {
   /** Bus al que se emiten `content.saved` / `content.deleted`. */
   events?: EventBus<DomainEvents>;
-  /** Esquemas de validación del módulo; por defecto, las bases de `drizzle-zod`. */
-  schemas?: { insert?: z.ZodType; update?: z.ZodType };
+  /**
+   * Esquemas de validación del módulo; por defecto, las bases de `drizzle-zod`. Una modificación
+   * trae solo los campos cambiados: `record` valida el registro completo tal como quedaría, para
+   * las reglas entre campos.
+   */
+  schemas?: { insert?: z.ZodType; update?: z.ZodType; record?: z.ZodType };
 }
 
 export class BaseRepository<
@@ -67,6 +72,7 @@ export class BaseRepository<
   protected readonly events: EventBus<DomainEvents> | undefined;
   readonly #insertSchema: z.ZodType;
   readonly #updateSchema: z.ZodType;
+  readonly #recordSchema: z.ZodType | undefined;
   readonly #columns: Record<string, PgColumn>;
 
   constructor(table: TTable, db: DatabaseProvider, options: BaseRepositoryOptions = {}) {
@@ -76,6 +82,7 @@ export class BaseRepository<
     const base = CONTENT_BASES.get(table) ?? baseSchemas(table);
     this.#insertSchema = options.schemas?.insert ?? base.insert;
     this.#updateSchema = options.schemas?.update ?? base.update;
+    this.#recordSchema = options.schemas?.record;
     this.#columns = getTableColumns(table);
   }
 
@@ -134,6 +141,7 @@ export class BaseRepository<
 
   async create(input: unknown, context: ChangeContext = {}): Promise<Row> {
     const data = await this.beforeCreate(this.parseCreate(input), context);
+    assertPublishableFields(data);
     const [row] = await this.#run(() =>
       this.db()
         .insert(this.table)
@@ -147,6 +155,12 @@ export class BaseRepository<
 
   async update(id: Id, input: unknown, context: ChangeContext = {}): Promise<Row> {
     const patch = await this.beforeUpdate(id, this.parseUpdate(input), context);
+    assertPublishableFields(patch);
+    if (this.#recordSchema) {
+      const current = await this.get(id);
+      if (!current) throw new NotFoundError();
+      this.#recordSchema.parse({ ...current, ...patch });
+    }
     const rows = (await this.#run(() =>
       this.db()
         .update(this.table)
