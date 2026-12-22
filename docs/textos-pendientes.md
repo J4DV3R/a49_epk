@@ -454,13 +454,13 @@ Aviso en la web de los conciertos que cambian, apartado Salas del panel y error 
 
 | Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
 |---|---|---|---|---|
-| `concerts.status.cancelled` | `src/modules/concerts/i18n.json` | Cancelado | Aviso junto a la fecha de un concierto cancelado (portada, `/conciertos` y ficha) | pendiente |
-| `concerts.status.postponed` | `src/modules/concerts/i18n.json` | Pospuesto | Aviso junto a la fecha de un concierto pospuesto | pendiente |
-| `concerts.status.rescheduled` | `src/modules/concerts/i18n.json` | Reprogramado | Aviso junto a la fecha de un concierto con fecha nueva | pendiente |
-| `concerts.status.moved_online` | `src/modules/concerts/i18n.json` | En línea | Aviso junto a la fecha de un concierto que pasa a ser en línea | pendiente |
-| `panel.error.unpublishable` | `src/core/i18n/es.json` | Hay un texto que no se puede publicar: quita el correo electrónico, «a49rockband» o «A-49 Sevilla». | Error al guardar en el panel un texto que haría fallar la publicación de la web | pendiente |
-| `panel.field.venue_id` | `src/core/i18n/es.json` | Sala | Lista de salas en el formulario de conciertos | pendiente |
-| `panel.field.city` | `src/core/i18n/es.json` | Ciudad | Campo `city` del formulario de salas | pendiente |
-| `panel.field.address` | `src/core/i18n/es.json` | Dirección | Campo `address` del formulario de salas | pendiente |
-| `panel.field.map_url` | `src/core/i18n/es.json` | Enlace al mapa | Campo `map_url` del formulario de salas | pendiente |
-| `panel.field.country` | `src/core/i18n/es.json` | País (dos letras, p. ej. ES) | Campo `country` del formulario de salas | pendiente |
+| `concerts.status.cancelled` | `src/modules/concerts/i18n.json` | Cancelado | Aviso junto a la fecha de un concierto cancelado (portada, `/conciertos` y ficha) | aprobado USR 2026-12-22 |
+| `concerts.status.postponed` | `src/modules/concerts/i18n.json` | Pospuesto | Aviso junto a la fecha de un concierto pospuesto | aprobado USR 2026-12-22 |
+| `concerts.status.rescheduled` | `src/modules/concerts/i18n.json` | Reprogramado | Aviso junto a la fecha de un concierto con fecha nueva | aprobado USR 2026-12-22 |
+| `concerts.status.moved_online` | `src/modules/concerts/i18n.json` | En línea | Aviso junto a la fecha de un concierto que pasa a ser en línea | aprobado USR 2026-12-22 |
+| `panel.error.unpublishable` | `src/core/i18n/es.json` | Hay un texto que no se puede publicar: quita el correo electrónico, «a49rockband» o «A-49 Sevilla». | Error al guardar en el panel un texto que haría fallar la publicación de la web | aprobado USR 2026-12-22 |
+| `panel.field.venue_id` | `src/core/i18n/es.json` | Sala | Lista de salas en el formulario de conciertos | aprobado USR 2026-12-22 |
+| `panel.field.city` | `src/core/i18n/es.json` | Ciudad | Campo `city` del formulario de salas | aprobado USR 2026-12-22 |
+| `panel.field.address` | `src/core/i18n/es.json` | Dirección | Campo `address` del formulario de salas | aprobado USR 2026-12-22 |
+| `panel.field.map_url` | `src/core/i18n/es.json` | Enlace al mapa | Campo `map_url` del formulario de salas | aprobado USR 2026-12-22 |
+| `panel.field.country` | `src/core/i18n/es.json` | País (dos letras, p. ej. ES) | Campo `country` del formulario de salas | aprobado USR 2026-12-22 |
