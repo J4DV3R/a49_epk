@@ -119,7 +119,9 @@ test.describe('WP13 · Páginas del MVP', () => {
         .getByRole('heading', { level: 2, name: 'A-49, la unión ante el caos' }),
     ).toBeVisible();
     const jsonld = await page.locator('script[type="application/ld+json"]').textContent();
-    expect(JSON.parse(jsonld ?? '{}')).toEqual(expectedMainJsonLd());
+    const { '@context': context, '@graph': graph } = JSON.parse(jsonld ?? '{}');
+    expect({ '@context': context, ...graph[0] }).toEqual(expectedMainJsonLd());
+    expect(graph[1]).toMatchObject({ '@type': 'WebSite', name: 'A-49' });
   });
 
   test('/banda: cuatro secciones, seis retratos y al final "El primer paso" con su raya', async ({
