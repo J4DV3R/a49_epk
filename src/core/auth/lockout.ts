@@ -6,14 +6,15 @@ import { users } from '@core/db/schema';
  * Bloqueo progresivo ante intentos fallidos (WP4, RNF-06).
  * 1–4 fallos: sin bloqueo; 5: 1 min; 6: 5 min; 7: 15 min; 8: 30 min; 9+: 60 min.
  *
- * En el primer paso (correo y contraseña) el bloqueo no pasa de `LOGIN_MAX_LOCK_MS`: para fallar
- * ahí basta con saber el correo, y con una hora cualquiera podría dejar a otra persona fuera del
- * panel. El calendario completo queda para quien ya ha acertado la contraseña (2FA, borrar cuenta).
+ * En el primer paso (correo y contraseña) los fallos cuentan como mucho hasta `LOGIN_MAX_FAILURES`
+ * (1 min): para fallar ahí basta con saber el correo, y con más cualquiera podría dejar a otra
+ * persona fuera del panel una hora, o a un solo error de estarlo en el 2FA. El calendario completo
+ * queda para los fallos de quien ya ha acertado la contraseña (2FA, borrar cuenta).
  */
 const SCHEDULE_MS = [60_000, 300_000, 900_000, 1_800_000, 3_600_000] as const;
 
-/** Bloqueo máximo por contraseñas incorrectas al entrar. */
-export const LOGIN_MAX_LOCK_MS = 60_000;
+/** Hasta dónde suben el contador las contraseñas incorrectas al entrar. */
+export const LOGIN_MAX_FAILURES = 5;
 
 export function lockoutDurationMs(failedAttempts: number): number {
   if (failedAttempts < 5) return 0;
@@ -29,15 +30,21 @@ export async function recordFailedAttempt(
   db: Database,
   userId: string,
   now: Date = new Date(),
-  maxLockMs = Infinity,
+  maxFailures?: number,
 ): Promise<{ failedAttempts: number; lockedUntil: Date | null }> {
   const [afterIncrement] = await db
     .update(users)
-    .set({ failed_attempts: sql`${users.failed_attempts} + 1` })
+    .set({
+      failed_attempts:
+        maxFailures === undefined
+          ? sql`${users.failed_attempts} + 1`
+          : // Si el 2FA ya lo había subido más, se queda como estaba.
+            sql`greatest(${users.failed_attempts}, least(${users.failed_attempts} + 1, ${maxFailures}::int))`,
+    })
     .where(eq(users.id, userId))
     .returning({ failedAttempts: users.failed_attempts });
   const attempts = afterIncrement?.failedAttempts ?? 1;
-  const durationMs = Math.min(lockoutDurationMs(attempts), maxLockMs);
+  const durationMs = lockoutDurationMs(Math.min(attempts, maxFailures ?? attempts));
   const lockedUntil = durationMs > 0 ? new Date(now.getTime() + durationMs) : null;
   if (lockedUntil) {
     await db.update(users).set({ locked_until: lockedUntil }).where(eq(users.id, userId));

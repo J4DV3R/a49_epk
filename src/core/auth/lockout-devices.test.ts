@@ -11,7 +11,7 @@ import { checkAndRecordDevice, KNOWN_DEVICE_TTL_MS, summarizeUserAgent } from '.
 import {
   isLocked,
   lockoutDurationMs,
-  LOGIN_MAX_LOCK_MS,
+  LOGIN_MAX_FAILURES,
   recordFailedAttempt,
   resetFailedAttempts,
 } from './lockout';
@@ -74,12 +74,19 @@ describe('bloqueo progresivo, dispositivo nuevo (90 días) y avisos de seguridad
     const now = new Date('2026-12-22T12:00:00Z');
     let last;
     for (let i = 1; i <= 12; i++) {
-      last = await recordFailedAttempt(t.db, user.id, now, LOGIN_MAX_LOCK_MS);
+      last = await recordFailedAttempt(t.db, user.id, now, LOGIN_MAX_FAILURES);
     }
     expect(last?.lockedUntil?.getTime()).toBe(now.getTime() + 60_000);
-    // Quien ya acertó la contraseña y falla el segundo paso sigue con el calendario completo.
+    // Las contraseñas malas de otra persona no dejan a un solo error del 2FA de una hora fuera.
+    expect(last?.failedAttempts).toBe(5);
     const twoFactor = await recordFailedAttempt(t.db, user.id, now);
-    expect(twoFactor.lockedUntil?.getTime()).toBe(now.getTime() + 3_600_000);
+    expect(twoFactor.lockedUntil?.getTime()).toBe(now.getTime() + 300_000);
+    // Los fallos del 2FA sí siguen el calendario completo, y una contraseña mala no los rebaja.
+    for (let i = 7; i <= 9; i++) last = await recordFailedAttempt(t.db, user.id, now);
+    expect(last?.lockedUntil?.getTime()).toBe(now.getTime() + 3_600_000);
+    last = await recordFailedAttempt(t.db, user.id, now, LOGIN_MAX_FAILURES);
+    expect(last.failedAttempts).toBe(9);
+    expect(last.lockedUntil?.getTime()).toBe(now.getTime() + 60_000);
   });
 
   it('detecta dispositivo nuevo tras 90 días y registra resumen de UA', async () => {
