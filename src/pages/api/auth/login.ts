@@ -2,7 +2,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 import { auditStep, getAuthRuntime, limitAuthIp } from '@core/auth';
 import { summarizeUserAgent } from '@core/auth/devices';
 import { normalizeEmail } from '@core/auth/invitations';
-import { isLocked, recordFailedAttempt } from '@core/auth/lockout';
+import { isLocked, LOGIN_MAX_LOCK_MS, recordFailedAttempt } from '@core/auth/lockout';
 import { verifyDummyPassword, verifyPassword } from '@core/auth/passwords';
 import { loginSchema } from '@core/auth/schemas';
 import { users } from '@core/db/schema';
@@ -64,7 +64,7 @@ export const POST = pipeline(
 
   const valid = await verifyPassword(user.password_hash, password);
   if (!valid) {
-    await recordFailedAttempt(db, user.id, ctx.now);
+    await recordFailedAttempt(db, user.id, ctx.now, LOGIN_MAX_LOCK_MS);
     await recordFailure(user.id, 'invalid_password');
     throw new UnauthorizedError();
   }
