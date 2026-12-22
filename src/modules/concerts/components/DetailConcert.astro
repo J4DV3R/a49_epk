@@ -13,7 +13,7 @@ import { pageView } from '@core/content/view';
 import { t } from '@core/i18n';
 import { routeAlternates, routePath } from '@core/i18n/routes';
 import type { ModulePageProps } from '@core/modules';
-import { pageTitle } from '@core/pages';
+import { seoTitle } from '@core/pages';
 import { JsonLdFactory } from '@core/seo/jsonld/factory';
 import { OG_HEIGHT, OG_WIDTH } from '@core/seo/og-size';
 import { listGalleries, listGalleryItems } from '@modules/gallery/schema';
@@ -31,7 +31,7 @@ import { googleCalendarEventUrl } from '../ics';
 import { concertEventInput } from '../jsonld';
 import { CONCERT_ROUTE, CONCERTS_ROUTE, concertIcsPath, concertOgPath } from '../routes';
 import { isCancelled, listVenues, splitPublishedConcerts, type Concert } from '../schema';
-import { concertPoster, venueOf, wasHeld } from '../view';
+import { concertPoster, titleParams, venueOf, wasHeld } from '../view';
 
 type Props = ModulePageProps;
 
@@ -71,7 +71,7 @@ const jsonld = event ? [new JsonLdFactory({ locale }).create('MusicEvent', event
 
 <SiteLayout
   seo={{
-    title: pageTitle(name, site.name),
+    title: seoTitle('concerts.seo.title.detail', name, locale, titleParams(concert, venue, locale)),
     description,
     locale,
     path,

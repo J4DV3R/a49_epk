@@ -68,6 +68,16 @@ export function featuredConcert(concerts: readonly Concert[], now?: Date) {
   return { concert: next ?? past.find(wasHeld), isNext: next !== undefined };
 }
 
+/** Datos del título para Google de una ficha: todas las bandas del cartel, sala, ciudad y fecha. */
+export function titleParams(concert: Concert, venue: Venue, locale: Locale) {
+  return {
+    bands: new Intl.ListFormat(LOCALE_TAGS[locale]).format(concert.lineup),
+    venue: venue.name,
+    city: venue.city,
+    date: formatDate(concert.date, locale, 'short'),
+  };
+}
+
 /** Fila del listado de conciertos (`EventList`), con enlace a su ficha si existe. */
 export function concertEventItem(
   concert: Concert,

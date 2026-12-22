@@ -464,3 +464,14 @@ Aviso en la web de los conciertos que cambian, apartado Salas del panel y error 
 | `panel.field.address` | `src/core/i18n/es.json` | Dirección | Campo `address` del formulario de salas | aprobado USR 2026-12-22 |
 | `panel.field.map_url` | `src/core/i18n/es.json` | Enlace al mapa | Campo `map_url` del formulario de salas | aprobado USR 2026-12-22 |
 | `panel.field.country` | `src/core/i18n/es.json` | País (dos letras, p. ej. ES) | Campo `country` del formulario de salas | aprobado USR 2026-12-22 |
+
+## Títulos de página para Google (2026-12-22)
+
+Auditoría SEO: los títulos decían poco («Conciertos · A-49»). Solo usan datos que ya están en la web. `/epk` y `/contacto` siguen con el de siempre («Electronic Press Kit · A-49»), igual que la portada.
+
+| Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
+|---|---|---|---|---|
+| `members.seo.title` | `src/modules/members/i18n.json` | A-49: rock alternativo, funk y punk de Sevilla | `<title>` y `og:title` de `/banda` | aprobado USR 2026-12-22 |
+| `concerts.seo.title` | `src/modules/concerts/i18n.json` | Conciertos de A-49: fechas, salas y carteles | `<title>` y `og:title` de `/conciertos` | aprobado USR 2026-12-22 |
+| `concerts.seo.title.detail` | `src/modules/concerts/i18n.json` | {bands} en {venue}, {city} · {date} | `<title>` y `og:title` de la ficha de un concierto, con todas las bandas del cartel | aprobado USR 2026-12-22 |
+| `press.seo.title` | `src/modules/press/i18n.json` | Prensa y entrevistas de A-49 | `<title>` y `og:title` de `/prensa` | aprobado USR 2026-12-22 |

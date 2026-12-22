@@ -5,13 +5,12 @@
  * ("El primer paso", Malandar), con su cita de prensa y el enlace a `/prensa` (opción B, decisión
  * del usuario 2026-12-09). Rayas laterales con las secciones.
  */
-import { site } from '@core/config/site';
 import { inLocale } from '@core/content/localized';
 import { pageView } from '@core/content/view';
 import { cleanYoutubeUrl } from '@core/content/youtube';
 import { formatDate } from '@core/domain/dates';
 import type { ModulePageProps } from '@core/modules';
-import { pageDescription, pageTitle } from '@core/pages';
+import { pageDescription, seoTitle } from '@core/pages';
 import { listConcerts, listVenues, splitPublishedConcerts } from '@modules/concerts/schema';
 import { concertReport, venueOf } from '@modules/concerts/view';
 import HomeSectionPress from '@modules/press/components/HomeSectionPress.astro';
@@ -106,7 +105,7 @@ const sections = [
 
 <SiteLayout
   seo={{
-    title: pageTitle(name, site.name),
+    title: seoTitle('members.seo.title', name, locale),
     description,
     locale,
     path,
