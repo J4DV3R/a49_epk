@@ -5,7 +5,7 @@ import { pageView } from '@core/content/view';
 import moduleDef from './index';
 import { concertsEventInputs, concertsJsonLd } from './jsonld';
 import { concertSchema, listVenues } from './schema';
-import { concertEventItem, statusLabel } from './view';
+import { concertEventItem, featuredConcert, nextConcertClosing, statusLabel } from './view';
 
 const now = new Date('2026-12-09T12:00+01:00');
 
@@ -84,5 +84,32 @@ describe('módulo concerts', () => {
     expect(statusLabel(moved, 'es')).toBe('Reprogramado');
     expect(statusLabel(moved, 'es', later)).toBeUndefined();
     expect(statusLabel(cancelled, 'es', later)).toBe('Cancelado');
+    expect(nextConcertClosing(postponed, venues, 'es')?.status).toBe('Pospuesto');
+  });
+
+  it('la portada destaca el próximo sin cancelar o el último que se celebró', () => {
+    const [funClub] = SEED_FILES.concerts as Record<string, unknown>[];
+    const make = (date: string, event_status: string) =>
+      concertSchema.parse({
+        ...funClub,
+        id: `c-${date}`,
+        date,
+        starts_at: null,
+        doors_at: null,
+        ends_at: null,
+        event_status,
+      });
+    const today = new Date('2027-01-10T12:00+01:00');
+    const held = make('2026-12-04', 'scheduled');
+    const postponed = make('2027-01-05', 'postponed');
+    const cancelled = make('2027-03-05', 'cancelled');
+    const next = make('2027-04-05', 'scheduled');
+    expect(featuredConcert([held, postponed, cancelled, next], today)).toEqual({
+      concert: next,
+      isNext: true,
+    });
+    expect(featuredConcert([held, cancelled], today)).toEqual({ concert: cancelled, isNext: true });
+    expect(featuredConcert([held, postponed], today)).toEqual({ concert: held, isNext: false });
+    expect(featuredConcert([postponed], today).concert).toBeUndefined();
   });
 });

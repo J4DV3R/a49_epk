@@ -58,6 +58,16 @@ export function wasHeld(concert: Concert): boolean {
   return !isCancelled(concert) && concert.event_status !== 'postponed';
 }
 
+/**
+ * Concierto destacado de la portada: el próximo que no esté cancelado (si todos lo están, el
+ * primero, con su aviso) o, sin ninguno próximo, el último que se celebró.
+ */
+export function featuredConcert(concerts: readonly Concert[], now?: Date) {
+  const { upcoming, past } = splitPublishedConcerts(concerts, now);
+  const next = upcoming.find((c) => !isCancelled(c)) ?? upcoming[0];
+  return { concert: next ?? past.find(wasHeld), isNext: next !== undefined };
+}
+
 /** Fila del listado de conciertos (`EventList`), con enlace a su ficha si existe. */
 export function concertEventItem(
   concert: Concert,
@@ -93,6 +103,7 @@ export function nextConcertClosing(
     dateLabel: formatDate(concert.date, locale, 'long'),
     venue: venue.name,
     city: venue.city,
+    status: statusLabel(concert, locale),
     ticketsUrl: concert.tickets_url ?? undefined,
   };
 }

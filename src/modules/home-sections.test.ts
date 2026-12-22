@@ -137,11 +137,14 @@ describe('HomeSectionClosing', () => {
           dateLabel: '15 de enero de 2027',
           venue: 'Sala X',
           city: 'Sevilla',
+          status: 'Pospuesto',
           ticketsUrl: 'https://example.org/entradas',
         },
       },
     });
-    expect(withNext).toContain('15 de enero de 2027 · Sala X · Sevilla');
+    expect(withNext.replace(/<[^>]+>/g, '')).toContain(
+      '15 de enero de 2027 · Sala X · Sevilla · Pospuesto',
+    );
     expect(withNext).toContain('href="https://example.org/entradas"');
     expect(withNext).toContain('Síguenos');
 
