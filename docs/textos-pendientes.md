@@ -195,7 +195,6 @@ Formato de cada sección:
 | `panel.field.starts_at` | `src/core/i18n/es.json` | Hora de inicio | Etiqueta del campo `starts_at` en formularios del panel | aprobado USR 2026-12-09 |
 | `panel.field.doors_at` | `src/core/i18n/es.json` | Apertura de puertas | Etiqueta del campo `doors_at` en formularios del panel | aprobado USR 2026-12-09 |
 | `panel.field.ends_at` | `src/core/i18n/es.json` | Hora de fin | Etiqueta del campo `ends_at` en formularios del panel | aprobado USR 2026-12-09 |
-| `panel.field.venue_id` | `src/core/i18n/es.json` | ID de sala | Etiqueta del campo `venue_id` en formularios del panel | aprobado USR 2026-12-09 |
 | `panel.field.description` | `src/core/i18n/es.json` | Descripción | Etiqueta del campo `description` en formularios del panel | aprobado USR 2026-12-09 |
 | `panel.field.organizer` | `src/core/i18n/es.json` | Organizador | Etiqueta del campo `organizer` en formularios del panel | aprobado USR 2026-12-09 |
 | `panel.field.event_status` | `src/core/i18n/es.json` | Estado del evento | Etiqueta del campo `event_status` en formularios del panel | aprobado USR 2026-12-09 |
@@ -448,3 +447,20 @@ Etiquetas accesibles del selector de modo blanco / modo oscuro.
 |---|---|---|---|---|
 | `ui.theme.toLight` | `src/ui/i18n.json` | Cambiar a modo blanco | Etiqueta accesible del botón cuando la web está en modo oscuro | aprobado USR 2026-12-15 |
 | `ui.theme.toDark` | `src/ui/i18n.json` | Cambiar a modo oscuro | Etiqueta accesible del botón cuando la web está en modo blanco | aprobado USR 2026-12-15 |
+
+## Arreglos de la auditoría del panel (2026-12-22)
+
+Aviso en la web de los conciertos que cambian, apartado Salas del panel y error al guardar un texto que la web no puede publicar. `panel.field.venue_id` decía «ID de sala»: ahora la sala se elige de una lista.
+
+| Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
+|---|---|---|---|---|
+| `concerts.status.cancelled` | `src/modules/concerts/i18n.json` | Cancelado | Aviso junto a la fecha de un concierto cancelado (portada, `/conciertos` y ficha) | pendiente |
+| `concerts.status.postponed` | `src/modules/concerts/i18n.json` | Pospuesto | Aviso junto a la fecha de un concierto pospuesto | pendiente |
+| `concerts.status.rescheduled` | `src/modules/concerts/i18n.json` | Reprogramado | Aviso junto a la fecha de un concierto con fecha nueva | pendiente |
+| `concerts.status.moved_online` | `src/modules/concerts/i18n.json` | En línea | Aviso junto a la fecha de un concierto que pasa a ser en línea | pendiente |
+| `panel.error.unpublishable` | `src/core/i18n/es.json` | Hay un texto que no se puede publicar: quita el correo electrónico, «a49rockband» o «A-49 Sevilla». | Error al guardar en el panel un texto que haría fallar la publicación de la web | pendiente |
+| `panel.field.venue_id` | `src/core/i18n/es.json` | Sala | Lista de salas en el formulario de conciertos | pendiente |
+| `panel.field.city` | `src/core/i18n/es.json` | Ciudad | Campo `city` del formulario de salas | pendiente |
+| `panel.field.address` | `src/core/i18n/es.json` | Dirección | Campo `address` del formulario de salas | pendiente |
+| `panel.field.map_url` | `src/core/i18n/es.json` | Enlace al mapa | Campo `map_url` del formulario de salas | pendiente |
+| `panel.field.country` | `src/core/i18n/es.json` | País (dos letras, p. ej. ES) | Campo `country` del formulario de salas | pendiente |

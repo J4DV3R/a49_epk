@@ -30,6 +30,7 @@ export function commonPanelTexts(locale: Locale): PanelCommonTexts {
     errorConflict: tr('panel.error.conflict'),
     errorRateLimited: tr('auth.error.rateLimited'),
     errorInvalid: tr('panel.error.invalid'),
+    errorUnpublishable: tr('panel.error.unpublishable'),
     empty: tr('panel.common.empty'),
     status: tr('panel.common.status'),
     published: tr('panel.status.published'),
