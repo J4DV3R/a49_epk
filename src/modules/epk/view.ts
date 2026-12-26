@@ -61,10 +61,11 @@ function extensionOf(media: Media): string {
   return EXTENSIONS[media.content_type] ?? media.path.split('.').pop() ?? 'bin';
 }
 
-/** Nombre de descarga: `a49-<id>[-v<versión>].<ext>` (sin espacios ni rutas). */
+/** Nombre de descarga: `a49-<id>[-v<versión>].<ext>`; el dossier, `dossier-a49` (USR 2026-12-26). */
 export function downloadName(asset: EpkAsset, media: Media): string {
   const version = asset.version ? `-v${asset.version.replace(/[^\w.-]+/g, '-')}` : '';
-  return `a49-${asset.id}${version}.${extensionOf(media)}`;
+  const name = asset.kind === 'dossier' ? `${asset.id}-a49` : `a49-${asset.id}`;
+  return `${name}${version}.${extensionOf(media)}`;
 }
 
 /** Archivos del EPK visibles en el idioma: publicados, con título y con su archivo. */

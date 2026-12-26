@@ -111,8 +111,8 @@ test.describe('WP9 · EPK (CU-09)', () => {
     await expect(kit.getByRole('heading', { level: 2, name: 'Kit de prensa' })).toBeAttached();
     const dossier = kit.getByRole('link', { name: 'Descargar' });
     await expect(dossier).toHaveCount(1);
-    await expect(dossier).toHaveAttribute('href', '/media/docs/a49-dossier.pdf');
-    await expect(dossier).toHaveAttribute('download', 'a49-dossier.pdf');
+    await expect(dossier).toHaveAttribute('href', '/media/docs/dossier-a49.pdf');
+    await expect(dossier).toHaveAttribute('download', 'dossier-a49.pdf');
     await expect(kit.getByText('Descargar todo (ZIP)')).toHaveCount(0);
 
     const block = page.locator('#tecnica');
@@ -122,7 +122,7 @@ test.describe('WP9 · EPK (CU-09)', () => {
     await expect(download).toHaveAttribute('href', '/media/docs/a49-rider-tecnico.pdf');
     await expect(download).toHaveAttribute('download', 'a49-rider-tecnico.pdf');
 
-    for (const path of ['/media/docs/a49-rider-tecnico.pdf', '/media/docs/a49-dossier.pdf']) {
+    for (const path of ['/media/docs/a49-rider-tecnico.pdf', '/media/docs/dossier-a49.pdf']) {
       const pdf = await request.get(path);
       expect(pdf.status(), path).toBe(200);
       expect(pdf.headers()['content-type'], path).toContain('application/pdf');

@@ -1,3 +1,4 @@
+import { statSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import type { ImageMetadata } from 'astro';
 import { ContentService } from './ContentService';
@@ -94,6 +95,22 @@ describe('archivos subidos desde el panel en la web', () => {
     // Si una página lo necesita, falla ella.
     await expect(getImage('directo-fun-club', service)).rejects.toThrow('directo-fun-club');
   });
+
+  it.each(['/media/docs/a49-dossier.pdf', 'public/media/docs/dossier-a-49-v1.pdf'])(
+    'el dossier anterior (%s) pasa al nuevo, con su tamaño real',
+    async (path) => {
+      const old: Media = {
+        id: 'dossier',
+        kind: 'document',
+        path,
+        content_type: 'application/pdf',
+        size: 15678414,
+      };
+      const file = await resolveMediaFile(old);
+      expect(file.path).toBe('/media/docs/dossier-a49.pdf');
+      expect(file.size).toBe(statSync('public/media/docs/dossier-a49.pdf').size);
+    },
+  );
 
   it('un documento subido se sirve en /media/docs/…; las de public/img no cambian', async () => {
     const doc: Media = {

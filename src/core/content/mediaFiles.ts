@@ -39,6 +39,17 @@ export function variantWidths(width: number): number[] {
   return widths;
 }
 
+/**
+ * El dossier de diciembre de 2026 sustituye a los dos anteriores (USR 2026-12-26). La base de datos
+ * sigue apuntando a ellos hasta que se cambie el archivo desde el panel, así que su fila pasa al
+ * nuevo al generar la web. Sus direcciones antiguas redirigen a la nueva en `vercel.json`.
+ */
+const NEW_DOSSIER = { path: '/media/docs/dossier-a49.pdf', size: 6827447 };
+const OLD_DOSSIERS: readonly string[] = [
+  '/media/docs/a49-dossier.pdf',
+  'public/media/docs/dossier-a-49-v1.pdf',
+];
+
 export type ImageLoader = (path: string) => Promise<ImageMetadata | undefined>;
 
 export type VariantRenderer = (
@@ -86,6 +97,7 @@ export async function resolveMediaFile(
   render: VariantRenderer = renderWithAstro,
 ): Promise<Media> {
   if (media.kind === 'document') {
+    if (OLD_DOSSIERS.includes(media.path)) return { ...media, ...NEW_DOSSIER };
     if (!media.path.startsWith(PUBLIC_ROOT)) return media;
     const resolved = { ...media, path: publicUrl(media.path) };
     sources.set(resolved, media.path);
