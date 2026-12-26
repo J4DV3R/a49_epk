@@ -31,17 +31,25 @@ interface EventLd {
  * - §6 (USR 2026-12-11, logo e imagen para compartir sustituibles desde el panel): `logo` e
  *   `image` pasan a `/og/logo.jpg` y `/og/web.jpg`, que se generan desde la biblioteca;
  * - §1 (USR 2026-12-15): URL canónica actualizada de `a49epk.vercel.app` a
- *   `https://whatthea49.vercel.app/`.
+ *   `https://whatthea49.vercel.app/`;
+ * - §1 (USR 2026-12-26): géneros del dossier nuevo, con flamenco y sin punk.
  */
 export function applyChanges(main: unknown): Record<string, unknown> {
   const expected = JSON.parse(
     JSON.stringify(main).replaceAll('https://a49epk.vercel.app/', 'https://whatthea49.vercel.app/'),
   ) as {
+    description: string;
+    disambiguatingDescription: string;
+    genre: string[];
     logo: string;
     image: string;
     event: EventLd[];
     member: { name: string; sameAs?: string[] }[];
   };
+  const newGenres = (text: string) => text.replace('funk y punk', 'flamenco y funk');
+  expected.description = newGenres(expected.description);
+  expected.disambiguatingDescription = newGenres(expected.disambiguatingDescription);
+  expected.genre = ['Rock alternativo', 'Flamenco', 'Funk'];
   expected.logo = expected.logo.replace('/img/logo.jpg', '/og/logo.jpg');
   expected.image = expected.image.replace('/og-image.jpg', '/og/web.jpg');
   for (const event of expected.event) {

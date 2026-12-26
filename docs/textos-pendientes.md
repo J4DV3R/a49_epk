@@ -339,9 +339,9 @@ Hoy todas las páginas usan la descripción de la web (`site.description`, la de
 
 | Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
 |---|---|---|---|---|
-| `members.seo.description` | `src/modules/members/i18n.json` | Los seis músicos de A-49: Javi y Carlos (guitarras), Jesús (bajo), Guille (batería), Nico (teclado) y Marina (voz). Rock alternativo, funk y punk. | `<meta name="description">` y `og:description` de `/banda`. Reparto y orden de DOS pág. 7; "teclado" depende de la duda 11 de fuentes | aprobado USR 2026-12-10 |
-| `concerts.seo.description` | `src/modules/concerts/i18n.json` | Conciertos de A-49, banda de rock alternativo, funk y punk de Sevilla: próximas fechas con entradas y calendario, y conciertos anteriores con su cartel. | Descripción de `/conciertos`. No nombra salas ni fechas, para que no se quede vieja | aprobado USR 2026-12-10 |
-| `press.seo.description` | `src/modules/press/i18n.json` | Lo que se ha escrito sobre A-49, banda de rock alternativo, funk y punk de Sevilla: reseñas y menciones en prensa, con enlace a cada artículo. | Descripción de `/prensa` | aprobado USR 2026-12-10 |
+| `members.seo.description` | `src/modules/members/i18n.json` | Los seis músicos de A-49: Javi y Carlos (guitarras), Jesús (bajo), Guille (batería), Nico (teclado) y Marina (voz). Rock alternativo, flamenco y funk. | `<meta name="description">` y `og:description` de `/banda`. Reparto y orden de DOS pág. 7; "teclado" depende de la duda 11 de fuentes | aprobado USR 2026-12-26 |
+| `concerts.seo.description` | `src/modules/concerts/i18n.json` | Conciertos de A-49, banda de rock alternativo, flamenco y funk de Sevilla: próximas fechas con entradas y calendario, y conciertos anteriores con su cartel. | Descripción de `/conciertos`. No nombra salas ni fechas, para que no se quede vieja | aprobado USR 2026-12-26 |
+| `press.seo.description` | `src/modules/press/i18n.json` | Lo que se ha escrito sobre A-49, banda de rock alternativo, flamenco y funk de Sevilla: reseñas y menciones en prensa, con enlace a cada artículo. | Descripción de `/prensa` | aprobado USR 2026-12-26 |
 | `epk.seo.description` | `src/modules/epk/i18n.json` | Electronic Press Kit de A-49 para salas, promotores y prensa: dossier de la banda y rider técnico en PDF, listos para descargar. | Descripción de `/epk`. Si se añaden fotos o logo al kit, hay que ampliarla | aprobado USR 2026-12-10 |
 | `contact.seo.description` | `src/modules/contact/i18n.json` | Contacto y contratación de A-49, banda de Sevilla: para organizar una actuación o hablar con la banda, por correo o en Instagram (@what.the.a49). | Descripción de `/contacto`. Sigue el texto de DOS pág. 9, sin escribir el correo | aprobado USR 2026-12-10 |
 
@@ -365,7 +365,7 @@ Propuestas a petición del usuario. El 2026-12-10 quedaron aprobadas las recomen
 |---|---|---|---|---|
 | `bio-corta` (opción A) | `src/core/content/seeds/sections.json` | A-49 es una banda de Sevilla formada por seis músicos que mezcla rock alternativo, funk y punk con matices de rock progresivo, metal y jazz fusion. Dio su primer concierto el 1 de mayo de 2026 en Malandar Music Club. | Bio corta del EPK, informativa, para salas y prensa. Retirada de la web el 2026-12-10 a petición del usuario | aprobado USR 2026-12-10 |
 | `bio-corta` (opción B) | `src/core/content/seeds/sections.json` | Seis músicos de Sevilla, seis formas de entender la música. A-49 nació entre ensayos y amistad, y mezcla rock alternativo, funk y punk en un sonido que sigue en construcción. | Bio corta del EPK, más de la banda | rechazado |
-| `site.tagline` (opción 1) | `src/core/config/site.ts` | Rock alternativo, funk y punk desde Sevilla | Subtítulo: `A-49 · Rock alternativo, funk y punk desde Sevilla` | aprobado USR 2026-12-10 |
+| `site.tagline` (opción 1) | `src/core/config/site.ts` | Rock alternativo, flamenco y funk desde Sevilla | Subtítulo: `A-49 · Rock alternativo, flamenco y funk desde Sevilla` | aprobado USR 2026-12-26 |
 | `site.tagline` (opción 2) | `src/core/config/site.ts` | Seis formas de entender la música | Subtítulo: `A-49 · Seis formas de entender la música`, el título del dossier; el más original, pero sin "Sevilla" ni "banda" | rechazado |
 | `site.tagline` (opción 3) | `src/core/config/site.ts` | Seis músicos de Sevilla, un sonido en construcción | Subtítulo: `A-49 · Seis músicos de Sevilla, un sonido en construcción` | rechazado |
 
@@ -428,7 +428,7 @@ Textos añadidos para aclarar en las fichas de conciertos pasados que ya se cele
 | Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
 |---|---|---|---|---|
 | `concerts.detail.past` | `src/modules/concerts/i18n.json` | Concierto ya celebrado | Rótulo sobre el título en la ficha de un concierto pasado | aprobado USR 2026-12-15 |
-| `concerts.seo.description.past` | `src/modules/concerts/i18n.json` | Conciertos de A-49, banda de rock alternativo, funk y punk de Sevilla: historial de conciertos celebrados con su cartel y calendario para próximas fechas. | Descripción de `/conciertos` cuando no hay próximas fechas anunciadas | aprobado USR 2026-12-15 |
+| `concerts.seo.description.past` | `src/modules/concerts/i18n.json` | Conciertos de A-49, banda de rock alternativo, flamenco y funk de Sevilla: historial de conciertos celebrados con su cartel y calendario para próximas fechas. | Descripción de `/conciertos` cuando no hay próximas fechas anunciadas | aprobado USR 2026-12-26 |
 
 ## Reproductor de YouTube con carga bajo demanda (2026-12-15)
 
@@ -471,7 +471,7 @@ Auditoría SEO: los títulos decían poco («Conciertos · A-49»). Solo usan da
 
 | Clave i18n | Archivo | Texto propuesto (ES) | Uso | Estado |
 |---|---|---|---|---|
-| `members.seo.title` | `src/modules/members/i18n.json` | A-49: rock alternativo, funk y punk de Sevilla | `<title>` y `og:title` de `/banda` | aprobado USR 2026-12-22 |
+| `members.seo.title` | `src/modules/members/i18n.json` | A-49: rock alternativo, flamenco y funk de Sevilla | `<title>` y `og:title` de `/banda` | aprobado USR 2026-12-26 |
 | `concerts.seo.title` | `src/modules/concerts/i18n.json` | Conciertos de A-49: fechas, salas y carteles | `<title>` y `og:title` de `/conciertos` | aprobado USR 2026-12-22 |
 | `concerts.seo.title.detail` | `src/modules/concerts/i18n.json` | {bands} en {venue}, {city} · {date} | `<title>` y `og:title` de la ficha de un concierto, con todas las bandas del cartel | aprobado USR 2026-12-22 |
 | `press.seo.title` | `src/modules/press/i18n.json` | Prensa y entrevistas de A-49 | `<title>` y `og:title` de `/prensa` | aprobado USR 2026-12-22 |

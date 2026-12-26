@@ -37,14 +37,14 @@ export const site = {
   url: 'https://whatthea49.vercel.app/',
   name: 'A-49',
   alternateName: ['A49', 'what.the.a49'],
-  title: { es: 'A-49 · Rock alternativo, funk y punk desde Sevilla' },
+  title: { es: 'A-49 · Rock alternativo, flamenco y funk desde Sevilla' },
   description: {
-    es: 'A-49 es una banda de Sevilla formada por seis músicos. Rock alternativo, funk y punk.',
+    es: 'A-49 es una banda de Sevilla formada por seis músicos. Rock alternativo, flamenco y funk.',
   },
   disambiguatingDescription: {
-    es: 'Banda española de rock alternativo, funk y punk de Sevilla, formada por seis músicos (Marina, Javi, Carlos, Jesús, Guille y Nico). En redes: @what.the.a49.',
+    es: 'Banda española de rock alternativo, flamenco y funk de Sevilla, formada por seis músicos (Marina, Javi, Carlos, Jesús, Guille y Nico). En redes: @what.the.a49.',
   },
-  genres: { es: ['Rock alternativo', 'Funk', 'Punk'] },
+  genres: { es: ['Rock alternativo', 'Flamenco', 'Funk'] },
   location: { locality: 'Sevilla', region: 'Andalucía', country: 'ES' },
   social: [
     {
@@ -72,6 +72,6 @@ export const site = {
     path: '/og/web.jpg',
     width: 1200,
     height: 630,
-    alt: { es: 'A-49, rock alternativo, funk y punk desde Sevilla' },
+    alt: { es: 'A-49, rock alternativo, flamenco y funk desde Sevilla' },
   },
 } as const satisfies SiteConfig;
