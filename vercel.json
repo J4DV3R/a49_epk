@@ -5,6 +5,16 @@
   "crons": [{ "path": "/api/cron/daily", "schedule": "0 3 * * *" }],
   "redirects": [
     {
+      "source": "/media/docs/a49-dossier.pdf",
+      "destination": "/media/docs/dossier-a49.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/media/docs/dossier-a-49-v1.pdf",
+      "destination": "/media/docs/dossier-a49.pdf",
+      "permanent": true
+    },
+    {
       "source": "/:path((?!api(?:/|$)|admin(?:/|$)|_astro/|_vercel/|og/|fonts/|img/|media/|newsletter/)(?:[^/]+/)*[^/.]+)",
       "destination": "/:path/",
       "permanent": true

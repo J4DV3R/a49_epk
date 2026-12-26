@@ -419,9 +419,9 @@
   {
     "id": "dossier",
     "kind": "document",
-    "path": "/media/docs/a49-dossier.pdf",
+    "path": "/media/docs/dossier-a49.pdf",
     "content_type": "application/pdf",
-    "size": 15678414
+    "size": 6827447
   },
   {
     "id": "logo",
