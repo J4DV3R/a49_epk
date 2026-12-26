@@ -32,12 +32,12 @@ Abreviaturas de fuentes:
 |---|---|---|---|
 | Nombre | `A-49` | WEB:30 (JSON-LD `name`); DOS (todas las páginas); logo `img/logo.jpg` | En los carteles aparece como `A49` (CF, CM). |
 | Nombres alternativos | `["A49", "what.the.a49"]` | WEB:31 | Decidido en `GIT d8abd88`, que sustituye a `["A49", "A 49"]` (`GIT 39d0f90`). `A49` está escrito así en CF y CM. `what.the.a49` es el usuario de las redes. **Prohibido:** "A-49 Sevilla", que es la autovía (USR 2026-12-08). |
-| Descripción corta (meta, OG, JSON-LD) | `A-49 es una banda de Sevilla formada por seis músicos. Rock alternativo, funk y punk.` | WEB:7, WEB:14, WEB:35 | Está en la web desde la primera versión (`GIT 5a34449`). **No está literal en el dossier**: es un resumen del texto de "La banda" (ver duda 1). La bio de LT repite esta misma frase. |
-| Descripción de desambiguación | `Banda española de rock alternativo, funk y punk de Sevilla, formada por seis músicos (Marina, Javi, Carlos, Jesús, Guille y Nico). En redes: @what.the.a49.` | WEB:36 | Añadida en `GIT d8abd88` con la aprobación del usuario (USR 2026-12-08: vale todo lo que diferencie de la otra A-49 sin cambiar el aspecto). No viene del dossier. |
-| Título de la página | `A-49 · Rock alternativo, funk y punk desde Sevilla` | USR 2026-12-10 (opción 1 de `docs/textos-pendientes.md`, la recomendada); sustituye a `A-49 · Banda de rock de Sevilla` (WEB:6, WEB:12, WEB:352) | También en `og:title` y en el texto `sr-only` del h1. Conserva "Sevilla" para no confundirse con la autovía ni con la otra A-49. |
-| Texto alternativo de la imagen OG | `A-49, rock alternativo, funk y punk desde Sevilla` | USR 2026-12-10, con el subtítulo nuevo; antes `A-49, banda de rock de Sevilla` (WEB:21, WEB:24) | |
+| Descripción corta (meta, OG, JSON-LD) | `A-49 es una banda de Sevilla formada por seis músicos. Rock alternativo, flamenco y funk.` | WEB:7, WEB:14, WEB:35; géneros, USR 2026-12-26 (antes "funk y punk") | Está en la web desde la primera versión (`GIT 5a34449`). **No está literal en el dossier**: es un resumen del texto de "La banda" (ver duda 1). La bio de LT repite esta misma frase. |
+| Descripción de desambiguación | `Banda española de rock alternativo, flamenco y funk de Sevilla, formada por seis músicos (Marina, Javi, Carlos, Jesús, Guille y Nico). En redes: @what.the.a49.` | WEB:36; géneros, USR 2026-12-26 (antes "funk y punk") | Añadida en `GIT d8abd88` con la aprobación del usuario (USR 2026-12-08: vale todo lo que diferencie de la otra A-49 sin cambiar el aspecto). No viene del dossier. |
+| Título de la página | `A-49 · Rock alternativo, flamenco y funk desde Sevilla` | USR 2026-12-10 (opción 1 de `docs/textos-pendientes.md`, la recomendada); sustituye a `A-49 · Banda de rock de Sevilla` (WEB:6, WEB:12, WEB:352); géneros, USR 2026-12-26 (antes "funk y punk") | También en `og:title` y en el texto `sr-only` del h1. Conserva "Sevilla" para no confundirse con la autovía ni con la otra A-49. |
+| Texto alternativo de la imagen OG | `A-49, rock alternativo, flamenco y funk desde Sevilla` | USR 2026-12-10, con el subtítulo nuevo; antes `A-49, banda de rock de Sevilla` (WEB:21, WEB:24); géneros, USR 2026-12-26 (antes "funk y punk") | |
 | `og:site_name` | `A-49` | WEB:13 | |
-| Géneros | `["Rock alternativo", "Funk", "Punk"]` | WEB:37 (JSON-LD); DOS pág. 3: "rock alternativo, funk y punk" | En el texto de Sonido (DOS pág. 5) se citan como influencias el rock progresivo, el metal, el jazz fusion y el funk. No son géneros declarados. |
+| Géneros | `["Rock alternativo", "Flamenco", "Funk"]` | USR 2026-12-26, como en el dossier nuevo; antes `["Rock alternativo", "Funk", "Punk"]`, de WEB:37 (JSON-LD); DOS pág. 3: "rock alternativo, funk y punk" | En el texto de Sonido (DOS pág. 5) se citan como influencias el rock progresivo, el metal, el jazz fusion y el funk. No son géneros declarados. |
 | Ciudad | Sevilla | DOS pág. 3: "A-49 es una banda de Sevilla"; WEB:38-39 | |
 | Región y país | `addressRegion: "Andalucía"`, `addressCountry: "ES"`; "Banda española" | WEB:38, WEB:36 | Añadidos por SEO (`GIT 39d0f90` y `GIT d8abd88`). No los dice el dossier: se deducen de Sevilla. |
 | Número de miembros | seis | DOS pág. 3 ("formada por seis músicos") | |
@@ -65,6 +65,8 @@ Copia literal de `main:index.html`; donde hay `<br>` se indica `⏎`. En la colu
 | h1, imagen | logo `img/logo-1080.webp`, con `alt=""` | WEB:352 | DOS pág. 1 trae logo + "DOSSIER DE BANDA". El rótulo se quitó por regla. |
 | h1, texto accesible | `A-49 · Banda de rock de Sevilla` | WEB:352 | Ver duda 2. |
 | Indicador | `Desliza` | WEB:353 | Texto de interfaz aprobado (USR 2026-11-12). |
+
+> **Dossier nuevo (USR 2026-12-26):** los dos primeros párrafos de La banda, Seis formas y Del ensayo al escenario se publican con los textos de `src/core/content/dossierTexts.ts` mientras el panel siga teniendo los de abajo.
 
 ### 2.2 La banda (`#banda`, WEB:356-366)
 
@@ -297,7 +299,7 @@ No hay metadatos EXIF ni XMP de autor o copyright en ningún archivo, ni en los 
 | Archivo(s) | Tamaños | Alt actual | Qué muestra (visto) | Dónde está | Crédito |
 |---|---|---|---|---|---|
 | `img/logo.jpg`, `logo-600.webp`, `logo-1080.webp` | 1080², 600², 1080² | `""` (el texto lo da el `sr-only` del h1) | Ilustración en blanco y negro con rojo: un conejo negro delante de la parte trasera de un coche, con destellos rojos y "A-49" pintado en el asfalto | Portada; JSON-LD `logo` (`/og/logo.jpg`); OG de cada concierto; DOS pág. 1. En la biblioteca del panel es el elemento `logo`, con alt `A-49` (el nombre de la banda; la portada lo pinta con alt vacío) | Sin fuente (autoría del logo) |
-| `og-image.jpg` | 1200×630 | `og:image:alt` = `A-49, rock alternativo, funk y punk desde Sevilla` (aprobado USR 2026-12-10) | El logo centrado sobre fondo negro | OG y JSON-LD `image` (`/og/web.jpg`). En la biblioteca del panel es el elemento `imagen-compartir`, con ese mismo alt | Sin fuente |
+| `og-image.jpg` | 1200×630 | `og:image:alt` = `A-49, rock alternativo, flamenco y funk desde Sevilla` (aprobado USR 2026-12-26) | El logo centrado sobre fondo negro | OG y JSON-LD `image` (`/og/web.jpg`). En la biblioteca del panel es el elemento `imagen-compartir`, con ese mismo alt | Sin fuente |
 | `favicon.png`, `apple-touch-icon.png` | 64², 180² | — | El logo | Pestaña e icono | Sin fuente |
 | `img/banda-directo-{800,1400,2000}.webp` | 16:9 | `A-49 en directo en Malandar Music Club` | Los seis en directo con luz azul; el logo en la pantalla del fondo | La banda (WEB:364); DOS pág. 3 (en círculo) | Sin fuente |
 | `img/directo-escenario-{800,1400,1800}.webp` | 16:9 | `A-49 tocando en el escenario de Malandar` | Directo, plano más abierto; teclista a la izquierda | Seis formas (WEB:375); DOS pág. 4 (en franjas) | Sin fuente |

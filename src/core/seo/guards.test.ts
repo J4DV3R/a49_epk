@@ -29,7 +29,7 @@ describe('publishingProblem()', () => {
 
   it('no confunde los textos de la banda que nombran Sevilla', () => {
     const ok = [
-      'A-49 es una banda de Sevilla formada por seis músicos. Rock alternativo, funk y punk.',
+      'A-49 es una banda de Sevilla formada por seis músicos. Rock alternativo, flamenco y funk.',
       'A-49 · Banda de rock de Sevilla',
       'Concierto de Mar de Plata y A-49 en Fun Club, Sevilla.',
       '01-05-2026 · Sala Malandar, Sevilla',

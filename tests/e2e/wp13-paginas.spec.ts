@@ -103,7 +103,7 @@ test.describe('WP13 · Páginas del MVP', () => {
     await page.goto('/');
     await expect(page.locator('h1 img')).toHaveAttribute('alt', '');
     await expect(page.locator('h1 .sr-only')).toHaveText(
-      'A-49 · Rock alternativo, funk y punk desde Sevilla',
+      'A-49 · Rock alternativo, flamenco y funk desde Sevilla',
     );
     await expect(page.getByRole('heading', { name: 'Nos vemos en directo' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Síguenos' })).toBeVisible();

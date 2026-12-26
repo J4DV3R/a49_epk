@@ -7,9 +7,9 @@ import { SeoBuilder, type HeadTag } from './SeoBuilder';
 import type { SeoInput } from './types';
 
 const home: SeoInput = {
-  title: 'A-49 · Rock alternativo, funk y punk desde Sevilla',
+  title: 'A-49 · Rock alternativo, flamenco y funk desde Sevilla',
   description:
-    'A-49 es una banda de Sevilla formada por seis músicos. Rock alternativo, funk y punk.',
+    'A-49 es una banda de Sevilla formada por seis músicos. Rock alternativo, flamenco y funk.',
   locale: 'es',
   path: '/',
 };
@@ -19,14 +19,14 @@ const attrsOf = (tags: readonly HeadTag[]) => tags.map((t) => ({ [t.tag]: t.attr
 describe('SeoBuilder', () => {
   it('reproduce el head de la portada de main', () => {
     const head = SeoBuilder.from(home).build();
-    expect(head.title).toBe('A-49 · Rock alternativo, funk y punk desde Sevilla');
+    expect(head.title).toBe('A-49 · Rock alternativo, flamenco y funk desde Sevilla');
     expect(attrsOf(head.tags)).toEqual([
       { meta: { name: 'description', content: home.description } },
       { meta: { property: 'og:type', content: 'website' } },
       {
         meta: {
           property: 'og:title',
-          content: 'A-49 · Rock alternativo, funk y punk desde Sevilla',
+          content: 'A-49 · Rock alternativo, flamenco y funk desde Sevilla',
         },
       },
       { meta: { property: 'og:site_name', content: 'A-49' } },
@@ -39,7 +39,7 @@ describe('SeoBuilder', () => {
       {
         meta: {
           property: 'og:image:alt',
-          content: 'A-49, rock alternativo, funk y punk desde Sevilla',
+          content: 'A-49, rock alternativo, flamenco y funk desde Sevilla',
         },
       },
       { meta: { property: 'og:locale', content: 'es_ES' } },
@@ -47,7 +47,7 @@ describe('SeoBuilder', () => {
       {
         meta: {
           name: 'twitter:image:alt',
-          content: 'A-49, rock alternativo, funk y punk desde Sevilla',
+          content: 'A-49, rock alternativo, flamenco y funk desde Sevilla',
         },
       },
     ]);
@@ -205,7 +205,7 @@ describe('<Seo>', () => {
     const container = await AstroContainer.create();
     const jsonld = [new JsonLdFactory({ locale: 'es' }).create('MusicGroup', {})];
     const html = await container.renderToString(Seo, { props: { ...home, jsonld } });
-    expect(html).toContain('<title>A-49 · Rock alternativo, funk y punk desde Sevilla</title>');
+    expect(html).toContain('<title>A-49 · Rock alternativo, flamenco y funk desde Sevilla</title>');
     expect(html).toContain('<link rel="canonical" href="https://whatthea49.vercel.app/">');
     expect(html).toContain('<meta property="og:locale" content="es_ES">');
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image">');
