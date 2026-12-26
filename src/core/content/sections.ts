@@ -3,6 +3,7 @@ import { sectionsBase } from '@core/db/zod';
 import { content as defaultContent, type ContentService } from './ContentService';
 import { publicationStatusSchema, slugId, sortOrderSchema, trimmedText } from './fields';
 import { localized } from './localized';
+import { withTrialTexts } from './textosPrueba';
 
 /** Párrafo de una sección de texto. `lead` = texto destacado (`p.lead` de main). */
 export const paragraphSchema = z.strictObject({
@@ -43,5 +44,6 @@ export type Section = z.infer<typeof sectionSchema>;
 /** Textos de sección en el orden de la web. */
 export async function listSections(service: ContentService = defaultContent): Promise<Section[]> {
   const items = await service.list('sections', sectionSchema);
-  return items.sort((a, b) => a.sort_order - b.sort_order);
+  const sorted = items.sort((a, b) => a.sort_order - b.sort_order);
+  return service === defaultContent ? sorted.map(withTrialTexts) : sorted;
 }
