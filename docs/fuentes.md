@@ -66,6 +66,8 @@ Copia literal de `main:index.html`; donde hay `<br>` se indica `⏎`. En la colu
 | h1, texto accesible | `A-49 · Banda de rock de Sevilla` | WEB:352 | Ver duda 2. |
 | Indicador | `Desliza` | WEB:353 | Texto de interfaz aprobado (USR 2026-11-12). |
 
+> **Dossier nuevo (USR 2026-12-26):** los dos primeros párrafos de La banda, Seis formas y Del ensayo al escenario se publican con los textos de `src/core/content/dossierTexts.ts` mientras el panel siga teniendo los de abajo.
+
 ### 2.2 La banda (`#banda`, WEB:356-366)
 
 - **Título** (WEB:359): `La banda` (= DOS pág. 3 "01 - La banda").
